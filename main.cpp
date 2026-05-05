@@ -1,9 +1,12 @@
 #include <iostream>
 #include <sstream>
+#include <map>
+#include <set>
 using namespace std;
 
 int main() {
     string line;
+    map<int, set<int>> userProducts;
 
     while (getline(cin, line)) {
         stringstream ss(line);
@@ -15,11 +18,10 @@ int main() {
             if (!(ss >> userId)) continue;
 
             int productId;
-            if (!(ss >> productId)) continue; 
-
             while (ss >> productId) {
+                userProducts[userId].insert(productId);
             }
-
+            
 
         } else if (command == "recommend") {
             int userId, productId;
