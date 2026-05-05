@@ -2,14 +2,18 @@
 #include <sstream>
 #include <map>
 #include <set>
+#include <vector>
 #include "User.h"
 #include "Product.h"
+#include "Recommender.h"
+
 using namespace std;
 
 int main()
 {
     string line;
     map<string, User> users; // map of userId -> User object
+    Recommender recommender; // recommendation handler
 
     while (getline(cin, line))
     {
@@ -50,57 +54,21 @@ int main()
                 continue;
             }
 
-            map<int, int> productCount; // productId -> number of matches
-
-            // iterate over all users to find those who have the product
-            for (const auto &pair : users)
-            {
-                const User &otherUser = pair.second;
-
-                if (pair.first == userId)
-                    continue; // skip same user
-
-                // check if other user has the target product
-                if (otherUser.hasProduct(Product(productId)))
-                {
-
-                    // count other products of similar users
-                    for (const Product &p : otherUser.getProducts())
-                    {
-                        int pId = p.getId();
-
-                        if (pId == productId)
-                            continue; // skip same product
-
-                        if (users[userId].hasProduct(Product(pId)))
-                            continue; // skip products already owned by user
-
-                        productCount[pId]++; // increase score
-                    }
-                }
-            }
-
-            int bestProduct = -1;
-            int maxCount = 0;
-
-            // find product with highest score
-            for (const auto &pair : productCount)
-            {
-                if (pair.second > maxCount)
-                {
-                    maxCount = pair.second;
-                    bestProduct = pair.first;
-                }
-            }
+            // get recommendation from Recommender
+            vector<int> results = recommender.recommend(users, userId, productId);
 
             // output result
-            if (bestProduct == -1)
+            if (results.empty())
             {
                 cout << "No recommendation" << endl;
             }
             else
             {
-                cout << bestProduct << endl;
+                for (int id : results)
+                {
+                    cout << id << " ";
+                }
+                cout << endl;
             }
         }
         else if (command == "help")
