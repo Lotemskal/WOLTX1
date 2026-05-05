@@ -1,17 +1,21 @@
 #ifndef PRODUCT_H
 #define PRODUCT_H
 
-class Product {
+// Represents a product in the system
+class Product
+{
 private:
-    int id;
+    int id; // product ID
 
 public:
     Product();
     Product(int id);
 
+    // Get product ID
     int getId() const;
 
-    bool operator<(const Product& other) const;
+    // Compare products by ID (used for ordering in set)
+    bool operator<(const Product &other) const;
 };
 
 #endif

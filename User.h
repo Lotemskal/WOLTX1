@@ -3,23 +3,31 @@
 
 #include <string>
 #include <set>
-
+#include "Product.h"
 using namespace std;
 
-class User {
+// Represents a user in the recommendation system
+class User
+{
 private:
-    string id;
-    set<string> products;
+    string id;             // user ID
+    set<Product> products; // products associated with the user
 
 public:
     User();
     User(string id);
 
-    void addProduct(const string& productId);
+    // Adds a product to the user's history
+    void addProduct(const Product &product);
 
-    const set<string>& getProducts() const;
+    // Returns all products the user interacted with
+    const set<Product> &getProducts() const;
 
+    // Get user ID
     string getId() const;
+
+    // Check if user has a product
+    bool hasProduct(const Product &product) const;
 };
 
 #endif
