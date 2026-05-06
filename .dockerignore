@@ -1,0 +1,9 @@
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.cmake
+.git/
+.vscode/
+.idea/
+.DS_Store
