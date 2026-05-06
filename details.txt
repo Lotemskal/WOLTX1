@@ -1,4 +1,4 @@
 Amit Rothschild 322317637 AmitRothschild1
 Pillar Ghandour 326541513 PILLARGHANDOUR
-Lorem 322517509
-https://github.com/AmitRothschild1/EX-1
+Lorem skal 322517509 Lotemskal
+https://github.com/AmitRothschild1/EX-1.git
