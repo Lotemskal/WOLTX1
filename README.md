@@ -4,7 +4,9 @@
 
 This project is a C++ command-line Product Recommendation System.
 
-The system stores products watched by users and recommends relevant products based on users with similar viewing histories. When a user asks for recommendations for a specific product, the system finds other users with similar interests and suggests additional products that may be relevant.
+The system stores products watched by users and recommends relevant products based on users with similar viewing 
+histories. When a user asks for recommendations for a specific product, the system finds other users with similar
+ interests and suggests additional products that may be relevant.
 
 The project was developed as part of Exercise 1 in the Advanced Systems Programming course.
 
@@ -12,9 +14,9 @@ The project was developed as part of Exercise 1 in the Advanced Systems Programm
 
 ## Team Members and Roles
 
-- Amit Rothschild — Developer 
-- Lotem Skal — Testing 
-- Pillar Ghandour — Project Manager / Scrum Master 
+- Amit Rothschild — Developer (322317637)
+- Lotem Skaletzky — Testing (322517509)
+- Pillar Ghandour — Project Manager / Scrum Master (326541513)
 
 ---
 ## Project Management and Submission Work
