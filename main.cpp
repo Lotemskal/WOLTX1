@@ -50,7 +50,6 @@ int main()
             // check if user exists
             if (users.find(userId) == users.end())
             {
-                cout << "User not found" << endl;
                 continue;
             }
 
@@ -60,7 +59,7 @@ int main()
             // output result
             if (results.empty())
             {
-                cout << "No recommendation" << endl;
+                continue;
             }
             else
             {
