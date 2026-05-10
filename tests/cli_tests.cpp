@@ -47,9 +47,9 @@ std::string runProgram(const std::string& input) {
 
     return out.str();
 }
-// -----------------------------------------------------------------------------
+// 
 // CLI TESTS — tailored for YOUR main.cpp's new behavior
-// -----------------------------------------------------------------------------
+// 
 
 
 /*
