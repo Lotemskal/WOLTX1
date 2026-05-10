@@ -8,7 +8,7 @@
 #include "Recommender.h"
 
 using namespace std;
-
+std::map<std::string, User> globalUsers;
 int main()
 {
     string line;

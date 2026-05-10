@@ -1,11 +1,11 @@
 #ifndef USER_H
 #define USER_H
 
+
 #include <string>
 #include <set>
 #include "Product.h"
 using namespace std;
-
 // Represents a user in the recommendation system
 class User
 {

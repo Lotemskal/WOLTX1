@@ -1,21 +1,22 @@
 #ifndef PRODUCT_H
 #define PRODUCT_H
 
-// Represents a product in the system
-class Product
-{
+class Product {
 private:
-    int id; // product ID
-
+    int id;
 public:
-    Product();
-    Product(int id);
+    Product(int id) : id(id) {}
+    int getId() const { return id; }
 
-    // Get product ID
-    int getId() const;
+    // Required for std::set ordering
+    bool operator<(const Product& other) const {
+        return this->id < other.id;
+    }
 
-    // Compare products by ID (used for ordering in set)
-    bool operator<(const Product &other) const;
+    // Required for equality checks in tests
+    bool operator==(const Product& other) const {
+        return this->id == other.id;
+    }
 };
 
 #endif

@@ -1,35 +1,21 @@
 #include "User.h"
-#include <string>
 
-// Default constructor
-User::User() {}
+User::User() : id("") {}
+User::User(std::string id) : id(id) {}
 
-// Initialize user with ID
-User::User(string id)
-{
-    this->id = id;
-}
-
-// Insert product into the set (no duplicates by design)
-void User::addProduct(const Product &product)
-{
+void User::addProduct(const Product &product) {
     products.insert(product);
 }
 
-// Return reference to user's products (no copy for efficiency)
-const set<Product> &User::getProducts() const
-{
+const std::set<Product>& User::getProducts() const {
     return products;
 }
 
-// Return user ID
-string User::getId() const
-{
+std::string User::getId() const {
     return id;
 }
 
-// Check if product exists in the set
-bool User::hasProduct(const Product &product) const
-{
+bool User::hasProduct(const Product &product) const {
+    // This uses the operator< we just defined
     return products.find(product) != products.end();
 }
