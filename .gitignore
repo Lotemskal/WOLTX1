@@ -23,3 +23,6 @@ Makefile
 
 # Data files generated while running
 data/*.tmp
+*.obj
+*.pdb
+*.ilk
