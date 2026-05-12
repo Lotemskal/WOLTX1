@@ -1,7 +1,7 @@
 import socket
 import sys
 def main():
-    # Make sure we have IP and port as command-line arguments
+    # Require server IP and port as command-line arguments
     if len(sys.argv) < 3:
         sys.exit(1)
     server_ip = sys.argv[1]
@@ -15,31 +15,26 @@ def main():
         client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         # Establish the TCP connection to the server
         client_socket.connect((server_ip, server_port))
-        # Main loop: read commands and send them to the server
+        # Persistent connection loop
         while True:
-            # Read a line from the user (blocking)
+            # Read a command from the user
             user_input = input()
-            # Send the command with newline, as required by the protocol
+            # Send the command with newline (protocol requirement)
             client_socket.sendall((user_input + "\n").encode())
-            # Receive server response.
-            # TCP is a stream, so keep reading until we get at least one newline.
+            # Receive server response
             buffer = ""
             while "\n" not in buffer:
                 data = client_socket.recv(4096).decode()
                 if not data:
-                    # Server closed the connection unexpectedly
                     return
                 buffer += data
-            # Print the response exactly as received (no extra characters)
+            # Print server response exactly as received
             print(buffer, end="")
     except ConnectionRefusedError:
-        # Server is unreachable or not listening
         pass
     except Exception:
-        # Any unexpected error (ignored because client must not output extra text)
         pass
     finally:
-        # Clean close (only if socket exists)
         if client_socket:
             client_socket.close()
 if __name__ == "__main__":
