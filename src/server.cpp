@@ -31,6 +31,7 @@ int main(int argc, char* argv[]) {
 
     if (serverSocket < 0) {
         perror("error creating socket");
+        WSACleanup();
         return 1;
     }
 
@@ -49,12 +50,21 @@ int main(int argc, char* argv[]) {
              sizeof(serverAddress)) < 0) {
 
         perror("error binding socket");
+
+        closesocket(serverSocket);
+        WSACleanup();
+
         return 1;
     }
 
     // Start listening for clients
     if (listen(serverSocket, 5) < 0) {
+
         perror("error listening");
+
+        closesocket(serverSocket);
+        WSACleanup();
+
         return 1;
     }
 
@@ -69,11 +79,44 @@ int main(int argc, char* argv[]) {
                               &clientSize);
 
     if (clientSocket < 0) {
+
         perror("error accepting client");
+
+        closesocket(serverSocket);
+        WSACleanup();
+
         return 1;
     }
 
     cout << "Client connected!" << endl;
+
+    // Buffer for receiving messages
+    char buffer[1024];
+
+    // Keep the same TCP connection alive
+    while (true) {
+
+        memset(buffer, 0, sizeof(buffer));
+
+        // Receive message from client
+        int bytesReceived = recv(clientSocket,
+                                 buffer,
+                                 sizeof(buffer),
+                                 0);
+
+        // Client disconnected
+        if (bytesReceived <= 0) {
+            break;
+        }
+
+        cout << "Received: " << buffer << endl;
+
+        // Send message back to client
+        send(clientSocket,
+             buffer,
+             bytesReceived,
+             0);
+    }
 
     // Close sockets
     closesocket(clientSocket);
