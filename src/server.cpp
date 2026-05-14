@@ -4,6 +4,8 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
+#include "CommandHandler.h"
+
 #pragma comment(lib, "ws2_32.lib")
 
 using namespace std;
@@ -19,7 +21,9 @@ int main(int argc, char* argv[]) {
     WSADATA wsaData;
 
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
+
         cerr << "WSAStartup failed" << endl;
+
         return 1;
     }
 
@@ -27,18 +31,25 @@ int main(int argc, char* argv[]) {
     int port = stoi(argv[1]);
 
     // Create TCP socket
-    int serverSocket = socket(AF_INET, SOCK_STREAM, 0);
+    int serverSocket = socket(AF_INET,
+                              SOCK_STREAM,
+                              0);
 
     if (serverSocket < 0) {
+
         perror("error creating socket");
+
         WSACleanup();
+
         return 1;
     }
 
     // Define server address
     sockaddr_in serverAddress;
 
-    memset(&serverAddress, 0, sizeof(serverAddress));
+    memset(&serverAddress,
+           0,
+           sizeof(serverAddress));
 
     serverAddress.sin_family = AF_INET;
     serverAddress.sin_addr.s_addr = INADDR_ANY;
@@ -52,6 +63,7 @@ int main(int argc, char* argv[]) {
         perror("error binding socket");
 
         closesocket(serverSocket);
+
         WSACleanup();
 
         return 1;
@@ -63,15 +75,19 @@ int main(int argc, char* argv[]) {
         perror("error listening");
 
         closesocket(serverSocket);
+
         WSACleanup();
 
         return 1;
     }
 
-    cout << "Server listening on port " << port << endl;
+    cout << "Server listening on port "
+         << port
+         << endl;
 
     // Accept one client
     sockaddr_in clientAddress;
+
     int clientSize = sizeof(clientAddress);
 
     int clientSocket = accept(serverSocket,
@@ -83,6 +99,7 @@ int main(int argc, char* argv[]) {
         perror("error accepting client");
 
         closesocket(serverSocket);
+
         WSACleanup();
 
         return 1;
@@ -90,13 +107,18 @@ int main(int argc, char* argv[]) {
 
     cout << "Client connected!" << endl;
 
+    // Create command handler
+    CommandHandler handler;
+
     // Buffer for receiving messages
     char buffer[1024];
 
-    // Keep the same TCP connection alive
+    // Keep same TCP connection alive
     while (true) {
 
-        memset(buffer, 0, sizeof(buffer));
+        memset(buffer,
+               0,
+               sizeof(buffer));
 
         // Receive message from client
         int bytesReceived = recv(clientSocket,
@@ -109,17 +131,28 @@ int main(int argc, char* argv[]) {
             break;
         }
 
-        cout << "Received: " << buffer << endl;
+        // Convert buffer to string
+        string command(buffer);
 
-        // Send message back to client
+        cout << "Received: " << command << endl;
+
+        // Process command
+        string response = handler.handleCommand(command);
+
+        cout << "Response:\n"
+             << response
+             << endl;
+
+        // Send response back to client
         send(clientSocket,
-             buffer,
-             bytesReceived,
+             response.c_str(),
+             (int)response.size(),
              0);
     }
 
     // Close sockets
     closesocket(clientSocket);
+
     closesocket(serverSocket);
 
     WSACleanup();
