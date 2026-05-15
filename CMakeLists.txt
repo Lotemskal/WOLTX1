@@ -16,6 +16,7 @@ add_executable(EX1
 # TCP server executable
 add_executable(server
     src/server.cpp
+    src/CommandHandler.cpp
     src/Product.cpp
     src/User.cpp
     src/Recommender.cpp
