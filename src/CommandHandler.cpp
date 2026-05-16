@@ -1,15 +1,34 @@
 #include "CommandHandler.h"
 
 #include <sstream>
+#include <vector>
 
 using namespace std;
 
+vector<string> CommandHandler::split(const string& line) {
+
+    vector<string> tokens;
+
+    stringstream ss(line);
+
+    string token;
+
+    while (ss >> token) {
+        tokens.push_back(token);
+    }
+
+    return tokens;
+}
+
 string CommandHandler::handleCommand(const string& command) {
 
-    stringstream ss(command);
+    vector<string> tokens = split(command);
 
-    string action;
-    ss >> action;
+    if (tokens.empty()) {
+        return "400 Bad Request\n";
+    }
+
+    string action = tokens[0];
 
     // HELP command
     if (action == "help") {
@@ -22,6 +41,46 @@ string CommandHandler::handleCommand(const string& command) {
             "help\n";
     }
 
+    // POST command
+    if (action == "POST") {
+        return handlePost(tokens) + "\n";
+    }
+
     // Unknown command
     return "400 Bad Request\n";
+}
+
+string CommandHandler::handlePost(const vector<string>& tokens) {
+
+    // POST userid product...
+    if (tokens.size() < 3) {
+        return "400 Bad Request";
+    }
+
+    string userId = tokens[1];
+
+    // User already exists
+    if (users.find(userId) != users.end()) {
+        return "404 Not Found";
+    }
+
+    User newUser(userId);
+
+    for (size_t i = 2; i < tokens.size(); i++) {
+
+        int productId;
+
+        try {
+            productId = stoi(tokens[i]);
+        }
+        catch (...) {
+            return "400 Bad Request";
+        }
+
+        newUser.addProduct(Product(productId));
+    }
+
+    users[userId] = newUser;
+
+    return "201 Created";
 }
