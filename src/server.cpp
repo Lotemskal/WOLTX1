@@ -81,10 +81,6 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    cout << "Server listening on port "
-         << port
-         << endl;
-
     // Accept one client
     sockaddr_in clientAddress;
 
@@ -104,8 +100,6 @@ int main(int argc, char* argv[]) {
 
         return 1;
     }
-
-    cout << "Client connected!" << endl;
 
     // Create command handler
     CommandHandler handler;
@@ -132,16 +126,15 @@ int main(int argc, char* argv[]) {
         }
 
         // Convert buffer to string
-        string command(buffer);
+        string command(buffer, bytesReceived);
 
-        cout << "Received: " << command << endl;
+        // Remove newline
+        if (!command.empty() && command.back() == '\n') {
+            command.pop_back();
+        }
 
         // Process command
         string response = handler.handleCommand(command);
-
-        cout << "Response:\n"
-             << response
-             << endl;
 
         // Send response back to client
         send(clientSocket,

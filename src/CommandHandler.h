@@ -3,6 +3,7 @@
 
 #include <string>
 #include <map>
+#include <vector>
 
 #include "User.h"
 #include "Recommender.h"
@@ -16,6 +17,11 @@ private:
 
 public:
     string handleCommand(const string& command);
+
+private:
+    vector<string> split(const string& line);
+
+    string handlePost(const vector<string>& tokens);
 };
 
 #endif
