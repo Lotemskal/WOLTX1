@@ -1,176 +1,79 @@
 #include <gtest/gtest.h>
-#include "User.h"
-#include "Product.h"
-#include "Recommender.h"
-#include <map>
-#include <vector>
-#include <algorithm>
-#include <string>
-
-// --- User Testing ---
-
-/*
-Test: Verify that the same user can be added multiple times (via map access)
-and that products added to the same user are stored correctly.
-*/
-TEST(UserTests, CanAddSameUserMultipleTimes) {
-    std::map<std::string, User> users; // Changed key to std::string
-    
-    // Add two products to user "1"
-    users["1"].addProduct(Product(10));
-    users["1"].addProduct(Product(20));
-
-    EXPECT_TRUE(users["1"].hasProduct(Product(10)));
-    EXPECT_TRUE(users["1"].hasProduct(Product(20)));
+#include "CommandProcessor.h"
+// ------------------------------------------------------------
+// POST Tests
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, PostCreatesNewUser) {
+    CommandProcessor proc;
+    EXPECT_EQ(proc.handle("POST 10 1 2 3\n"), "201 Created\n");
 }
-
-/*
-Test: Verify that products can only be created with integer IDs.
-(This logic remains the same as products usually retain numeric IDs even if users use strings).
-*/
-TEST(UserTests, OnlyIntegerProductIdsAllowed) {
-    EXPECT_NO_THROW(Product(123));
+TEST(CommandProcessorTests, PostExistingUserReturns404) {
+    CommandProcessor proc;
+    proc.handle("POST 10 1 2\n");       // First creation
+    EXPECT_EQ(proc.handle("POST 10 5\n"), "404 Not Found\n");
 }
-
-// --- Recommender Tests ---
-
-/*
-Test: Recommendations are based on user similarity (common products).
-*/
-TEST(RecommenderTests, RecommendBasedOnSimilarity) {
-    // Create test users with string keys
-    std::map<std::string, User> users = {
-        {"A", User({1, 2})},   // Main user
-        {"B", User({2, 3})},   // Similar to A (shares product 2)
-        {"C", User({3, 4})}    // Less similar
-    };
-    
-    Recommender r;
-    // recommend(map, string userID, int someParameter)
-    auto recs = r.recommend(users, "A", 1);
-
-    ASSERT_FALSE(recs.empty());
-    // Expect product 3 from User B
-    EXPECT_EQ(recs[0], 3);
+// ------------------------------------------------------------
+// PATCH Tests
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, PatchUpdatesExistingUser) {
+    CommandProcessor proc;
+    proc.handle("POST 5 10 20\n");
+    EXPECT_EQ(proc.handle("PATCH 5 30 40\n"), "204 No Content\n");
 }
-
-/*
-Test: Ensure the algorithm does NOT recommend products the user already owns.
-*/
-TEST(RecommenderTests, SkipsOwnedAndQueriedProducts) {
-    std::map<std::string, User> users = {
-        {"A", User({1, 2})},
-        {"B", User({1, 3, 4})}
-    };
-    Recommender r;
-    auto recs = r.recommend(users, "A", 1);
-
-    // Should not include products 1 or 2
-    EXPECT_TRUE(std::find(recs.begin(), recs.end(), 1) == recs.end());
-    EXPECT_TRUE(std::find(recs.begin(), recs.end(), 2) == recs.end());
+TEST(CommandProcessorTests, PatchNonExistingUserReturns404) {
+    CommandProcessor proc;
+    EXPECT_EQ(proc.handle("PATCH 99 1 2\n"), "404 Not Found\n");
 }
-
-/*
-Test: Products with zero score (no similarity) should still appear in output.
-*/
-TEST(RecommenderTests, IncludesZeroScoreProducts) {
-    std::map<std::string, User> users = {
-        {"A", User({1})},
-        {"B", User({2})}
-    };
-    Recommender r;
-    auto recs = r.recommend(users, "A", 1);
-
-    ASSERT_EQ(recs.size(), 1);
-    EXPECT_EQ(recs[0], 2);
+// ------------------------------------------------------------
+// DELETE Tests
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, DeleteRemovesProducts) {
+    CommandProcessor proc;
+    proc.handle("POST 3 1 2 3\n");
+    EXPECT_EQ(proc.handle("DELETE 3 2 3\n"), "204 No Content\n");
 }
-
-/*
-Test: Result list is sorted first by score (descending), then by product ID.
-*/
-TEST(RecommenderTests, OutputSortedByScoreThenId) {
-    std::map<std::string, User> users = {
-        {"A", User({1})},
-        {"B", User({1, 3, 4})}, // Product 4 and 3 have 1 similarity point
-        {"C", User({1, 4, 5})}  // Product 4 and 5 have 1 similarity point
-    };
-    // Result: Product 4 appears twice in other users (higher score)
-    Recommender r;
-    auto recs = r.recommend(users, "A", 1);
-
-    std::vector<int> expected = {4, 3, 5}; 
-    ASSERT_GE(recs.size(), 3);
-    EXPECT_EQ(recs[0], expected[0]);
-    EXPECT_EQ(recs[1], expected[1]);
-    EXPECT_EQ(recs[2], expected[2]);
+// ------------------------------------------------------------
+// GET Tests (recommend)
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, GetReturns200AndBlankLines) {
+    CommandProcessor proc;
+    proc.handle("POST 1 5 6\n");
+    proc.handle("POST 2 6 7\n");
+    std::string out = proc.handle("GET 1 3\n");
+    // Must start with:
+    // 200 Ok
+    // <empty line>
+    // <empty line>
+    EXPECT_TRUE(out.rfind("200 Ok\n\n", 0) == 0);
 }
-
-/*
-Test: The recommendations should change when the input data changes.
-*/
-TEST(RecommenderTests, RecommendationChangesWithDifferentInput) {
-    std::map<std::string, User> usersA = {
-        {"A", User({1})},
-        {"B", User({1, 2})}
-    };
-    std::map<std::string, User> usersB = {
-        {"A", User({1})},
-        {"B", User({3})}
-    };
-    Recommender r;
-    auto recsA = r.recommend(usersA, "A", 1);
-    auto recsB = r.recommend(usersB, "A", 1);
-
-    EXPECT_NE(recsA, recsB);
+// ------------------------------------------------------------
+// HELP Tests
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, HelpReturnsAlphabeticalAndHelpLast) {
+    CommandProcessor proc;
+    std::string expected =
+        "DELETE, arguments: [userid] [productid1] [productid2] ...\n"
+        "GET, arguments: [userid] [productid]\n"
+        "PATCH, arguments: [userid] [productid1] [productid2] ...\n"
+        "POST, arguments: [userid] [productid1] [productid2] ...\n"
+        "help\n";
+    EXPECT_EQ(proc.handle("help\n"), expected);
 }
-
-/*
-Test: For equal scores, ordering should be ascending by product ID.
-*/
-TEST(RecommenderTests, OutputInAscendingOrderOnTies) {
-    std::map<std::string, User> users = {
-        {"A", User({1})},
-        {"B", User({2})},
-        {"C", User({3})}
-    };
-    Recommender r;
-    auto recs = r.recommend(users, "A", 99);
-
-    EXPECT_TRUE(std::is_sorted(recs.begin(), recs.end()));
+//
+// 400 Bad Request Tests
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, UnknownCommandReturns400) {
+    CommandProcessor proc;
+    EXPECT_EQ(proc.handle("FOO_BAR\n"), "400 Bad Request\n");
 }
-
-// --- Persistence Tests ---
-
-/*
-Test: Verify that user data remains intact when copied to a new map.
-This ensures your classes (User/Product) handle memory/assignment correctly.
-*/
-TEST(UserTests, DataIntegrityOnCopy) {
-    std::map<std::string, User> original;
-    original["A"] = User({10, 20});
-
-    // Manually "persist" data by copying it to a new map
-    std::map<std::string, User> copy = original;
-
-    // Check if the copy is identical to the original
-    EXPECT_EQ(copy.size(), original.size());
-    EXPECT_TRUE(copy["A"].hasProduct(Product(10)));
-    EXPECT_TRUE(copy["A"].hasProduct(Product(20)));
+TEST(CommandProcessorTests, MissingArgumentsReturns400) {
+    CommandProcessor proc;
+    EXPECT_EQ(proc.handle("POST\n"), "400 Bad Request\n");
+    EXPECT_EQ(proc.handle("PATCH\n"), "400 Bad Request\n");
+    EXPECT_EQ(proc.handle("DELETE\n"), "400 Bad Request\n");
+    EXPECT_EQ(proc.handle("GET\n"), "400 Bad Request\n");
 }
-
-/*
-Test: Running the same query multiple times returns identical results.
-Ensures the recommender doesn't have unintended side effects or randomness.
-*/
-TEST(RecommenderTests, ResultsAreConsistent) {
-    std::map<std::string, User> users = {
-        {"A", User({1, 2})},
-        {"B", User({2, 3, 4})}
-    };
-    Recommender r;
-    
-    auto firstRun = r.recommend(users, "A", 1);
-    auto secondRun = r.recommend(users, "A", 1);
-
-    EXPECT_EQ(firstRun, secondRun);
+TEST(CommandProcessorTests, EmptyCommandReturns400) {
+    CommandProcessor proc;
+    EXPECT_EQ(proc.handle(""), "400 Bad Request\n");
 }

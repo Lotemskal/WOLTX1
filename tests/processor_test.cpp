@@ -1,33 +1,75 @@
 #include <gtest/gtest.h>
-#include "CommandProcessor.h" // Your logic class
-
-// 1. Test cases for POST
-TEST(WoltTDD, HandleValidPost) {
+#include "CommandProcessor.h"
+// ------------------------------------------------------------
+// POST Tests
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, PostCreatesNewUser) {
     CommandProcessor proc;
-    std::string input = "POST customer {\"id\": 1, \"name\": \"Lotem\"}";
-    EXPECT_EQ(proc.handle(input), "201 Created");
+    EXPECT_EQ(proc.handle("POST 10 1 2 3\n"), "201 Created\n");
 }
-
-// 2. Test cases for PATCH
-TEST(WoltTDD, HandleValidPatch) {
+TEST(CommandProcessorTests, PostExistingUserReturns404) {
     CommandProcessor proc;
-    std::string input = "PATCH customer/1 {\"address\": \"Herzliya\"}";
-    EXPECT_EQ(proc.handle(input), "200 OK");
+    proc.handle("POST 10 1 2\n");  // Creates user 10
+    EXPECT_EQ(proc.handle("POST 10 7 8\n"), "404 Not Found\n");
 }
-
-// 3. Test cases for Invalid Commands
-TEST(WoltTDD, HandleUnknownCommand) {
+// ------------------------------------------------------------
+// PATCH Tests
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, PatchUpdatesExistingUser) {
     CommandProcessor proc;
-    EXPECT_EQ(proc.handle("GET_FOOD /pizza"), "400 Bad Request");
+    proc.handle("POST 5 10 20\n");
+    EXPECT_EQ(proc.handle("PATCH 5 30 40\n"), "204 No Content\n");
 }
-
-// 4. Edge Cases: Malformed JSON or Empty Input
-TEST(WoltTDD, HandleEdgeCases) {
+TEST(CommandProcessorTests, PatchNonExistingUserReturns404) {
     CommandProcessor proc;
-    
-    // Case: Missing closing bracket
-    EXPECT_EQ(proc.handle("POST customer {\"id\": 1"), "400 Bad Request");
-    
-    // Case: Empty string
-    EXPECT_EQ(proc.handle(""), "400 Bad Request");
+    EXPECT_EQ(proc.handle("PATCH 99 1 2\n"), "404 Not Found\n");
+}
+// ------------------------------------------------------------
+// DELETE Tests
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, DeleteRemovesProducts) {
+    CommandProcessor proc;
+    proc.handle("POST 3 1 2 3\n");
+    EXPECT_EQ(proc.handle("DELETE 3 2 3\n"), "204 No Content\n");
+}
+// ------------------------------------------------------------
+// GET (recommend) Tests
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, GetReturns200AndBlankLines) {
+    CommandProcessor proc;
+    proc.handle("POST 1 5 6\n");
+    proc.handle("POST 2 6 7\n");
+    std::string out = proc.handle("GET 1 3\n");
+    // Must begin with:
+    // 200 Ok
+    // <empty line>
+    // <empty line>
+    EXPECT_TRUE(out.starts_with("200 Ok\n\n"));
+}
+// ------------------------------------------------------------
+// HELP Tests
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, HelpReturnsAlphabeticalAndHelpLast) {
+    CommandProcessor proc;
+    std::string expected =
+        "DELETE, arguments: [userid] [productid1] [productid2] ...\n"
+        "GET, arguments: [userid] [productid]\n"
+        "PATCH, arguments: [userid] [productid1] [productid2] ...\n"
+        "POST, arguments: [userid] [productid1] [productid2] ...\n"
+        "help\n";
+    EXPECT_EQ(proc.handle("help\n"), expected);
+}
+// ------------------------------------------------------------
+// Bad Request Tests
+// ------------------------------------------------------------
+TEST(CommandProcessorTests, UnknownCommandReturns400) {
+    CommandProcessor proc;
+    EXPECT_EQ(proc.handle("HELLO_WORLD\n"), "400 Bad Request\n");
+}
+TEST(CommandProcessorTests, MalformedCommandReturns400) {
+    CommandProcessor proc;
+    EXPECT_EQ(proc.handle("POST\n"), "400 Bad Request\n");
+    EXPECT_EQ(proc.handle("DELETE\n"), "400 Bad Request\n");
+    EXPECT_EQ(proc.handle("PATCH\n"), "400 Bad Request\n");
+    EXPECT_EQ(proc.handle("GET\n"), "400 Bad Request\n");
 }
