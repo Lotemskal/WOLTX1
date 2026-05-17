@@ -11,19 +11,26 @@
 using namespace std;
 
 class CommandHandler {
+
 private:
+
     map<string, User> users;
+
     Recommender recommender;
 
 public:
+
     string handleCommand(const string& command);
 
 private:
+
     vector<string> split(const string& line);
 
     string handlePost(const vector<string>& tokens);
 
     string handlePatch(const vector<string>& tokens);
+
+    string handleDelete(const vector<string>& tokens);
 };
 
 #endif

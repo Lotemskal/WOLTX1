@@ -28,6 +28,8 @@ public:
 
     // Check if user has a product
     bool hasProduct(const Product &product) const;
+
+    bool removeProduct(int productId);
 };
 
 #endif

@@ -33,3 +33,16 @@ bool User::hasProduct(const Product &product) const
 {
     return products.find(product) != products.end();
 }
+
+bool User::removeProduct(int productId) {
+    Product p(productId);
+
+    auto it = products.find(p);
+
+    if (it == products.end()) {
+        return false;
+    }
+
+    products.erase(it);
+    return true;
+}

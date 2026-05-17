@@ -51,6 +51,11 @@ string CommandHandler::handleCommand(const string& command) {
         return handlePatch(tokens) + "\n";
     }
 
+    // DELETE command
+    if (action == "DELETE") {
+        return handleDelete(tokens) + "\n";
+    }
+
     // Unknown command
     return "400 Bad Request\n";
 }
@@ -116,6 +121,42 @@ string CommandHandler::handlePatch(const vector<string>& tokens) {
         }
 
         users[userId].addProduct(Product(productId));
+    }
+
+    return "204 No Content";
+}
+
+string CommandHandler::handleDelete(const vector<string>& tokens) {
+
+    // DELETE userid product...
+    if (tokens.size() < 3) {
+        return "400 Bad Request";
+    }
+
+    string userId = tokens[1];
+
+    // User does not exist
+    if (users.find(userId) == users.end()) {
+        return "404 Not Found";
+    }
+
+    for (size_t i = 2; i < tokens.size(); i++) {
+
+        int productId;
+
+        try {
+            productId = stoi(tokens[i]);
+        }
+        catch (...) {
+            return "400 Bad Request";
+        }
+
+        bool removed = users[userId].removeProduct(productId);
+
+        // Product was not found
+        if (!removed) {
+            return "404 Not Found";
+        }
     }
 
     return "204 No Content";
