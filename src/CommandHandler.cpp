@@ -46,6 +46,11 @@ string CommandHandler::handleCommand(const string& command) {
         return handlePost(tokens) + "\n";
     }
 
+    // PATCH command
+    if (action == "PATCH") {
+        return handlePatch(tokens) + "\n";
+    }
+
     // Unknown command
     return "400 Bad Request\n";
 }
@@ -83,4 +88,35 @@ string CommandHandler::handlePost(const vector<string>& tokens) {
     users[userId] = newUser;
 
     return "201 Created";
+}
+
+string CommandHandler::handlePatch(const vector<string>& tokens) {
+
+    // PATCH userid product...
+    if (tokens.size() < 3) {
+        return "400 Bad Request";
+    }
+
+    string userId = tokens[1];
+
+    // User does not exist
+    if (users.find(userId) == users.end()) {
+        return "404 Not Found";
+    }
+
+    for (size_t i = 2; i < tokens.size(); i++) {
+
+        int productId;
+
+        try {
+            productId = stoi(tokens[i]);
+        }
+        catch (...) {
+            return "400 Bad Request";
+        }
+
+        users[userId].addProduct(Product(productId));
+    }
+
+    return "204 No Content";
 }
