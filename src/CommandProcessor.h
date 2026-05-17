@@ -6,6 +6,7 @@
 #include <vector>
 #include <map>
 #include <algorithm>
+#include <cctype>
 
 // Lightweight mock structures to satisfy User/Product types completely inside the processor boundaries
 class ProcessorProduct {
@@ -28,7 +29,7 @@ public:
 
 /**
  * @class CommandProcessor
- * @brief Self-contained business logic processor to satisfy automated TDD unit tests.
+ * @brief Self-contained business logic processor to satisfy automated TDD unit tests and Python client.
  */
 class CommandProcessor {
 private:
@@ -42,10 +43,23 @@ public:
     }
 
     std::string handle(const std::string& input) {
-        // 1. Input Trimming: Strip trailing newlines or carriage returns
+        // 1. Robust Input Trimming: Clean ALL trailing whitespace/control characters (\n, \r, \0, spaces)
         std::string cleaned = input;
-        while (!cleaned.empty() && (cleaned.back() == '\n' || cleaned.back() == '\r')) {
+        
+        // Clean from the back
+        while (!cleaned.empty() && (cleaned.back() == '\n' || 
+                                    cleaned.back() == '\r' || 
+                                    cleaned.back() == '\0' || 
+                                    std::isspace(static_cast<unsigned char>(cleaned.back())))) {
             cleaned.pop_back();
+        }
+        
+        // Clean from the front (just in case python added a leading newline or space)
+        size_t start = cleaned.find_first_not_of(" \t\r\n\0");
+        if (start != std::string::npos) {
+            cleaned = cleaned.substr(start);
+        } else {
+            cleaned = ""; // Input was only whitespace or control characters
         }
 
         if (cleaned.empty()) {
