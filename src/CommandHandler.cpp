@@ -56,6 +56,11 @@ string CommandHandler::handleCommand(const string& command) {
         return handleDelete(tokens) + "\n";
     }
 
+    // GET command
+    if (action == "GET") {
+        return handleGet(tokens) + "\n";
+    }
+
     // Unknown command
     return "400 Bad Request\n";
 }
@@ -160,4 +165,49 @@ string CommandHandler::handleDelete(const vector<string>& tokens) {
     }
 
     return "204 No Content";
+}
+
+string CommandHandler::handleGet(const vector<string>& tokens) {
+
+    // GET must contain exactly 3 tokens
+    if (tokens.size() != 3) {
+        return "400 Bad Request";
+    }
+
+    string userId = tokens[1];
+
+    int productId;
+
+    try {
+        productId = stoi(tokens[2]);
+    } catch (...) {
+        return "400 Bad Request";
+    }
+
+    // user does not exist
+    if (users.find(userId) == users.end()) {
+        return "404 Not Found";
+    }
+
+    // get recommendations
+    vector<int> recommendations =
+        recommender.recommend(users, userId, productId);
+
+    // no recommendations found
+    if (recommendations.empty()) {
+        return "404 Not Found";
+    }
+
+    string response = "200 OK\n";
+
+    for (int id : recommendations) {
+        response += to_string(id) + " ";
+    }
+
+    // remove last space
+    if (!recommendations.empty()) {
+        response.pop_back();
+    }
+
+    return response;
 }
