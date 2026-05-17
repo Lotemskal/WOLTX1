@@ -22,6 +22,8 @@ private:
     vector<string> split(const string& line);
 
     string handlePost(const vector<string>& tokens);
+
+    string handlePatch(const vector<string>& tokens);
 };
 
 #endif

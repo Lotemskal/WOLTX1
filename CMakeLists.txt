@@ -42,6 +42,7 @@ add_executable(runTests
     src/User.cpp
     src/Recommender.cpp
 )
+target_link_libraries(server ws2_32)
 target_include_directories(runTests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/googletest/googletest/include
 )
