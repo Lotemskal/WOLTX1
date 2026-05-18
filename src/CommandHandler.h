@@ -31,6 +31,8 @@ private:
     string handlePatch(const vector<string>& tokens);
 
     string handleDelete(const vector<string>& tokens);
+
+    string handleGet(const vector<string>& tokens);
 };
 
 #endif
