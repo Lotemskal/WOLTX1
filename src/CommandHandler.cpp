@@ -198,7 +198,7 @@ string CommandHandler::handleGet(const vector<string>& tokens) {
         return "404 Not Found";
     }
 
-    string response = "200 OK\n";
+    string response = "200 Ok\n";
 
     for (int id : recommendations) {
         response += to_string(id) + " ";
