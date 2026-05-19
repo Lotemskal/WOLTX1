@@ -14,4 +14,6 @@ COPY . .
 
 RUN mkdir -p build && cd build && cmake .. && cmake --build .
 
-CMD ["./build/server"]
+EXPOSE 5555
+
+CMD ["./build/server", "5555"]
