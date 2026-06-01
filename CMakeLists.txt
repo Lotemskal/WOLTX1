@@ -6,8 +6,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(EX1
-    main.cpp
-    Product.cpp
-    User.cpp
-    Recommender.cpp
+    src/main.cpp
+    src/Product.cpp
+    src/User.cpp
+    src/Recommender.cpp
 )
