@@ -44,7 +44,8 @@ TEST(CommandProcessorTests, GetReturns200AndBlankLines) {
     // 200 Ok
     // <empty line>
     // <empty line>
-    EXPECT_TRUE(out.starts_with("200 Ok\n\n"));
+    //EXPECT_TRUE(out.starts_with("200 Ok\n\n"));
+    EXPECT_TRUE(out.find("200 Ok\n\n") == 0);
 }
 // ------------------------------------------------------------
 // HELP Tests

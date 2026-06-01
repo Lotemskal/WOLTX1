@@ -111,7 +111,7 @@ class ClientServerIntegrationTests(unittest.TestCase):
         # Check that the server responded with the correct status codes
         self.assertEqual(first_response, "201 Created")
         self.assertEqual(second_response, "201 Created")
-        self.assertEqual(recommendation_response, "200 OK\n40 50")
+        self.assertEqual(recommendation_response, "200 Ok\n40 50")
 
     def test_invalid_command_returns_bad_request(self):
         """ Verifies that the server safely rejects gibberish text commands. """
