@@ -1,0 +1,63 @@
+/*This creates a user 
+and removes the password before returning the result.*/
+
+const User = require('../models/userModel');
+const userRepository = require('../repositories/userRepository');
+
+let nextUserId = 1;
+
+function removePassword(user) {
+  return {
+    id: user.id,
+    username: user.username,
+    fullName: user.fullName,
+    phone: user.phone,
+    address: user.address,
+    createdAt: user.createdAt
+  };
+}
+
+function createUser(userData) {
+  const { username, password, fullName, phone, address } = userData;
+
+  /* If the request body is missing required fields, 
+    the server should return 400 Bad Request.*/
+  if (!username || !password || !fullName || !phone || !address) {
+    return {
+      error: true,
+      status: 400,
+      message: 'username, password, fullName, phone and address are required'
+    };
+  }
+
+  const existingUser = userRepository.findUserByUsername(username);
+
+  if (existingUser) {
+    return {
+      error: true,
+      status: 400,
+      message: 'Username already exists'
+    };
+  }
+
+  const newUser = new User(
+    String(nextUserId++),
+    username,
+    password,
+    fullName,
+    phone,
+    address
+  );
+
+  const savedUser = userRepository.createUser(newUser);
+
+  return {
+    error: false,
+    status: 201,
+    data: removePassword(savedUser)
+  };
+}
+
+module.exports = {
+  createUser
+};

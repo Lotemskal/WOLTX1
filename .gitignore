@@ -32,3 +32,8 @@ api/data/db.json
 api/.env 
 api/npm-debug.log* 
 api/.DS_Store
+
+node_modules/
+npm-debug.log*
+.DS_Store
+.env
