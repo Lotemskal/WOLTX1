@@ -15,6 +15,20 @@ function createUser(req, res) {
   return res.status(result.status).json(result.data);
 }
 
+function getUserById(req, res) {
+  const result = userService.getUserById(req.params.id);
+
+  if (result.error) {
+    return res.status(result.status).json({
+      error: result.message
+    });
+  }
+
+  return res.status(result.status).json(result.data);
+}
+
 module.exports = {
-  createUser
+  createUser,
+  getUserById
 };
+
