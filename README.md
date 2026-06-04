@@ -158,7 +158,7 @@ cmake --build .
 ./EX1
 
 
-# WOLT Recommendation System - Exercise 2
+# EX-2- WOLT Recommendation System 
 
 ## Overview
 
@@ -831,3 +831,753 @@ The final submission includes:
 - README instructions
 - details.txt
 - Tests and integration test file
+
+# EX3 - MVC Food Delivery Web Server
+
+## Project Description
+
+This project is part of Exercise 3 in the Advanced Systems Programming course.
+
+The goal of the project is to implement a NodeJS + Express REST API server for a food delivery application, similar to Wolt.
+
+The server supports backend functionality for:
+
+* User registration
+* User login
+* Retrieving user details
+* Managing restaurants
+* Managing restaurant products
+* Managing orders
+* Searching restaurants and products
+
+The server is implemented using an MVC-style architecture and exposes RESTful API endpoints under `/api`.
+
+All `/api` endpoints return JSON responses and use appropriate HTTP status codes such as:
+
+* `200 OK`
+* `201 Created`
+* `204 No Content`
+* `400 Bad Request`
+* `401 Unauthorized`
+* `404 Not Found`
+
+The data is stored in memory only. This means that when the server restarts, all created users, restaurants, products, and orders are deleted.
+
+---
+
+## Team Members and Responsibilities
+
+* Mellissa Ghandour - Scrum Master, Users/Login API, README
+* Lotem [LAST NAME] - Products, Search, Tests
+* Amit [LAST NAME] - Restaurants, Orders
+
+TODO: Replace `[LAST NAME]` with the real last names before final submission.
+
+---
+
+## Technologies Used
+
+* NodeJS
+* Express
+* JavaScript
+* Docker
+* Git
+* GitHub
+* JIRA
+
+---
+
+## Project Architecture
+
+The project follows an MVC-style architecture.
+
+```txt
+src/
+├── controllers/
+│   ├── userController.js
+│   ├── tokenController.js
+│   └── ...
+│
+├── routes/
+│   ├── userRoutes.js
+│   ├── tokenRoutes.js
+│   └── ...
+│
+├── services/
+│   ├── userService.js
+│   └── ...
+│
+├── repositories/
+│   ├── userRepository.js
+│   └── ...
+│
+├── models/
+│   ├── userModel.js
+│   └── ...
+│
+├── data/
+│   └── memoryStore.js
+│
+├── app.js
+└── server.js
+```
+
+### Architecture Explanation
+
+The project is divided into several layers:
+
+### `server.js`
+
+Starts the NodeJS server and listens on the selected port.
+
+### `app.js`
+
+Creates the Express application, enables JSON parsing, connects the API routes, and handles unknown routes.
+
+### `routes/`
+
+Defines the API paths and connects each route to the matching controller function.
+
+Example:
+
+```txt
+POST /api/users
+GET /api/users/:id
+POST /api/tokens
+```
+
+### `controllers/`
+
+Handles HTTP requests and responses.
+
+The controllers receive data from the request, call the relevant service function, and return a JSON response with the correct HTTP status.
+
+### `services/`
+
+Contains the business logic of the application.
+
+For example, the user service validates user data, checks duplicate usernames, hides passwords from responses, and validates login credentials.
+
+### `repositories/`
+
+Handles direct access to the in-memory data store.
+
+The repository layer separates data access from business logic.
+
+### `models/`
+
+Defines the structure of the objects used by the server.
+
+For example, the user model defines the fields of a user object.
+
+### `data/memoryStore.js`
+
+Stores the application data in memory.
+
+This includes arrays for users and, later, restaurants, products, and orders.
+
+---
+
+## In-Memory Storage
+
+The server stores all data in memory.
+
+This means:
+
+* Data exists only while the server is running.
+* Restarting the server deletes all users, restaurants, products, and orders.
+* For testing login, a user must first be created using `POST /api/users`.
+
+This behavior matches the exercise requirement for in-memory storage.
+
+---
+
+## Local Run Instructions
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/AmitRothschild1/WOLT.git
+cd WOLT
+```
+
+### 2. Switch to the EX3 branch
+
+```bash
+git checkout EX-3
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Start the server
+
+```bash
+npm start
+```
+
+Expected output:
+
+```txt
+EX3 MVC Food Delivery API is running on port 3000
+```
+
+The server runs at:
+
+```txt
+http://localhost:3000
+```
+
+### 5. Test that the server is running
+
+```bash
+curl -i http://localhost:3000/
+```
+
+Expected result:
+
+```txt
+HTTP/1.1 200 OK
+```
+
+---
+
+## Docker Instructions
+
+TODO: Add final Docker instructions after the Dockerfile is completed by the team.
+
+Expected structure:
+
+```bash
+docker build -t ex3-wolt-server .
+docker run -p 3000:3000 ex3-wolt-server
+```
+
+The server should then run at:
+
+```txt
+http://localhost:3000
+```
+
+TODO: If the final project uses Docker Compose to run both the EX2 C++ server and the EX3 web server, add the exact `docker compose` command here.
+
+---
+
+## API Endpoints
+
+### Users
+
+| Method | Endpoint         | Description            | Implemented By |
+| ------ | ---------------- | ---------------------- | -------------- |
+| POST   | `/api/users`     | Create a new user      | Mellissa       |
+| GET    | `/api/users/:id` | Get user details by ID | Mellissa       |
+
+---
+
+### Login / Tokens
+
+| Method | Endpoint      | Description                      | Implemented By |
+| ------ | ------------- | -------------------------------- | -------------- |
+| POST   | `/api/tokens` | Login with username and password | Mellissa       |
+
+---
+
+### Restaurants
+
+TODO: Amit should verify and update these endpoints according to the final implementation.
+
+| Method | Endpoint               | Description                  | Implemented By |
+| ------ | ---------------------- | ---------------------------- | -------------- |
+| GET    | `/api/restaurants`     | Get all restaurants          | Amit           |
+| POST   | `/api/restaurants`     | Create a new restaurant      | Amit           |
+| GET    | `/api/restaurants/:id` | Get restaurant details by ID | Amit           |
+| PATCH  | `/api/restaurants/:id` | Update restaurant details    | Amit           |
+| DELETE | `/api/restaurants/:id` | Delete a restaurant          | Amit           |
+
+---
+
+### Products
+
+TODO: Lotem should verify and update these endpoints according to the final implementation.
+
+| Method | Endpoint                             | Description                      | Implemented By |
+| ------ | ------------------------------------ | -------------------------------- | -------------- |
+| GET    | `/api/restaurants/:id/products`      | Get all products of a restaurant | Lotem          |
+| POST   | `/api/restaurants/:id/products`      | Add a product to a restaurant    | Lotem          |
+| GET    | `/api/restaurants/:id/products/:pId` | Get product details              | Lotem          |
+| PATCH  | `/api/restaurants/:id/products/:pId` | Update product details           | Lotem          |
+| DELETE | `/api/restaurants/:id/products/:pId` | Delete a product                 | Lotem          |
+
+---
+
+### Orders
+
+TODO: Amit should verify and update these endpoints according to the final implementation.
+
+| Method | Endpoint          | Description                     | Implemented By |
+| ------ | ----------------- | ------------------------------- | -------------- |
+| POST   | `/api/orders`     | Create a new order              | Amit           |
+| GET    | `/api/orders`     | Get the logged-in user's orders | Amit           |
+| GET    | `/api/orders/:id` | Get order details by ID         | Amit           |
+| PATCH  | `/api/orders/:id` | Update an order                 | Amit           |
+| DELETE | `/api/orders/:id` | Delete an order                 | Amit           |
+
+---
+
+### Search
+
+TODO: Lotem should verify and update this endpoint according to the final implementation.
+
+| Method | Endpoint             | Description                                            | Implemented By |
+| ------ | -------------------- | ------------------------------------------------------ | -------------- |
+| GET    | `/api/search/:query` | Search restaurants and products by name or description | Lotem          |
+
+---
+
+## Users and Login API Details
+
+### Create User
+
+```txt
+POST /api/users
+```
+
+Request body:
+
+```json
+{
+  "username": "mellissa",
+  "password": "1234",
+  "fullName": "Mellissa Ghandour",
+  "phone": "0500000000",
+  "address": "Jaffa"
+}
+```
+
+Success response:
+
+```txt
+201 Created
+```
+
+Example response:
+
+```json
+{
+  "id": "1",
+  "username": "mellissa",
+  "fullName": "Mellissa Ghandour",
+  "phone": "0500000000",
+  "address": "Jaffa",
+  "createdAt": "2026-06-04T..."
+}
+```
+
+Important: the password is stored internally for login validation, but it is not returned in API responses.
+
+Possible errors:
+
+Missing required fields:
+
+```txt
+400 Bad Request
+```
+
+```json
+{
+  "error": "username, password, fullName, phone and address are required"
+}
+```
+
+Duplicate username:
+
+```txt
+400 Bad Request
+```
+
+```json
+{
+  "error": "Username already exists"
+}
+```
+
+---
+
+### Get User By ID
+
+```txt
+GET /api/users/:id
+```
+
+Example:
+
+```bash
+curl -i http://localhost:3000/api/users/1
+```
+
+Success response:
+
+```txt
+200 OK
+```
+
+Example response:
+
+```json
+{
+  "id": "1",
+  "username": "mellissa",
+  "fullName": "Mellissa Ghandour",
+  "phone": "0500000000",
+  "address": "Jaffa",
+  "createdAt": "2026-06-04T..."
+}
+```
+
+Possible error:
+
+```txt
+404 Not Found
+```
+
+```json
+{
+  "error": "User not found"
+}
+```
+
+---
+
+### Login
+
+```txt
+POST /api/tokens
+```
+
+Request body:
+
+```json
+{
+  "username": "mellissa",
+  "password": "1234"
+}
+```
+
+Success response:
+
+```txt
+200 OK
+```
+
+Example response:
+
+```json
+{
+  "userId": "1"
+}
+```
+
+Possible errors:
+
+Missing username or password:
+
+```txt
+400 Bad Request
+```
+
+```json
+{
+  "error": "Username and password are required"
+}
+```
+
+Wrong username or password:
+
+```txt
+401 Unauthorized
+```
+
+```json
+{
+  "error": "Invalid username or password"
+}
+```
+
+---
+
+## Example Curl Commands
+
+TODO: Teammate responsible for curl examples should add examples for restaurants, products, orders, and search.
+
+For now, these are the user/login examples.
+
+### Create a user
+
+```bash
+curl -i -X POST http://localhost:3000/api/users \
+-H "Content-Type: application/json" \
+-d '{"username":"mellissa","password":"1234","fullName":"Mellissa Ghandour","phone":"0500000000","address":"Jaffa"}'
+```
+
+Expected status:
+
+```txt
+201 Created
+```
+
+---
+
+### Get user by ID
+
+```bash
+curl -i http://localhost:3000/api/users/1
+```
+
+Expected status:
+
+```txt
+200 OK
+```
+
+---
+
+### Login successfully
+
+```bash
+curl -i -X POST http://localhost:3000/api/tokens \
+-H "Content-Type: application/json" \
+-d '{"username":"mellissa","password":"1234"}'
+```
+
+Expected status:
+
+```txt
+200 OK
+```
+
+Expected response:
+
+```json
+{
+  "userId": "1"
+}
+```
+
+---
+
+### Login with wrong password
+
+```bash
+curl -i -X POST http://localhost:3000/api/tokens \
+-H "Content-Type: application/json" \
+-d '{"username":"mellissa","password":"wrong"}'
+```
+
+Expected status:
+
+```txt
+401 Unauthorized
+```
+
+---
+
+### Login with missing password
+
+```bash
+curl -i -X POST http://localhost:3000/api/tokens \
+-H "Content-Type: application/json" \
+-d '{"username":"mellissa"}'
+```
+
+Expected status:
+
+```txt
+400 Bad Request
+```
+
+---
+
+## Authentication Header
+
+Some requests require a logged-in user.
+
+In this exercise, authentication is not fully enforced yet, but requests that require a logged-in user should include the logged-in user ID in an HTTP header.
+
+Example:
+
+```bash
+curl -i http://localhost:3000/api/orders \
+-H "user-id: 1"
+```
+
+TODO: The team should verify the final header name used across orders and other protected endpoints.
+
+---
+
+## Connection to EX2 Server
+
+The EX3 web server may need to communicate with the server from EX2 for some operations.
+
+The EX2 server is the C++ server from the previous exercise.
+
+TODO: Add exact explanation of which EX3 endpoints communicate with the EX2 server after the team finalizes the integration.
+
+Example note:
+
+```txt
+Some product-related operations may open a socket connection from the EX3 NodeJS server to the EX2 C++ server.
+```
+
+---
+
+## Git and Branch Strategy
+
+The project was developed using Git feature branches and Pull Requests.
+
+The main branch for Exercise 3 is:
+
+```txt
+EX-3
+```
+
+Each feature was implemented in a separate feature branch connected to a JIRA issue.
+
+Examples:
+
+```txt
+WOLT-139-register-user
+WOLT-150-get-user-by-id
+WOLT-157-login-token-api
+WOLT-219-final-readme
+```
+
+The team workflow was:
+
+```txt
+To Do → In Progress → Review Code → Done
+```
+
+A task was moved to `Review Code` only after a Pull Request was opened.
+
+A task was moved to `Done` only after the Pull Request was reviewed, approved, and merged.
+
+---
+
+## EX1/EX2 Preservation
+
+The code from previous exercises is preserved separately so the checker can still review it.
+
+EX3 work was done on the `EX-3` branch and on separate feature branches.
+
+This prevents EX3 changes from interfering with the submitted EX1/EX2 code.
+
+TODO: Add the exact branch name used for EX1/EX2 preservation if different from the team convention.
+
+---
+
+## JIRA Workflow
+
+The team used JIRA throughout the sprint.
+
+The Scrum Master tracked:
+
+* Epics
+* User stories
+* Tasks and subtasks
+* Sprint status
+* Blockers
+* Pull Request review status
+* Status meetings
+
+The team used the following statuses:
+
+```txt
+To Do
+In Progress
+Review Code
+Done
+```
+
+Tasks were assigned to team members before work started.
+
+Progress updates and review notes were documented in JIRA issue activity.
+
+---
+
+## Security Notes
+
+This project is for academic purposes only.
+
+Do not use or upload:
+
+* Real passwords
+* Real credit card details
+* API keys
+* Access tokens
+* Private keys
+* Personal sensitive information
+* `.env` files
+* Secret configuration files
+
+No real sensitive data should be committed to GitHub, JIRA, Docker, README, or any other project file.
+
+---
+
+## .gitignore
+
+The project should not upload generated or sensitive files.
+
+The `.gitignore` should include:
+
+```txt
+node_modules/
+npm-debug.log*
+.DS_Store
+.env
+```
+
+Important: `node_modules/` should not be pushed to GitHub.
+
+---
+
+## Submission
+
+The final Moodle submission should include a file named:
+
+```txt
+details.txt
+```
+
+The file must include the team members' names, IDs, and the GitHub repository link in the required format.
+
+Example format:
+
+```txt
+FirstName LastName 123456789
+FirstName LastName 012345678
+FirstName LastName 012345679
+LINK TO GITHUB HERE
+```
+
+TODO: Replace the example with the real team member names, IDs, and GitHub link before final submission.
+
+---
+
+## Final README TODO Before Submission
+
+Before final submission, the team should complete the following:
+
+* Replace teammate last names.
+* Verify all restaurant endpoints.
+* Verify all product endpoints.
+* Verify all order endpoints.
+* Verify search endpoint.
+* Add Docker instructions.
+* Add final curl examples for all endpoints.
+* Add exact EX2 server integration details.
+* Verify `details.txt` format.
+* Confirm that no `node_modules/` folder is committed.
+* Confirm that no passwords, API keys, tokens, or secrets are committed.
