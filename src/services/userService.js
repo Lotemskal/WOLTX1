@@ -76,7 +76,36 @@ function getUserById(id) {
   };
 }
 
+function validateLogin(username, password) {
+  if (!username || !password) {
+    return {
+      error: true,
+      status: 400,
+      message: 'Username and password are required'
+    };
+  }
+
+  const user = userRepository.findUserByUsername(username);
+
+  if (!user || user.password !== password) {
+    return {
+      error: true,
+      status: 401,
+      message: 'Invalid username or password'
+    };
+  }
+
+  return {
+    error: false,
+    status: 200,
+    data: {
+      userId: user.id
+    }
+  };
+}
+
 module.exports = {
   createUser,
-  getUserById
+  getUserById,
+  validateLogin
 };
