@@ -26,3 +26,9 @@ data/*.tmp
 *.obj
 *.pdb
 *.ilk
+
+api/node_modules/
+api/data/db.json 
+api/.env 
+api/npm-debug.log* 
+api/.DS_Store
