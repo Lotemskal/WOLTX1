@@ -58,6 +58,25 @@ function createUser(userData) {
   };
 }
 
+function getUserById(id) {
+  const user = userRepository.findUserById(id);
+
+  if (!user) {
+    return {
+      error: true,
+      status: 404,
+      message: 'User not found'
+    };
+  }
+
+  return {
+    error: false,
+    status: 200,
+    data: removePassword(user)
+  };
+}
+
 module.exports = {
-  createUser
+  createUser,
+  getUserById
 };
