@@ -867,11 +867,9 @@ The data is stored in memory only. This means that when the server restarts, all
 
 ## Team Members and Responsibilities
 
-* Mellissa Ghandour - Scrum Master, Users/Login API, README
-* Lotem [LAST NAME] - Products, Search, Tests
-* Amit [LAST NAME] - Restaurants, Orders
-
-TODO: Replace `[LAST NAME]` with the real last names before final submission.
+* Pillar Ghandour - Scrum Master, Users/Login API, README
+* Lotem Skaletzky - Products, Search, Tests
+* Amit Rothschild  - Restaurants, Orders
 
 ---
 
@@ -1047,18 +1045,13 @@ HTTP/1.1 200 OK
 
 ## Docker Instructions
 
-This project supports running the EX3 web server using Docker.
+TODO: Add final Docker instructions after the Dockerfile is completed by the team.
 
-Build the Docker image:
-
-```bash
-docker build -f Dockerfile.ex3 -t wolt-ex3 .
-```
-
-Run the Docker container:
+Expected structure:
 
 ```bash
-docker run -p 3000:3000 wolt-ex3
+docker build -t ex3-wolt-server .
+docker run -p 3000:3000 ex3-wolt-server
 ```
 
 The server should then run at:
@@ -1067,25 +1060,7 @@ The server should then run at:
 http://localhost:3000
 ```
 
-To verify that the server is running correctly, open:
-
-```txt
-http://localhost:3000/api/restaurants
-```
-
-or run:
-
-```bash
-curl http://localhost:3000/api/restaurants
-```
-
-If Docker Compose is used, run:
-
-```bash
-docker compose up
-```
-
-This will start the EX3 web server and expose it on port 3000.
+TODO: If the final project uses Docker Compose to run both the EX2 C++ server and the EX3 web server, add the exact `docker compose` command here.
 
 ---
 
@@ -1442,12 +1417,17 @@ TODO: The team should verify the final header name used across orders and other 
 
 ## Connection to EX2 Server
 
-The EX3 web server communicates with the EX2 C++ recommendation server through a TCP socket connection.
+The EX3 web server may need to communicate with the server from EX2 for some operations.
 
-When a client requests product details using:
+The EX2 server is the C++ server from the previous exercise.
+
+TODO: Add exact explanation of which EX3 endpoints communicate with the EX2 server after the team finalizes the integration.
+
+Example note:
 
 ```txt
-GET /api/restaurants/:id/products/:pId
+Some product-related operations may open a socket connection from the EX3 NodeJS server to the EX2 C++ server.
+```
 
 ---
 
