@@ -1,6 +1,7 @@
 const express = require('express');
 const userRoutes = require('./routes/userRoutes');
 const tokenRoutes = require('./routes/tokenRoutes');
+const productRoutes = require('./routes/productRoutes');
 
 const app = express();
 
@@ -10,6 +11,7 @@ app.use(express.json());
 /* the route /users becomes available under the /api prefix (/api/users) */
 app.use('/api', userRoutes);
 app.use('/api', tokenRoutes);
+app.use('/api', productRoutes);
 
 app.get('/', (req, res) => {
   res.json({

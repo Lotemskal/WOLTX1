@@ -1,0 +1,14 @@
+/**
+ * PRODUCT ROUTER
+ * Purpose: This file defines the URL paths (endpoints) for products.
+ * It listens to network requests and forwards them directly to the Product Controller.
+ * It does not check data or run business logic.
+ */
+
+const express = require('express');
+const router = express.Router();
+const productController = require('../controllers/productController');
+
+router.get('/restaurants/:id/products', productController.getProductsByRestaurant);
+
+module.exports = router;
