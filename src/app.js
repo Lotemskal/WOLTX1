@@ -2,6 +2,7 @@ const express = require('express');
 const userRoutes = require('./routes/userRoutes');
 const tokenRoutes = require('./routes/tokenRoutes');
 const productRoutes = require('./routes/productRoutes');
+const restaurantRoutes = require('./routes/restaurantRoutes');
 
 const app = express();
 
@@ -12,6 +13,7 @@ app.use(express.json());
 app.use('/api', userRoutes);
 app.use('/api', tokenRoutes);
 app.use('/api', productRoutes);
+app.use('/api', restaurantRoutes);
 
 app.get('/', (req, res) => {
   res.json({
