@@ -4,7 +4,8 @@ meaning the data disappears when the server restarts.
 In-memory data store */
 const memoryStore = {
     users: [],
-    restaurants: []
+    restaurants: [],
+    orders: []
 };
 
 module.exports = memoryStore;
