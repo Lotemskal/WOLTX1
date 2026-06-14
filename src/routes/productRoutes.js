@@ -11,5 +11,8 @@ const productController = require('../controllers/productController');
 
 router.get('/restaurants/:id/products', productController.getProductsByRestaurant);
 router.post('/restaurants/:id/products', productController.createProductForRestaurant);
+router.get('/restaurants/:id/products/:pId', productController.getProductById);
+router.patch('/restaurants/:id/products/:pId', productController.updateProduct);
+router.delete('/restaurants/:id/products/:pId', productController.deleteProduct);
 
 module.exports = router;
