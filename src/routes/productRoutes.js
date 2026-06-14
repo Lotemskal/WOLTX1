@@ -10,5 +10,6 @@ const router = express.Router();
 const productController = require('../controllers/productController');
 
 router.get('/restaurants/:id/products', productController.getProductsByRestaurant);
+router.post('/restaurants/:id/products', productController.createProductForRestaurant);
 
 module.exports = router;

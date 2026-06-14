@@ -7,6 +7,7 @@
 
 
 const productService = require('../services/productService');
+
 const getProductsByRestaurant = (req, res) => {
     try {
         const restaurantId = req.params.id;
@@ -22,6 +23,27 @@ const getProductsByRestaurant = (req, res) => {
     }
 };
 
+const createProductForRestaurant = (req, res) => {
+    try {
+        const restaurantId = req.params.id;
+        const productData = req.body;
+        const product = productService.createProduct(restaurantId, productData);
+        
+        return res.status(201).json(product);
+    } catch (error) {
+        if (error.message === 'RESTAURANT_NOT_FOUND') {
+            return res.status(404).json({ error: 'Restaurant not found' });
+        }
+        
+        if (error.message === 'INVALID_PRODUCT_DATA') {
+            return res.status(400).json({ error: 'Invalid product data' });
+        }
+        
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 module.exports = {
-    getProductsByRestaurant
+    getProductsByRestaurant,
+    createProductForRestaurant
 };
