@@ -43,7 +43,75 @@ const createProductForRestaurant = (req, res) => {
     }
 };
 
+const getProductById = (req, res) => {
+    try {
+        const restaurantId = req.params.id;
+        const productId = req.params.pId;
+        const product = productService.getProductById(restaurantId, productId);
+        
+        return res.status(200).json(product);
+    } catch (error) {
+        if (error.message === 'RESTAURANT_NOT_FOUND') {
+            return res.status(404).json({ error: 'Restaurant not found' });
+        }
+        
+        if (error.message === 'PRODUCT_NOT_FOUND') {
+            return res.status(404).json({ error: 'Product not found' });
+        }
+        
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+const updateProduct = (req, res) => {
+    try {
+        const restaurantId = req.params.id;
+        const productId = req.params.pId;
+        const patchData = req.body;
+        const product = productService.updateProduct(restaurantId, productId, patchData);
+        
+        return res.status(200).json(product);
+    } catch (error) {
+        if (error.message === 'RESTAURANT_NOT_FOUND') {
+            return res.status(404).json({ error: 'Restaurant not found' });
+        }
+        
+        if (error.message === 'PRODUCT_NOT_FOUND') {
+            return res.status(404).json({ error: 'Product not found' });
+        }
+        
+        if (error.message === 'INVALID_PRODUCT_DATA') {
+            return res.status(400).json({ error: 'Invalid product data' });
+        }
+        
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+const deleteProduct = (req, res) => {
+    try {
+        const restaurantId = req.params.id;
+        const productId = req.params.pId;
+        productService.deleteProduct(restaurantId, productId);
+        
+        return res.sendStatus(204);
+    } catch (error) {
+        if (error.message === 'RESTAURANT_NOT_FOUND') {
+            return res.status(404).json({ error: 'Restaurant not found' });
+        }
+        
+        if (error.message === 'PRODUCT_NOT_FOUND') {
+            return res.status(404).json({ error: 'Product not found' });
+        }
+        
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 module.exports = {
     getProductsByRestaurant,
-    createProductForRestaurant
+    createProductForRestaurant,
+    getProductById,
+    updateProduct,
+    deleteProduct
 };
