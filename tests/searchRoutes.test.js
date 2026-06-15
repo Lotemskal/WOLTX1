@@ -62,6 +62,14 @@ describe('GET /api/search/:query', () => {
     expect(response.body).toEqual([pizzaRestaurant]);
   });
 
+  test('returns a product matching its name', async () => {
+    const response = await request(app).get('/api/search/MARGHERITA');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual([pizzaProduct]);
+  });
+
   test('returns restaurants and products matching their names', async () => {
     const response = await request(app).get('/api/search/PiZzA');
 
