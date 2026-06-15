@@ -70,6 +70,20 @@ describe('GET /api/search/:query', () => {
     expect(response.body).toEqual([pizzaProduct]);
   });
 
+  test('matches part of a restaurant name', async () => {
+    const response = await request(app).get('/api/search/Pal');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([pizzaRestaurant]);
+  });
+
+  test('supports URL-encoded search queries containing spaces', async () => {
+    const response = await request(app).get('/api/search/Green%20Bowl');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([veganRestaurant]);
+  });
+
   test('returns restaurants and products matching their names', async () => {
     const response = await request(app).get('/api/search/PiZzA');
 
@@ -99,7 +113,7 @@ describe('GET /api/search/:query', () => {
       .send({
         name: 'Morning Cafe',
         address: '1 Main Street',
-        phone: '555-0100',
+        phone: '0501234567',
         description: 'Homemade breakfast and coffee'
       });
 
