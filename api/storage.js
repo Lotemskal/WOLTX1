@@ -22,10 +22,25 @@ function restaurantExists(id) {
 function listProductsByRestaurant(restaurantId) {
   return state.products.filter(p => p.restaurantId === restaurantId);
 }
+function searchProducts(query) {
+  if (typeof query !== 'string' || !query.trim()) {
+    return [];
+  }
+
+  const normalizedQuery = query.trim().toLowerCase();
+
+  return state.products.filter(product =>
+    [product.name, product.description].some(
+      value =>
+        typeof value === 'string' &&
+        value.toLowerCase().includes(normalizedQuery)
+    )
+  );
+}
 function getProduct(restaurantId, productId) {
   return state.products.find(p => p.restaurantId === restaurantId && p.id === productId) || null;
 }
-function createProduct({ restaurantId, name, priceCents, isAvailable = true }) {
+function createProduct({ restaurantId, name, description, priceCents, isAvailable = true }) {
   if (!restaurantExists(restaurantId)) throw new Error('restaurant_not_found');
   if (!name || typeof name !== 'string') throw new Error('invalid_name');
   if (!Number.isInteger(priceCents) || priceCents < 0) throw new Error('invalid_price');
@@ -34,6 +49,7 @@ function createProduct({ restaurantId, name, priceCents, isAvailable = true }) {
     id: randomUUID(),
     restaurantId,
     name,
+    description,
     priceCents,
     isAvailable: Boolean(isAvailable),
     createdAt: now,
@@ -54,6 +70,7 @@ function updateProduct(restaurantId, productId, patch) {
     if (!Number.isInteger(patch.priceCents) || patch.priceCents < 0) throw new Error('invalid_price');
     p.priceCents = patch.priceCents;
   }
+  if (patch.description !== undefined) p.description = patch.description;
   if (patch.isAvailable !== undefined) p.isAvailable = Boolean(patch.isAvailable);
   p.updatedAt = new Date().toISOString();
   save();
@@ -74,6 +91,7 @@ module.exports = {
   save,
   restaurantExists,
   listProductsByRestaurant,
+  searchProducts,
   getProduct,
   createProduct,
   updateProduct,

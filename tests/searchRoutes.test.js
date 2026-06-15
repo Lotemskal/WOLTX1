@@ -42,7 +42,10 @@ beforeEach(() => {
   memoryStore.restaurants.push(pizzaRestaurant, veganRestaurant);
 
   const state = storage._state();
-  state.restaurants = [];
+  state.restaurants = [
+    { id: pizzaRestaurant.id, name: pizzaRestaurant.name },
+    { id: veganRestaurant.id, name: veganRestaurant.name }
+  ];
   state.products = [pizzaProduct, veganProduct];
 });
 
@@ -93,6 +96,28 @@ describe('GET /api/search/:query', () => {
       expect.objectContaining({
         name: 'Morning Cafe',
         description: 'Homemade breakfast and coffee'
+      })
+    );
+  });
+
+  test('finds a product created through the API by its description', async () => {
+    const createResponse = await request(app)
+      .post('/api/restaurants/restaurant-1/products')
+      .send({
+        name: 'Garlic Bread',
+        description: 'Crispy bread with fresh herbs',
+        priceCents: 1800
+      });
+
+    expect(createResponse.status).toBe(201);
+
+    const response = await request(app).get('/api/search/HERBS');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toContainEqual(
+      expect.objectContaining({
+        name: 'Garlic Bread',
+        description: 'Crispy bread with fresh herbs'
       })
     );
   });

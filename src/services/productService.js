@@ -36,6 +36,7 @@
             return storage.createProduct({
                 restaurantId,
                 name: productData.name,
+                description: productData.description,
                 priceCents: productData.priceCents,
                 isAvailable: productData.isAvailable
             });
