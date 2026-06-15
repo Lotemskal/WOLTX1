@@ -54,6 +54,14 @@ afterAll(() => {
 });
 
 describe('GET /api/search/:query', () => {
+  test('returns a restaurant matching its name', async () => {
+    const response = await request(app).get('/api/search/PALACE');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual([pizzaRestaurant]);
+  });
+
   test('returns restaurants and products matching their names', async () => {
     const response = await request(app).get('/api/search/PiZzA');
 
