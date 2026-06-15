@@ -1047,13 +1047,18 @@ HTTP/1.1 200 OK
 
 ## Docker Instructions
 
-TODO: Add final Docker instructions after the Dockerfile is completed by the team.
+This project supports running the EX3 web server using Docker.
 
-Expected structure:
+Build the Docker image:
 
 ```bash
-docker build -t ex3-wolt-server .
-docker run -p 3000:3000 ex3-wolt-server
+docker build -f Dockerfile.ex3 -t wolt-ex3 .
+```
+
+Run the Docker container:
+
+```bash
+docker run -p 3000:3000 wolt-ex3
 ```
 
 The server should then run at:
@@ -1062,7 +1067,25 @@ The server should then run at:
 http://localhost:3000
 ```
 
-TODO: If the final project uses Docker Compose to run both the EX2 C++ server and the EX3 web server, add the exact `docker compose` command here.
+To verify that the server is running correctly, open:
+
+```txt
+http://localhost:3000/api/restaurants
+```
+
+or run:
+
+```bash
+curl http://localhost:3000/api/restaurants
+```
+
+If Docker Compose is used, run:
+
+```bash
+docker compose up
+```
+
+This will start the EX3 web server and expose it on port 3000.
 
 ---
 
