@@ -1,0 +1,7 @@
+services:
+  ex3:
+    build:
+      context: .
+      dockerfile: Dockerfile.ex3
+    ports:
+      - "3000:3000"

@@ -3,7 +3,14 @@ cmake-build-*/
 CMakeFiles/
 CMakeCache.txt
 *.cmake
+
+node_modules/
+npm-debug.log
+
 .git/
 .vscode/
 .idea/
 .DS_Store
+*.exe
+*.obj
+*.pdb
