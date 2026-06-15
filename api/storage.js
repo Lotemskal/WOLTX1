@@ -65,6 +65,10 @@ function deleteProduct(restaurantId, productId) {
   state.products.splice(i, 1);
   save();
 }
+
+// Automatically load database state when the storage module is required
+load();
+
 module.exports = {
   load,
   save,
