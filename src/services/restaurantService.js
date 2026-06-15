@@ -4,7 +4,7 @@ const restaurantRepository = require('../repositories/restaurantRepository');
 let nextRestaurantId = 1;
 
 function createRestaurant(restaurantData) {
-  const { name, address, phone } = restaurantData;
+  const { name, address, phone, description } = restaurantData;
 
   if (!name || !address || !phone) {
     return {
@@ -18,7 +18,8 @@ function createRestaurant(restaurantData) {
     String(nextRestaurantId++),
     name,
     address,
-    phone
+    phone,
+    description
   );
 
   const savedRestaurant =

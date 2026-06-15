@@ -1,0 +1,99 @@
+const os = require('os');
+const path = require('path');
+const request = require('supertest');
+
+process.env.DB_FILE = path.join(
+  os.tmpdir(),
+  `wolt-search-routes-${process.pid}.json`
+);
+
+const storage = require('../api/storage');
+const memoryStore = require('../src/data/memoryStore');
+const app = require('../src/app');
+
+const pizzaRestaurant = {
+  id: 'restaurant-1',
+  name: 'Pizza Palace',
+  description: 'Traditional Italian food'
+};
+
+const veganRestaurant = {
+  id: 'restaurant-2',
+  name: 'Green Bowl',
+  description: 'Fresh vegan meals'
+};
+
+const pizzaProduct = {
+  id: 'product-1',
+  restaurantId: 'restaurant-1',
+  name: 'Margherita Pizza',
+  description: 'Tomato and mozzarella'
+};
+
+const veganProduct = {
+  id: 'product-2',
+  restaurantId: 'restaurant-2',
+  name: 'Tofu Bowl',
+  description: 'A vegan favorite'
+};
+
+beforeEach(() => {
+  memoryStore.restaurants.length = 0;
+  memoryStore.restaurants.push(pizzaRestaurant, veganRestaurant);
+
+  const state = storage._state();
+  state.restaurants = [];
+  state.products = [pizzaProduct, veganProduct];
+});
+
+afterAll(() => {
+  delete process.env.DB_FILE;
+});
+
+describe('GET /api/search/:query', () => {
+  test('returns restaurants and products matching their names', async () => {
+    const response = await request(app).get('/api/search/PiZzA');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual([pizzaRestaurant, pizzaProduct]);
+  });
+
+  test('returns restaurants and products matching their descriptions', async () => {
+    const response = await request(app).get('/api/search/VEGAN');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([veganRestaurant, veganProduct]);
+  });
+
+  test('returns an empty JSON array when nothing matches', async () => {
+    const response = await request(app).get('/api/search/sushi');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual([]);
+  });
+
+  test('finds a restaurant created through the API by its description', async () => {
+    const createResponse = await request(app)
+      .post('/api/restaurants')
+      .send({
+        name: 'Morning Cafe',
+        address: '1 Main Street',
+        phone: '555-0100',
+        description: 'Homemade breakfast and coffee'
+      });
+
+    expect(createResponse.status).toBe(201);
+
+    const response = await request(app).get('/api/search/BREAKFAST');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toContainEqual(
+      expect.objectContaining({
+        name: 'Morning Cafe',
+        description: 'Homemade breakfast and coffee'
+      })
+    );
+  });
+});
