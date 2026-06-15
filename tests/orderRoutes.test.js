@@ -1,0 +1,148 @@
+const request = require('supertest');
+const memoryStore = require('../src/data/memoryStore');
+const app = require('../src/app');
+
+const validOrder = {
+  restaurantId: 'restaurant-1',
+  products: [{ productId: 'product-1', quantity: 2 }]
+};
+
+beforeEach(() => {
+  memoryStore.orders.length = 0;
+});
+
+describe('Order endpoints', () => {
+  test('GET /api/orders returns an empty array when the user has no orders', async () => {
+    const response = await request(app)
+      .get('/api/orders')
+      .set('user-id', 'user-with-no-orders');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual([]);
+  });
+
+  test('POST /api/orders creates an order', async () => {
+    const response = await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-1')
+      .send(validOrder);
+
+    expect(response.status).toBe(201);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toMatchObject({
+      userId: 'user-1',
+      ...validOrder
+    });
+    expect(response.body).toHaveProperty('id');
+  });
+
+  test('GET /api/orders returns only the requesting user orders', async () => {
+    const ownOrder = await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-1')
+      .send(validOrder);
+    await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-2')
+      .send(validOrder);
+
+    const response = await request(app)
+      .get('/api/orders')
+      .set('user-id', 'user-1');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual([ownOrder.body]);
+  });
+
+  test('GET /api/orders/:id returns an existing order', async () => {
+    const created = await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-1')
+      .send(validOrder);
+    const response = await request(app).get(`/api/orders/${created.body.id}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(created.body);
+  });
+
+  test('PATCH /api/orders/:id updates an order', async () => {
+    const created = await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-1')
+      .send(validOrder);
+    const updatedProducts = [{ productId: 'product-2', quantity: 1 }];
+    const response = await request(app)
+      .patch(`/api/orders/${created.body.id}`)
+      .send({ products: updatedProducts });
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toHaveProperty('products');
+    expect(response.body.products).toEqual(updatedProducts);
+  });
+
+  test('DELETE /api/orders/:id removes an order', async () => {
+    const created = await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-1')
+      .send(validOrder);
+    const response = await request(app).delete(`/api/orders/${created.body.id}`);
+
+    expect(response.status).toBe(204);
+    expect(response.body).toEqual({});
+
+    const afterDelete = await request(app).get(`/api/orders/${created.body.id}`);
+    expect(afterDelete.status).toBe(404);
+  });
+
+  test.each([
+    ['POST', 'post'],
+    ['GET', 'get']
+  ])('%s /api/orders returns 400 without a user-id header', async (_name, method) => {
+    const response = await request(app)[method]('/api/orders').send(validOrder);
+
+    expect(response.status).toBe(400);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual({ error: 'User id header is required' });
+  });
+
+  test('POST /api/orders returns 400 for invalid order data', async () => {
+    const response = await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-1')
+      .send({ restaurantId: 'restaurant-1', products: [] });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'restaurantId and products are required' });
+  });
+
+  test.each([
+    ['missing restaurantId', { products: validOrder.products }],
+    ['missing products', { restaurantId: validOrder.restaurantId }],
+    ['products is not an array', { restaurantId: validOrder.restaurantId, products: 'product-1' }]
+  ])('POST /api/orders returns 400 when %s', async (_name, body) => {
+    const response = await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-1')
+      .send(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'restaurantId and products are required' });
+  });
+
+  test.each([
+    ['GET', 'get'],
+    ['PATCH', 'patch'],
+    ['DELETE', 'delete']
+  ])('%s /api/orders/:id returns 404 for a missing order', async (_name, method) => {
+    const response = await request(app)[method]('/api/orders/missing').send({
+      products: validOrder.products
+    });
+
+    expect(response.status).toBe(404);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body).toEqual({ error: 'Order not found' });
+  });
+});

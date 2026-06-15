@@ -3,6 +3,7 @@ and removes the password before returning the result.*/
 
 const User = require('../models/userModel');
 const userRepository = require('../repositories/userRepository');
+const { isValidPhone } = require('../utils/validation');
 
 let nextUserId = 1;
 
@@ -27,6 +28,14 @@ function createUser(userData) {
       error: true,
       status: 400,
       message: 'username, password, fullName, phone and address are required'
+    };
+  }
+
+  if (!isValidPhone(phone)) {
+    return {
+      error: true,
+      status: 400,
+      message: 'Phone must contain exactly 10 digits'
     };
   }
 

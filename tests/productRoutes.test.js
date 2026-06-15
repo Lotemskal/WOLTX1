@@ -102,6 +102,30 @@ describe('Product endpoints', () => {
     expect(menuResponse.body).toContainEqual(response.body);
   });
 
+  test('POST product defaults isAvailable to true', async () => {
+    const response = await request(app)
+      .post(baseUrl)
+      .send({
+        name: 'Salad',
+        priceCents: 2500
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body).toHaveProperty('isAvailable', true);
+  });
+
+  test('POST product accepts zero as a valid price', async () => {
+    const response = await request(app)
+      .post(baseUrl)
+      .send({
+        name: 'Free Water',
+        priceCents: 0
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body).toHaveProperty('priceCents', 0);
+  });
+
   test('PATCH product updates product details', async () => {
     const response = await request(app)
       .patch(`${baseUrl}/${PRODUCT_ID}`)
@@ -124,6 +148,21 @@ describe('Product endpoints', () => {
     });
   });
 
+  test('PATCH product updates description and availability', async () => {
+    const response = await request(app)
+      .patch(`${baseUrl}/${PRODUCT_ID}`)
+      .send({
+        description: 'Classic cheese pizza',
+        isAvailable: false
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      description: 'Classic cheese pizza',
+      isAvailable: false
+    });
+  });
+
   test('DELETE product removes the product', async () => {
     const response = await request(app).delete(`${baseUrl}/${PRODUCT_ID}`);
     expect(response.status).toBe(204);
@@ -143,6 +182,18 @@ describe('Product endpoints', () => {
 
     expect(response.status).toBe(400);
     expect(response.body).toHaveProperty('error', 'Invalid product data');
+  });
+
+  test.each([
+    ['missing price', { name: 'Burger' }],
+    ['decimal price', { name: 'Burger', priceCents: 10.5 }],
+    ['text price', { name: 'Burger', priceCents: '1000' }],
+    ['non-text name', { name: 123, priceCents: 1000 }]
+  ])('POST product returns 400 for %s', async (_name, body) => {
+    const response = await request(app).post(baseUrl).send(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Invalid product data' });
   });
 
   test('PATCH invalid product data returns 400 without changing the product', async () => {

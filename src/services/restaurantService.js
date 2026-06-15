@@ -1,5 +1,6 @@
 const Restaurant = require('../models/restaurantModel');
 const restaurantRepository = require('../repositories/restaurantRepository');
+const { isValidPhone } = require('../utils/validation');
 
 let nextRestaurantId = 1;
 
@@ -11,6 +12,14 @@ function createRestaurant(restaurantData) {
       error: true,
       status: 400,
       message: 'name, address and phone are required'
+    };
+  }
+
+  if (!isValidPhone(phone)) {
+    return {
+      error: true,
+      status: 400,
+      message: 'Phone must contain exactly 10 digits'
     };
   }
 
@@ -79,6 +88,17 @@ function updateRestaurant(id, restaurantData) {
       error: true,
       status: 400,
       message: 'Invalid restaurant name'
+    };
+  }
+
+  if (
+    restaurantData.phone !== undefined &&
+    !isValidPhone(restaurantData.phone)
+  ) {
+    return {
+      error: true,
+      status: 400,
+      message: 'Phone must contain exactly 10 digits'
     };
   }
 
