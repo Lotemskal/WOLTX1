@@ -1,24 +1,28 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const request = require('supertest');
-const storage = require('../api/storage');
 
-const TEST_DB = path.join(__dirname, 'test-db.json');
+const TEST_DB = path.join(os.tmpdir(), `wolt-product-routes-${process.pid}.json`);
 process.env.DB_FILE = TEST_DB;
 
+const storage = require('../api/storage');
 const app = require('../src/app');
+
+const RESTAURANT_ID = '606802c5-246c-4b87-af76-b78d0aee3932';
+const PRODUCT_ID = 'f1db1681-6444-4e5b-b654-c62b80b0a7f8';
 
 const initialState = {
   restaurants: [
     {
-      id: '606802c5-246c-4b87-af76-b78d0aee3932',
+      id: RESTAURANT_ID,
       name: 'Demo Resto'
     }
   ],
   products: [
     {
-      id: 'f1db1681-6444-4e5b-b654-c62b80b0a7f8',
-      restaurantId: '606802c5-246c-4b87-af76-b78d0aee3932',
+      id: PRODUCT_ID,
+      restaurantId: RESTAURANT_ID,
       name: 'Pizza',
       priceCents: 4200,
       isAvailable: true,
@@ -39,12 +43,18 @@ beforeEach(() => {
 
 afterAll(() => {
   if (fs.existsSync(TEST_DB)) {
-    fs.unlinkSync(TEST_DB);
+    try {
+      fs.unlinkSync(TEST_DB);
+    } catch {
+      // A synchronized filesystem may briefly keep the test file locked.
+    }
   }
 });
 
 describe('Product endpoints', () => {
-  const baseUrl = '/api/restaurants/606802c5-246c-4b87-af76-b78d0aee3932/products';
+  const baseUrl = `/api/restaurants/${RESTAURANT_ID}/products`;
+  const missingRestaurantUrl = '/api/restaurants/missing-restaurant/products';
+  const missingProductUrl = `${baseUrl}/missing-product`;
 
   test('GET products returns restaurant menu', async () => {
     const response = await request(app).get(baseUrl);
@@ -59,11 +69,11 @@ describe('Product endpoints', () => {
   });
 
   test('GET product by id returns product details', async () => {
-    const response = await request(app).get(`${baseUrl}/f1db1681-6444-4e5b-b654-c62b80b0a7f8`);
+    const response = await request(app).get(`${baseUrl}/${PRODUCT_ID}`);
     expect(response.status).toBe(200);
-    expect(response.body).toHaveProperty('id', 'f1db1681-6444-4e5b-b654-c62b80b0a7f8');
+    expect(response.body).toHaveProperty('id', PRODUCT_ID);
     expect(response.body).toMatchObject({
-      restaurantId: '606802c5-246c-4b87-af76-b78d0aee3932',
+      restaurantId: RESTAURANT_ID,
       name: 'Pizza',
       priceCents: 4200
     });
@@ -81,16 +91,20 @@ describe('Product endpoints', () => {
     expect(response.status).toBe(201);
     expect(response.body).toHaveProperty('id');
     expect(response.body).toMatchObject({
-      restaurantId: '606802c5-246c-4b87-af76-b78d0aee3932',
+      restaurantId: RESTAURANT_ID,
       name: 'Burger',
       priceCents: 5500,
       isAvailable: true
     });
+
+    const menuResponse = await request(app).get(baseUrl);
+    expect(menuResponse.body).toHaveLength(2);
+    expect(menuResponse.body).toContainEqual(response.body);
   });
 
   test('PATCH product updates product details', async () => {
     const response = await request(app)
-      .patch(`${baseUrl}/f1db1681-6444-4e5b-b654-c62b80b0a7f8`)
+      .patch(`${baseUrl}/${PRODUCT_ID}`)
       .send({
         name: 'Pizza Margherita',
         priceCents: 4300
@@ -98,14 +112,20 @@ describe('Product endpoints', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({
-      id: 'f1db1681-6444-4e5b-b654-c62b80b0a7f8',
+      id: PRODUCT_ID,
+      name: 'Pizza Margherita',
+      priceCents: 4300
+    });
+
+    const productResponse = await request(app).get(`${baseUrl}/${PRODUCT_ID}`);
+    expect(productResponse.body).toMatchObject({
       name: 'Pizza Margherita',
       priceCents: 4300
     });
   });
 
   test('DELETE product removes the product', async () => {
-    const response = await request(app).delete(`${baseUrl}/f1db1681-6444-4e5b-b654-c62b80b0a7f8`);
+    const response = await request(app).delete(`${baseUrl}/${PRODUCT_ID}`);
     expect(response.status).toBe(204);
 
     const afterResponse = await request(app).get(baseUrl);
@@ -123,5 +143,46 @@ describe('Product endpoints', () => {
 
     expect(response.status).toBe(400);
     expect(response.body).toHaveProperty('error', 'Invalid product data');
+  });
+
+  test('PATCH invalid product data returns 400 without changing the product', async () => {
+    const response = await request(app)
+      .patch(`${baseUrl}/${PRODUCT_ID}`)
+      .send({ priceCents: -1 });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Invalid product data' });
+
+    const productResponse = await request(app).get(`${baseUrl}/${PRODUCT_ID}`);
+    expect(productResponse.body).toHaveProperty('priceCents', 4200);
+  });
+
+  test.each([
+    ['GET menu', 'get', missingRestaurantUrl],
+    ['POST product', 'post', missingRestaurantUrl],
+    ['GET product', 'get', `${missingRestaurantUrl}/${PRODUCT_ID}`],
+    ['PATCH product', 'patch', `${missingRestaurantUrl}/${PRODUCT_ID}`],
+    ['DELETE product', 'delete', `${missingRestaurantUrl}/${PRODUCT_ID}`]
+  ])('%s returns 404 when the restaurant does not exist', async (_name, method, url) => {
+    const response = await request(app)[method](url).send({
+      name: 'Burger',
+      priceCents: 5500
+    });
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Restaurant not found' });
+  });
+
+  test.each([
+    ['GET', 'get'],
+    ['PATCH', 'patch'],
+    ['DELETE', 'delete']
+  ])('%s returns 404 when the product does not exist', async (_name, method) => {
+    const response = await request(app)[method](missingProductUrl).send({
+      name: 'Burger'
+    });
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Product not found' });
   });
 });
