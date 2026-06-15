@@ -15,6 +15,22 @@ function getAllRestaurants() {
   return memoryStore.restaurants;
 }
 
+function searchRestaurants(query) {
+  if (typeof query !== 'string' || !query.trim()) {
+    return [];
+  }
+
+  const normalizedQuery = query.trim().toLowerCase();
+
+  return memoryStore.restaurants.filter(restaurant =>
+    [restaurant.name, restaurant.description].some(
+      value =>
+        typeof value === 'string' &&
+        value.toLowerCase().includes(normalizedQuery)
+    )
+  );
+}
+
 function updateRestaurant(id, updatedFields) {
   const restaurant = findRestaurantById(id);
 
@@ -45,6 +61,7 @@ module.exports = {
   createRestaurant,
   findRestaurantById,
   getAllRestaurants,
+  searchRestaurants,
   updateRestaurant,
   deleteRestaurant
 };

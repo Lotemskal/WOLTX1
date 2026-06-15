@@ -15,13 +15,12 @@ function search(query) {
   }
 
   const normalizedQuery = query.trim().toLowerCase();
-  const restaurants = restaurantRepository.getAllRestaurants();
+  const restaurants =
+    restaurantRepository.searchRestaurants(normalizedQuery);
   const products = storage._state().products;
 
   return [
-    ...restaurants.filter(restaurant =>
-      containsQuery(restaurant, normalizedQuery)
-    ),
+    ...restaurants,
     ...products.filter(product =>
       containsQuery(product, normalizedQuery)
     )
