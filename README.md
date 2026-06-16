@@ -1442,17 +1442,12 @@ TODO: The team should verify the final header name used across orders and other 
 
 ## Connection to EX2 Server
 
-The EX3 web server may need to communicate with the server from EX2 for some operations.
+The EX3 web server communicates with the EX2 C++ recommendation server through a TCP socket connection.
 
-The EX2 server is the C++ server from the previous exercise.
-
-TODO: Add exact explanation of which EX3 endpoints communicate with the EX2 server after the team finalizes the integration.
-
-Example note:
+When a client requests product details using:
 
 ```txt
-Some product-related operations may open a socket connection from the EX3 NodeJS server to the EX2 C++ server.
-```
+GET /api/restaurants/:id/products/:pId
 
 ---
 

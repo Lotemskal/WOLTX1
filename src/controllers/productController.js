@@ -7,6 +7,7 @@
 
 
 const productService = require('../services/productService');
+const recommendationClient = require('../utils/recommendationClient');
 
 const getProductsByRestaurant = (req, res) => {
     try {
@@ -47,19 +48,44 @@ const getProductById = (req, res) => {
     try {
         const restaurantId = req.params.id;
         const productId = req.params.pId;
-        const product = productService.getProductById(restaurantId, productId);
-        
+
+        const product = productService.getProductById(
+            restaurantId,
+            productId
+        );
+
+        const userId = req.headers['user-id'];
+
+        if (userId) {
+            recommendationClient
+                .recordProductView(userId, productId)
+                .catch(error => {
+                    console.error(
+                        'Failed to update EX2:',
+                        error.message
+                    );
+                });
+        }
+
         return res.status(200).json(product);
+
     } catch (error) {
+
         if (error.message === 'RESTAURANT_NOT_FOUND') {
-            return res.status(404).json({ error: 'Restaurant not found' });
+            return res.status(404).json({
+                error: 'Restaurant not found'
+            });
         }
-        
+
         if (error.message === 'PRODUCT_NOT_FOUND') {
-            return res.status(404).json({ error: 'Product not found' });
+            return res.status(404).json({
+                error: 'Product not found'
+            });
         }
-        
-        return res.status(500).json({ error: 'Internal server error' });
+
+        return res.status(500).json({
+            error: 'Internal server error'
+        });
     }
 };
 
