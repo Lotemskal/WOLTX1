@@ -36,9 +36,23 @@ function resetDatabase() {
   fs.writeFileSync(TEST_DB, JSON.stringify(initialState, null, 2));
 }
 
+const memoryStore = require('../src/data/memoryStore');
+
 beforeEach(() => {
-  resetDatabase();
-  storage.load();
+  memoryStore.restaurants.length = 0;
+  memoryStore.products.length = 0;
+
+  memoryStore.restaurants.push(
+    ...initialState.restaurants.map(restaurant => ({
+      ...restaurant
+    }))
+  );
+
+  memoryStore.products.push(
+    ...initialState.products.map(product => ({
+      ...product
+    }))
+  );
 });
 
 afterAll(() => {

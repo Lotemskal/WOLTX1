@@ -5,6 +5,7 @@ In-memory data store */
 const memoryStore = {
     users: [],
     restaurants: [],
+    products: [],
     orders: []
 };
 
