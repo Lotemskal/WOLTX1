@@ -103,17 +103,21 @@ describe('Product endpoints', () => {
       });
 
     expect(response.status).toBe(201);
-    expect(response.body).toHaveProperty('id');
-    expect(response.body).toMatchObject({
-      restaurantId: RESTAURANT_ID,
-      name: 'Burger',
-      priceCents: 5500,
-      isAvailable: true
-    });
+    expect(response.headers.location).toMatch(
+      new RegExp(`^${baseUrl}/.+`)
+    );
+    expect(response.text).toBe('');
 
     const menuResponse = await request(app).get(baseUrl);
     expect(menuResponse.body).toHaveLength(2);
-    expect(menuResponse.body).toContainEqual(response.body);
+    expect(menuResponse.body).toContainEqual(
+      expect.objectContaining({
+        restaurantId: RESTAURANT_ID,
+        name: 'Burger',
+        priceCents: 5500,
+        isAvailable: true
+      })
+    );
   });
 
   test('POST product defaults isAvailable to true', async () => {
@@ -125,7 +129,8 @@ describe('Product endpoints', () => {
       });
 
     expect(response.status).toBe(201);
-    expect(response.body).toHaveProperty('isAvailable', true);
+    const createdProduct = await request(app).get(response.headers.location);
+    expect(createdProduct.body).toHaveProperty('isAvailable', true);
   });
 
   test('POST product accepts zero as a valid price', async () => {
@@ -137,7 +142,8 @@ describe('Product endpoints', () => {
       });
 
     expect(response.status).toBe(201);
-    expect(response.body).toHaveProperty('priceCents', 0);
+    const createdProduct = await request(app).get(response.headers.location);
+    expect(createdProduct.body).toHaveProperty('priceCents', 0);
   });
 
   test('PATCH product updates product details', async () => {

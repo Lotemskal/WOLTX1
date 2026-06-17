@@ -43,17 +43,37 @@ Header.
 5. For `POST` or `PATCH`, open **Body**, select **JSON**, and paste the Body.
 6. Add a Header only when the test asks for one.
 7. Click **Send**.
-8. Check the returned status code and JSON.
+8. Check the returned status code, Headers, and JSON when the request returns
+   JSON.
 
-The status code tells you whether the request worked. The JSON response shows
-the information returned by the server.
+The status code tells you whether the request worked. Some create requests
+return an empty Body and put the new resource URL in the `Location` response
+Header.
+
+If Thunder Client shows `Connection was refused by the server`, the API server
+is not running. Start it again with `npm start` and keep that terminal open.
+If the terminal returns to the PowerShell prompt immediately, the server is no
+longer running.
 
 ## 3. Important Values
 
 **Purpose:** Understand the IDs and phone format used by later requests.
 
-Create requests return a new ID. Later requests use that ID to find, update,
-or delete the same item.
+Create requests usually return a new resource URL in the `Location` response
+Header. Later requests use the ID from that URL to find, update, or delete the
+same item.
+
+Example:
+
+```text
+Location: /api/restaurants/ffc76e45-2353-4265-9e6a-29760a01f408
+```
+
+In this example, the restaurant ID is:
+
+```text
+ffc76e45-2353-4265-9e6a-29760a01f408
+```
 
 Replace these words with IDs returned by create requests:
 
@@ -76,8 +96,8 @@ These tests also confirm that a wrong password is rejected.
 
 ### Create User
 
-Creates a new account. The response should contain the new user ID and must
-not return the password.
+Creates a new account. The response should return `201 Created`, an empty
+Body, and a `Location` Header with the new user URL.
 
 ```text
 POST http://localhost:3000/api/users
@@ -95,7 +115,13 @@ Body:
 }
 ```
 
-Expected: `201`. Copy the returned user ID.
+Expected:
+
+- Status: `201`
+- Body: empty
+- Response Header: `Location: /api/users/USER_ID`
+
+Copy the `USER_ID` from the `Location` Header.
 
 ### Get User
 
@@ -161,7 +187,13 @@ Body:
 }
 ```
 
-Expected: `201`. Copy the returned restaurant ID.
+Expected:
+
+- Status: `201`
+- Body: empty
+- Response Header: `Location: /api/restaurants/RESTAURANT_ID`
+
+Copy the `RESTAURANT_ID` from the `Location` Header.
 
 ### List Restaurants
 
@@ -233,7 +265,14 @@ Body:
 }
 ```
 
-Expected: `201`. Copy the returned product ID.
+Expected:
+
+- Status: `201`
+- Body: empty
+- Response Header:
+  `Location: /api/restaurants/606802c5-246c-4b87-af76-b78d0aee3932/products/PRODUCT_ID`
+
+Copy the `PRODUCT_ID` from the `Location` Header.
 
 ### List Products
 
@@ -283,7 +322,7 @@ contains the restaurant ID and the selected products.
 
 ### Create Order
 
-Creates an order for the user and returns a new order ID.
+Creates an order for the user and returns a new order ID in the JSON Body.
 
 ```text
 POST http://localhost:3000/api/orders
@@ -309,7 +348,7 @@ Body:
 }
 ```
 
-Expected: `201`. Copy the returned order ID.
+Expected: `201`. Copy the returned order ID from the JSON Body.
 
 ### List User Orders
 

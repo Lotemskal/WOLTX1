@@ -29,8 +29,12 @@ const createProductForRestaurant = (req, res) => {
         const restaurantId = req.params.id;
         const productData = req.body;
         const product = productService.createProduct(restaurantId, productData);
-        
-        return res.status(201).json(product);
+
+        res.setHeader(
+            'Location',
+            `/api/restaurants/${restaurantId}/products/${product.id}`
+        );
+        return res.status(201).end();
     } catch (error) {
         if (error.message === 'RESTAURANT_NOT_FOUND') {
             return res.status(404).json({ error: 'Restaurant not found' });
