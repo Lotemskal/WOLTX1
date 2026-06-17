@@ -1,4 +1,4 @@
-const storage = require('../../api/storage');
+const productRepository = require('../repositories/productRepository');
 const restaurantRepository = require('../repositories/restaurantRepository');
 
 function search(query) {
@@ -7,9 +7,12 @@ function search(query) {
   }
 
   const normalizedQuery = query.trim().toLowerCase();
+
   const restaurants =
     restaurantRepository.searchRestaurants(normalizedQuery);
-  const products = storage.searchProducts(normalizedQuery);
+
+  const products =
+    productRepository.searchProducts(normalizedQuery);
 
   return [
     ...restaurants,

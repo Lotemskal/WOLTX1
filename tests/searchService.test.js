@@ -40,11 +40,10 @@ const products = [
 
 beforeEach(() => {
   memoryStore.restaurants.length = 0;
-  memoryStore.restaurants.push(...restaurants);
+  memoryStore.products.length = 0;
 
-  const state = storage._state();
-  state.restaurants = [];
-  state.products = products;
+  memoryStore.restaurants.push(...restaurants);
+  memoryStore.products.push(...products);
 });
 
 afterAll(() => {

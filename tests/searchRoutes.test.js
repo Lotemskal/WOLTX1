@@ -39,14 +39,17 @@ const veganProduct = {
 
 beforeEach(() => {
   memoryStore.restaurants.length = 0;
-  memoryStore.restaurants.push(pizzaRestaurant, veganRestaurant);
+  memoryStore.products.length = 0;
 
-  const state = storage._state();
-  state.restaurants = [
-    { id: pizzaRestaurant.id, name: pizzaRestaurant.name },
-    { id: veganRestaurant.id, name: veganRestaurant.name }
-  ];
-  state.products = [pizzaProduct, veganProduct];
+  memoryStore.restaurants.push(
+    pizzaRestaurant,
+    veganRestaurant
+  );
+
+  memoryStore.products.push(
+    pizzaProduct,
+    veganProduct
+  );
 });
 
 afterAll(() => {
