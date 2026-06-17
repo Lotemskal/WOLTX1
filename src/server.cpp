@@ -96,31 +96,41 @@ int main(int argc, char *argv[])
 
     cout << "Server is listening..." << endl;
 
+  CommandHandler handler;
+
+while (true)
+{
     sockaddr_in clientAddress;
     socklen_t clientSize = sizeof(clientAddress);
 
-    // Accept one client connection.
-    int clientSocket = ::accept(serverSocket, (struct sockaddr *)&clientAddress, &clientSize);
+    int clientSocket =
+        ::accept(
+            serverSocket,
+            (struct sockaddr *)&clientAddress,
+            &clientSize
+        );
 
     if (clientSocket == -1)
     {
         cerr << "Error accepting client" << endl;
-        closesocket(serverSocket);
-        return 1;
+        continue;
     }
 
     cout << "Client connected" << endl;
 
-    CommandHandler handler;
-
     char buffer[1024];
 
-    // Keep receiving commands from the same client connection.
     while (true)
     {
         memset(buffer, 0, sizeof(buffer));
 
-        int bytesReceived = ::recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
+        int bytesReceived =
+            ::recv(
+                clientSocket,
+                buffer,
+                sizeof(buffer) - 1,
+                0
+            );
 
         if (bytesReceived <= 0)
         {
@@ -130,24 +140,32 @@ int main(int argc, char *argv[])
 
         string command(buffer, bytesReceived);
 
-        // Remove trailing newline and carriage return characters.
         while (!command.empty() &&
-               (command.back() == '\n' || command.back() == '\r'))
+               (command.back() == '\n' ||
+                command.back() == '\r'))
         {
             command.pop_back();
         }
 
-        cout << "Received from client: " << command << endl;
+        cout << "Received from client: "
+             << command << endl;
 
-        string response = handler.handleCommand(command);
+        string response =
+            handler.handleCommand(command);
 
-        // Make sure every server response ends with a newline.
-        if (response.empty() || response.back() != '\n')
+        if (response.empty() ||
+            response.back() != '\n')
         {
             response += "\n";
         }
 
-        int bytesSent = send(clientSocket, response.c_str(), response.size(), 0);
+        int bytesSent =
+            send(
+                clientSocket,
+                response.c_str(),
+                response.size(),
+                0
+            );
 
         if (bytesSent == -1)
         {
@@ -156,10 +174,8 @@ int main(int argc, char *argv[])
         }
     }
 
-    ::closesocket(clientSocket);
-    ::closesocket(serverSocket);
-
-    cout << "Server closed" << endl;
+    closesocket(clientSocket);
+}
 
     return 0;
 }
