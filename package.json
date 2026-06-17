@@ -1,7 +1,7 @@
 {
   "name": "wolt",
   "version": "1.0.0",
-  "description": "This project is a C++ command-line Product Recommendation System.",
+  "description": "Exercise 3 MVC REST API for a Wolt-style food delivery backend",
   "main": "index.js",
   "directories": {
     "test": "tests"

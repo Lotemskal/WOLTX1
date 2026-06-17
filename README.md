@@ -1,1145 +1,267 @@
-# EX-1: Product Recommendation System
+# WOLT — Food Delivery REST API (Exercise 3)
+
+> A RESTful web server built with **Node.js + Express** in an **MVC architecture**, serving as the backend for a Wolt-style food delivery application.
+
+---
+
+## Table of Contents
+
+* [Project Overview](#project-overview)
+* [Architecture](#architecture)
+* [Project Structure](#project-structure)
+* [Data Models](#data-models)
+* [API Reference](#api-reference)
+
+  * [Users](#users)
+  * [Tokens Login](#tokens-login)
+  * [Restaurants](#restaurants)
+  * [Products Menu](#products-menu)
+  * [Orders](#orders)
+  * [Search](#search)
+* [Authentication](#authentication)
+* [HTTP Status Codes](#http-status-codes)
+* [Running the Project](#running-the-project)
+
+  * [Running with Docker Recommended](#running-with-docker-recommended)
+  * [Running Locally Without Docker](#running-locally-without-docker)
+* [Integration with EX2 Server](#integration-with-ex2-server)
+* [Example Session curl](#example-session-curl)
+* [Testing and Verification](#testing-and-verification)
+* [Notes and Limitations](#notes-and-limitations)
+* [Branch Structure](#branch-structure)
+
+---
 
 ## Project Overview
 
-This project is a C++ command-line Product Recommendation System.
+This project implements the server-side backend of a food delivery application similar to Wolt.
 
-The system stores products watched by users and recommends relevant products based on users with similar viewing 
-histories. When a user asks for recommendations for a specific product, the system finds other users with similar
- interests and suggests additional products that may be relevant.
+The server exposes a **RESTful JSON API** that supports:
 
-The project was developed as part of Exercise 1 in the Advanced Systems Programming course.
+* User registration and login
+* Restaurant management: create, list, update, and delete
+* Product/menu management per restaurant
+* Order placement and tracking
+* Full-text search across restaurants and products
+* Integration with the EX2 recommendation server through a TCP socket to track product views
+
+All EX3 application data is stored **in memory**. Restarting the EX3 server clears all users, restaurants, products, and orders. No database or file-system persistence is used for EX3, according to the assignment requirements.
+
+The project also includes Docker support for running:
+
+* `ex2` — the C++ recommendation TCP server
+* `ex3` — the Node.js REST API server
+
+These services run separately and communicate through Docker Compose.
 
 ---
 
-## Team Members and Roles
+## Architecture
 
-- Amit Rothschild — Developer (322317637)
-- Lotem Skaletzky — Testing (322517509)
-- Pillar Ghandour — Project Manager / Scrum Master (326541513)
+The EX3 web server follows an MVC-style layered architecture.
 
----
-## Project Management and Submission Work
+```text
+HTTP Request
+    |
+    v
+Routes
+    |
+    v
+Controllers
+    |
+    v
+Services
+    |
+    v
+Repositories
+    |
+    v
+Memory Store
+```
 
-The project was managed using Jira and GitHub.
+### Layers
 
-## Jira Work
+* **Routes** define the URL paths and connect each endpoint to the correct controller.
+* **Controllers** parse HTTP requests, call the relevant service, and return HTTP responses.
+* **Services** contain the business logic and validation rules.
+* **Repositories** handle access to the in-memory data store.
+* **Memory Store** contains the temporary in-memory arrays for users, restaurants, products, and orders.
+* **Recommendation Client** opens a TCP socket from EX3 to EX2 when product views need to be recorded.
 
-As part of the assignment, the team used Jira for:
+### Design Principles
 
-- Creating epics
-- Creating user stories
-- Creating development tasks
-- Assigning tasks to team members
-- Planning the sprint
-- Tracking task status
-- Adding a `Review Code status
-- Documenting sprint status meetings
-- Identifying blocked tasks
-- Tracking final submission tasks
+The project was designed with clean code and SOLID principles in mind:
 
-The main Jira statuses used were:
-
-To Do → In Progress → Review Code → Done
-
-## Docker
-
-The project includes a Dockerfile so the project can be built and run in a clean Linux environment.
-
-## Build Docker image
-
-From the project root:
-
-docker build -t ex1-product-recommendation
-
-## Supported Commands
-
-The CLI supports the following commands:
-The program supports three commands:
-
-
-add [userid] [productid1] [productid2] ...
-recommend [userid] [productid]
-help
-
-Add:
-    the add command adds one or more watched products for a specific user 
-        - Format: add [userid] [productid1] [productid2] ...
-        - Example: add 1 100 101 102
-    the add command does not print output 
-
-Recommend:
-    the recommend command recieves a user ID and a product ID and returns   product recommendation
-        - Format: recommend [userid] [productid]
-        - Example: recommend 1 100
-    the system prints recommended product IDs according to the recommendation algorithm 
-
-Help:
-    the help command prints the list supported commands 
-        - Input: help
-        - Output: 
-                add [userid] [productid1] [productid2] ...
-                recommend [userid] [productid]
-                help
-
-Invalid Commands:
-    - Invalid commands are ignored silently 
-    - The program does not print error messages for invalid commands and continues waiting for the next command 
-    - Example: 
-                foo
-                add
-                recommend 1
-                hello world
-
-Program Behavior:
-    - The program is designed to keep running and wait for commands continuously 
-    - To stop the ptogram manually during testing, press : Control + C
-
-
-## Submission Details File
-
-    The repository includes a `details.txt` file.
-
-    This file contains:
-
-    - Each team member's first name
-    - Each team member's last name
-    - Each team member's ID
-    - Each team member's GitHub username
-    - The GitHub repository link
-
-    The file is included according to the required assignment submission format.
-
-
-## Testing
-
-The project includes both unit tests and CLI behavior tests.
-
-### Unit Tests
-
-The unit tests check the internal classes and recommendation logic, including:
-
-- Creating users and adding products to a user history
-- Creating products with integer product IDs
-- Recommendation results based on user similarity
-- Avoiding recommendations for products the user already watched
-- Avoiding recommendation of the queried product itself
-- Returning products ordered by score and then by product ID
-- Returning at most 10 recommendations
-- Recommendation output changing when the input data changes
-- Handling empty or incomplete input safely
-- Saving and loading data for persistence
-- Keeping recommendation results stable after save/load
-
-### CLI Tests
-
-The CLI tests check the command-line behavior, including:
-
-- Unknown commands are ignored silently
-- Incomplete `add` commands do not crash the program
-- Non-integer product IDs are rejected safely
-- `add` followed by `recommend` produces recommendations when data allows it
-- The program continues after invalid commands
-- `help` prints the command list
-- The program keeps running through multiple commands
-- The CLI returns at most 10 recommendation results
-
-### Manual Tests Performed
-
-The project was also tested manually using CMake and Docker.
-
-Local build test:
-
-rm -rf build
-mkdir build
-cd build
-cmake ..
-cmake --build .
-./EX1
-
-
-# EX-2- WOLT Recommendation System 
-
-## Overview
-
-This project implements a TCP client-server recommendation system.
-
-The server is written in C++ and contains all the business logic, including user management, command processing, product history updates, deletion, and recommendation calculation.
-
-The client is written in Python 3. The client is intentionally simple: it connects to the server, reads commands from the user, sends the commands to the server through the same TCP connection, receives the server response, and prints it.
-
-The main goal of Exercise 2 was to convert the recommendation system from a console-based program into a TCP client-server system while keeping the business logic inside the server.
+* **Single Responsibility Principle** — each file and layer has one clear role.
+* **Loose Coupling** — controllers do not directly access the data store.
+* **Separation of Concerns** — routing, validation, business logic, and storage are separated.
+* **Extensibility** — new endpoints and features can be added without rewriting the whole project.
 
 ---
 
 ## Project Structure
 
-```txt
+```text
 WOLT/
-├── client/
-│   └── client.py
-├── data/
 ├── src/
-│   ├── CommandHandler.cpp
-│   ├── CommandHandler.h
-│   ├── Product.cpp
-│   ├── Product.h
-│   ├── Recommender.cpp
-│   ├── Recommender.h
-│   ├── User.cpp
-│   ├── User.h
-│   ├── main.cpp
-│   └── server.cpp
+│   ├── server.js                   # Entry point for the EX3 Node.js HTTP server
+│   ├── app.js                      # Express app setup and route mounting
+│   │
+│   ├── routes/                     # EX3 routing layer
+│   │   ├── userRoutes.js
+│   │   ├── tokenRoutes.js
+│   │   ├── restaurantRoutes.js
+│   │   ├── productRoutes.js
+│   │   ├── orderRoutes.js
+│   │   └── searchRoutes.js
+│   │
+│   ├── controllers/                # EX3 HTTP request/response layer
+│   │   ├── userController.js
+│   │   ├── tokenController.js
+│   │   ├── restaurantController.js
+│   │   ├── productController.js
+│   │   ├── orderController.js
+│   │   └── searchController.js
+│   │
+│   ├── services/                   # EX3 business logic layer
+│   │   ├── userService.js
+│   │   ├── restaurantService.js
+│   │   ├── productService.js
+│   │   ├── orderService.js
+│   │   └── searchService.js
+│   │
+│   ├── repositories/               # EX3 in-memory data access layer
+│   │   ├── userRepository.js
+│   │   ├── restaurantRepository.js
+│   │   ├── productRepository.js
+│   │   └── orderRepository.js
+│   │
+│   ├── models/                     # EX3 data model classes
+│   │   ├── userModel.js
+│   │   ├── restaurantModel.js
+│   │   ├── productModel.js
+│   │   └── orderModel.js
+│   │
+│   ├── data/
+│   │   └── memoryStore.js          # Shared EX3 in-memory storage
+│   │
+│   ├── utils/
+│   │   ├── validation.js           # Shared validation helpers
+│   │   └── recommendationClient.js # TCP client for EX2 recommendation server
+│   │
+│   ├── server.cpp                  # EX2 C++ TCP recommendation server
+│   ├── main.cpp                    # EX1/EX2 C++ entry point
+│   ├── Product.cpp / Product.h
+│   ├── User.cpp / User.h
+│   ├── Recommender.cpp / Recommender.h
+│   ├── CommandHandler.cpp / CommandHandler.h
+│   └── CommandProcessor.cpp / CommandProcessor.h
+│
 ├── tests/
+│   ├── userRoutes.test.js
+│   ├── restaurantRoutes.test.js
+│   ├── productRoutes.test.js
+│   ├── orderRoutes.test.js
+│   ├── searchRoutes.test.js
+│   ├── searchService.test.js
+│   ├── apiRoutes.test.js
 │   ├── UNIT_TESTS.cpp
-│   ├── processor_test.cpp
-│   └── CLI_TESTS
-├── CMakeLists.txt
-├── Dockerfile
-├── README.md
-├── details.txt
-└── integration_test.py
-```
-
----
-
-## Technologies Used
-
-- C++17
-- Python 3
-- TCP sockets
-- CMake
-- Docker
-- Git and GitHub
-- Jira for project management
-
----
-
-## Supported Commands
-
-The server supports the following commands:
-
-```txt
-POST [userid] [productid1] [productid2] ...
-PATCH [userid] [productid1] [productid2] ...
-DELETE [userid] [productid1] [productid2] ...
-GET [userid] [productid]
-help
-```
-
----
-
-## POST Command
-
-The `POST` command creates a new user with one or more products.
-
-### Format
-
-```txt
-POST [userid] [productid1] [productid2] ...
-```
-
-### Example
-
-```txt
-POST 1 10 20 30
-```
-
-### Response
-
-```txt
-201 Created
-```
-
-If the user already exists, the server returns:
-
-```txt
-404 Not Found
-```
-
-If the command is malformed, the server returns:
-
-```txt
-400 Bad Request
-```
-
----
-
-## PATCH Command
-
-The `PATCH` command adds products to an existing user.
-
-### Format
-
-```txt
-PATCH [userid] [productid1] [productid2] ...
-```
-
-### Example
-
-```txt
-PATCH 1 40 50
-```
-
-### Response
-
-```txt
-204 No Content
-```
-
-If the user does not exist, the server returns:
-
-```txt
-404 Not Found
-```
-
-If the command is malformed, the server returns:
-
-```txt
-400 Bad Request
-```
-
----
-
-## DELETE Command
-
-The `DELETE` command removes one or more products from an existing user.
-
-### Format
-
-```txt
-DELETE [userid] [productid1] [productid2] ...
-```
-
-### Example
-
-```txt
-DELETE 1 20
-```
-
-### Response
-
-```txt
-204 No Content
-```
-
-If the user does not exist, or if the product does not exist for that user, the server returns:
-
-```txt
-404 Not Found
-```
-
-If the command is malformed, the server returns:
-
-```txt
-400 Bad Request
-```
-
----
-
-## GET Command
-
-The `GET` command returns recommendations for a user based on a product.
-
-### Format
-
-```txt
-GET [userid] [productid]
-```
-
-### Example
-
-```txt
-GET 1 20
-```
-
-### Response Format
-
-```txt
-200 Ok
-
-[recommended products]
-```
-
-### Example Response
-
-```txt
-200 Ok
-
-40 50
-```
-
-If the user does not exist, the server returns:
-
-```txt
-404 Not Found
-```
-
-If the command is malformed, the server returns:
-
-```txt
-400 Bad Request
-```
-
----
-
-## help Command
-
-The `help` command displays the supported command formats.
-
-### Format
-
-```txt
-help
-```
-
-### Response
-
-```txt
-DELETE, arguments: [userid] [productid1] [productid2] ...
-GET, arguments: [userid] [productid]
-PATCH, arguments: [userid] [productid1] [productid2] ...
-POST, arguments: [userid] [productid1] [productid2] ...
-help
-```
-
-The commands are displayed alphabetically, except for `help`, which appears last.
-
----
-
-## Error Handling
-
-The server returns strict status responses.
-
-### 400 Bad Request
-
-Returned when the command is invalid, unknown, or has an incorrect syntax.
-
-Examples:
-
-```txt
-BAD_COMMAND
-POST
-GET
-PATCH
-DELETE
-```
-
-Response:
-
-```txt
-400 Bad Request
-```
-
-### 404 Not Found
-
-Returned when the command syntax is valid, but the requested operation does not match the existing data.
-
-Examples:
-
-```txt
-PATCH 999 10 20
-DELETE 999 10
-GET 999 20
-POST 1 10
-POST 1 30
-```
-
-If user `1` already exists, the second `POST` returns:
-
-```txt
-404 Not Found
-```
-
----
-
-## How to Build Locally
-
-From the project root directory:
-
-```bash
-mkdir build
-cd build
-cmake ..
-cmake --build .
-```
-
-This creates the server executable inside the `build` directory.
-
----
-
-## How to Run the Server Locally
-
-From the `build` directory:
-
-```bash
-./server 5555
-```
-
-Expected output:
-
-```txt
-Starting server on port 5555
-Server bound to port 5555
-Server is listening...
-```
-
----
-
-## How to Run the Client Locally
-
-Open another terminal from the project root directory and run:
-
-```bash
-python3 client/client.py 127.0.0.1 5555
-```
-
-Expected output:
-
-```txt
-Connected to 127.0.0.1:5555
->
-```
-
-The client now waits for user commands.
-
----
-
-## Example Local Run
-
-Client input:
-
-```txt
-help
-POST 1 10 20 30
-POST 2 20 40 50
-GET 1 20
-PATCH 1 60
-DELETE 1 10
-BAD_COMMAND
-```
-
-Expected output:
-
-```txt
-DELETE, arguments: [userid] [productid1] [productid2] ...
-GET, arguments: [userid] [productid]
-PATCH, arguments: [userid] [productid1] [productid2] ...
-POST, arguments: [userid] [productid1] [productid2] ...
-help
-
-201 Created
-201 Created
-200 Ok
-
-40 50
-204 No Content
-204 No Content
-400 Bad Request
-```
-
----
-
-## Docker
-
-This project includes a Dockerfile for building and running the C++ server inside an Ubuntu-based container.
-
----
-
-## How to Build the Docker Image
-
-From the project root directory:
-
-```bash
-docker build -t wolt-ex2 .
-```
-
----
-
-## How to Run the Server with Docker
-
-```bash
-docker run --rm -p 5555:5555 wolt-ex2
-```
-
-Expected output:
-
-```txt
-Starting server on port 5555
-Server bound to port 5555
-Server is listening...
-```
-
----
-
-## How to Connect the Client to the Docker Server
-
-Open another terminal from the project root directory and run:
-
-```bash
-python3 client/client.py 127.0.0.1 5555
-```
-
-Then enter commands normally, for example:
-
-```txt
-POST 1 10 20 30
-POST 2 20 40 50
-GET 1 20
-```
-
----
-
-## Docker Notes
-
-The Docker container runs the C++ server on port `5555`.
-
-The Python client runs outside the container and connects to:
-
-```txt
-127.0.0.1:5555
-```
-
-The Docker command maps the container port to the host machine:
-
-```bash
--p 5555:5555
-```
-
----
-
-## Testing
-
-The server and client were tested manually using the Python TCP client.
-
-The following behaviors were verified:
-
-- The server starts successfully.
-- The client connects to the server.
-- Multiple commands are sent through the same TCP connection.
-- `help` returns all supported commands.
-- `POST` creates new users.
-- `PATCH` updates existing users.
-- `DELETE` removes products from existing users.
-- `GET` returns recommendations.
-- Invalid commands return `400 Bad Request`.
-- Logical errors return `404 Not Found`.
-- Docker build succeeds.
-- Docker server runs successfully.
-- The Python client connects to the Docker server successfully.
-
----
-
-## Integration Test
-
-The integration test file is:
-
-```txt
-integration_test.py
-```
-
-To run it after building the project locally:
-
-```bash
-python3 integration_test.py
-```
-
-The integration test starts the server, connects with a TCP client, sends commands, and verifies the server responses.
-
----
-
-## Design Explanation
-
-The server is responsible for all business logic.
-
-The client is intentionally simple and does not validate commands. It only:
-
-1. Connects to the server.
-2. Reads user input.
-3. Sends the command to the server.
-4. Receives the server response.
-5. Prints the response.
-
-This design keeps the client independent from the internal logic of the recommendation system.
-
-The server code is divided into several responsibilities:
-
-- `server.cpp` handles TCP communication.
-- `CommandHandler` parses and handles commands.
-- `User` stores user data and product history.
-- `Product` represents product IDs.
-- `Recommender` calculates recommendations.
-
-This separation makes the code easier to understand, test, and extend.
-
----
-
-## Exercise 2 Design Changes and Modularity Discussion
-
-### 1. POST Command Changes
-
-In Exercise 2, the `POST` command format changed completely. The old code was built specifically for the console-based `add` behavior from Exercise 1, so when the command format changed, the code required changes.
-
-This showed that the previous design was not modular enough. I fixed this by separating the parsing logic from the command logic. Now the parser splits the input into parts such as command name, user ID, and product IDs, while the command handler decides what operation should be performed.
-
-This makes the code more modular because changes to the input format no longer require rewriting the entire recommendation logic.
-
----
-
-### 2. PATCH Command Added
-
-`PATCH` is a new command in Exercise 2. The old design did not support adding new commands easily because the logic for all commands was concentrated in one place.
-
-Adding `PATCH` required changing the command-handling code, which showed that the design was not open enough for extension.
-
-I improved this by giving each command its own handling path. This makes the command flow clearer and makes it easier to add future commands without changing unrelated recommendation logic.
-
----
-
-### 3. DELETE Command Added
-
-`DELETE` did not exist in Exercise 1, and the older code had no simple way to add it.
-
-To support `DELETE`, the user product history needed to support removing products, not only adding products. I improved this by adding reusable user operations such as adding products and removing products.
-
-This makes the internal user logic more reusable because new commands can use the same methods without duplicating code or rewriting large parts of the system.
-
----
-
-### 4. GET Command New Output Format
-
-In Exercise 2, the `GET` command replaces the old `recommend` command and requires a strict output format:
-
-```txt
-200 Ok
-
-[recommendation output]
-```
-
-In the old code, printing and business logic were more tightly connected. This meant that changing the output format could affect the recommendation logic.
-
-I fixed this by separating recommendation calculation from output formatting. The `Recommender` class calculates the recommended product IDs, while the command handler formats the final server response.
-
-This makes the system easier to maintain because output format changes do not require changing the recommendation algorithm.
-
----
-
-### 5. HELP Command Must Be Alphabetical
-
-In Exercise 1, the help text was hard-coded for the old command names.
-
-Exercise 2 requires the commands to appear in alphabetical order, with `help` always last. The new help output is:
-
-```txt
-DELETE, arguments: [userid] [productid1] [productid2] ...
-GET, arguments: [userid] [productid]
-PATCH, arguments: [userid] [productid1] [productid2] ...
-POST, arguments: [userid] [productid1] [productid2] ...
-help
-```
-
-I updated the help output to match the new command names and required order. This makes the help command consistent with the Exercise 2 protocol and easier to update when commands change.
-
----
-
-### 6. Error Handling: 400 vs 404
-
-Exercise 2 requires two different error types:
-
-```txt
-400 Bad Request
-```
-
-for invalid syntax or unknown commands, and:
-
-```txt
-404 Not Found
-```
-
-for logical errors where the command format is valid but the requested data does not exist or the operation is not allowed.
-
-In the old code, syntax checking and logic checking were mixed together, which made it harder to return the correct error code.
-
-I improved this by separating the responsibilities:
-
-- Syntax errors are detected during command parsing and validation.
-- Logical errors are handled inside each command operation.
-
-This makes the error handling clearer and ensures that the correct response code is returned.
-
----
-
-## SOLID and Extensibility
-
-The project was improved to better follow separation of concerns.
-
-The networking logic is separated from the recommendation logic. This means that changing the input/output source from console to TCP sockets did not require rewriting the recommendation algorithm.
-
-The command handling layer is responsible for translating textual commands into business operations.
-
-The recommendation logic is located in the `Recommender` class and does not depend on sockets, the Python client, or Docker.
-
-This design improves loose coupling because each part of the system has a clear responsibility.
-
----
-
-## Future Extension: Multiple Clients
-
-In this exercise, the server is required to support only one client at a time.
-
-If future exercises require supporting multiple clients at the same time, the networking layer in `server.cpp` can be extended using threads or another concurrency mechanism.
-
-The business logic classes, such as `User`, `Product`, `CommandHandler`, and `Recommender`, should remain mostly unchanged. Only the server connection-handling layer should need significant changes.
-
-This keeps the code more open for extension and reduces the risk of changing working business logic.
-
----
-
-## Scrum and Project Management
-
-The project was managed using Jira.
-
-The team used:
-
-- Epics
-- User stories
-- Tasks
-- Sprint planning
-- Sprint status meetings
-- Task assignments
-- Status updates
-- Review Code status
-- Feature branches
-- Pull requests
-
-As Scrum Master, the sprint board was updated throughout the development process, and tasks were moved according to their real progress.
-
----
-
-## Submission Notes
-
-The file `details.txt` contains the required submission details in the format requested by the exercise instructions.
-
-The repository should remain private.
-
-The final submission includes:
-
-- C++ TCP server
-- Python TCP client
-- Dockerfile
-- CMake build configuration
-- README instructions
-- details.txt
-- Tests and integration test file
-
-# EX3 - MVC Food Delivery Web Server
-
-## Project Description
-
-This project is part of Exercise 3 in the Advanced Systems Programming course.
-
-The goal of the project is to implement a NodeJS + Express REST API server for a food delivery application, similar to Wolt.
-
-The server supports backend functionality for:
-
-* User registration
-* User login
-* Retrieving user details
-* Managing restaurants
-* Managing restaurant products
-* Managing orders
-* Searching restaurants and products
-
-The server is implemented using an MVC-style architecture and exposes RESTful API endpoints under `/api`.
-
-All `/api` endpoints return JSON responses and use appropriate HTTP status codes such as:
-
-* `200 OK`
-* `201 Created`
-* `204 No Content`
-* `400 Bad Request`
-* `401 Unauthorized`
-* `404 Not Found`
-
-The data is stored in memory only. This means that when the server restarts, all created users, restaurants, products, and orders are deleted.
-
----
-
-## Team Members and Responsibilities
-
-* Pillar Ghandour - Scrum Master, Users/Login API, README
-* Lotem Skaletzky - Products, Search, Tests
-* Amit Rothschild  - Restaurants, Orders
-
----
-
-## Technologies Used
-
-* NodeJS
-* Express
-* JavaScript
-* Docker
-* Git
-* GitHub
-* JIRA
-
----
-
-## Project Architecture
-
-The project follows an MVC-style architecture.
-
-```txt
-src/
-├── controllers/
-│   ├── userController.js
-│   ├── tokenController.js
-│   └── ...
+│   └── processor_test.cpp
 │
-├── routes/
-│   ├── userRoutes.js
-│   ├── tokenRoutes.js
-│   └── ...
+├── api/
+│   ├── server.js                   # Legacy/EX2-facing API files kept from earlier work
+│   └── storage.js
 │
-├── services/
-│   ├── userService.js
-│   └── ...
-│
-├── repositories/
-│   ├── userRepository.js
-│   └── ...
-│
-├── models/
-│   ├── userModel.js
-│   └── ...
+├── client/
+│   └── client.py                   # Client utility from earlier exercise
 │
 ├── data/
-│   └── memoryStore.js
+│   └── watched_products.txt
 │
-├── app.js
-└── server.js
-```
-
-### Architecture Explanation
-
-The project is divided into several layers:
-
-### `server.js`
-
-Starts the NodeJS server and listens on the selected port.
-
-### `app.js`
-
-Creates the Express application, enables JSON parsing, connects the API routes, and handles unknown routes.
-
-### `routes/`
-
-Defines the API paths and connects each route to the matching controller function.
-
-Example:
-
-```txt
-POST /api/users
-GET /api/users/:id
-POST /api/tokens
-```
-
-### `controllers/`
-
-Handles HTTP requests and responses.
-
-The controllers receive data from the request, call the relevant service function, and return a JSON response with the correct HTTP status.
-
-### `services/`
-
-Contains the business logic of the application.
-
-For example, the user service validates user data, checks duplicate usernames, hides passwords from responses, and validates login credentials.
-
-### `repositories/`
-
-Handles direct access to the in-memory data store.
-
-The repository layer separates data access from business logic.
-
-### `models/`
-
-Defines the structure of the objects used by the server.
-
-For example, the user model defines the fields of a user object.
-
-### `data/memoryStore.js`
-
-Stores the application data in memory.
-
-This includes arrays for users and, later, restaurants, products, and orders.
-
----
-
-## In-Memory Storage
-
-The server stores all data in memory.
-
-This means:
-
-* Data exists only while the server is running.
-* Restarting the server deletes all users, restaurants, products, and orders.
-* For testing login, a user must first be created using `POST /api/users`.
-
-This behavior matches the exercise requirement for in-memory storage.
-
----
-
-## Local Run Instructions
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/AmitRothschild1/WOLT.git
-cd WOLT
-```
-
-### 2. Switch to the EX3 branch
-
-```bash
-git checkout EX-3
-```
-
-### 3. Install dependencies
-
-```bash
-npm install
-```
-
-### 4. Start the server
-
-```bash
-npm start
-```
-
-Expected output:
-
-```txt
-EX3 MVC Food Delivery API is running on port 3000
-```
-
-The server runs at:
-
-```txt
-http://localhost:3000
-```
-
-### 5. Test that the server is running
-
-```bash
-curl -i http://localhost:3000/
-```
-
-Expected result:
-
-```txt
-HTTP/1.1 200 OK
+├── CMakeLists.txt                  # Builds the EX2 C++ recommendation server
+├── Dockerfile                      # Dockerfile for EX2 C++ recommendation server
+├── Dockerfile.ex3                  # Dockerfile for EX3 Node.js API server
+├── docker-compose.yml              # Runs EX2 and EX3 as separate services
+├── API_TEST_REPORT.md              # API verification report
+├── THUNDER_CLIENT_MANUAL_GUIDE.md  # Manual API testing guide
+├── package.json
+├── package-lock.json
+├── .dockerignore
+├── .gitignore
+├── details.txt
+└── README.md
 ```
 
 ---
 
-## Docker Instructions
+## Data Models
 
-TODO: Add final Docker instructions after the Dockerfile is completed by the team.
+### User
 
-Expected structure:
+| Field       | Type       | Notes                                                 |
+| ----------- | ---------- | ----------------------------------------------------- |
+| `id`        | string     | Auto-incremented integer stored as string             |
+| `username`  | string     | Required and unique                                   |
+| `password`  | string     | Stored internally and never returned in API responses |
+| `fullName`  | string     | Required                                              |
+| `phone`     | string     | Required, exactly 10 digits                           |
+| `address`   | string     | Required                                              |
+| `createdAt` | ISO string | Created automatically                                 |
 
-```bash
-docker build -t ex3-wolt-server .
-docker run -p 3000:3000 ex3-wolt-server
+### Restaurant
+
+| Field         | Type       | Notes                                     |
+| ------------- | ---------- | ----------------------------------------- |
+| `id`          | string     | Auto-incremented integer stored as string |
+| `name`        | string     | Required                                  |
+| `address`     | string     | Required                                  |
+| `phone`       | string     | Required, exactly 10 digits               |
+| `description` | string     | Optional                                  |
+| `createdAt`   | ISO string | Created automatically                     |
+
+### Product
+
+| Field          | Type       | Notes                                     |
+| -------------- | ---------- | ----------------------------------------- |
+| `id`           | string     | Auto-incremented integer stored as string |
+| `restaurantId` | string     | Parent restaurant ID                      |
+| `name`         | string     | Required                                  |
+| `description`  | string     | Optional                                  |
+| `priceCents`   | integer    | Required, non-negative integer            |
+| `isAvailable`  | boolean    | Defaults to `true`                        |
+| `createdAt`    | ISO string | Created automatically                     |
+| `updatedAt`    | ISO string | Updated on PATCH                          |
+
+### Order
+
+| Field          | Type   | Notes                                     |
+| -------------- | ------ | ----------------------------------------- |
+| `id`           | string | Auto-incremented integer stored as string |
+| `userId`       | string | Taken from the `user-id` HTTP header      |
+| `restaurantId` | string | Required                                  |
+| `products`     | array  | Required, at least one product            |
+
+---
+
+## API Reference
+
+All EX3 endpoints are under the `/api` prefix.
+
+All requests and responses use JSON.
+
+```text
+Content-Type: application/json
 ```
 
-The server should then run at:
-
-```txt
-http://localhost:3000
-```
-
-TODO: If the final project uses Docker Compose to run both the EX2 C++ server and the EX3 web server, add the exact `docker compose` command here.
+Endpoints that require a logged-in user expect a `user-id` header.
 
 ---
 
-## API Endpoints
+## Users
 
-### Users
+### Register a New User
 
-| Method | Endpoint         | Description            | Implemented By |
-| ------ | ---------------- | ---------------------- | -------------- |
-| POST   | `/api/users`     | Create a new user      | Mellissa       |
-| GET    | `/api/users/:id` | Get user details by ID | Mellissa       |
-
----
-
-### Login / Tokens
-
-| Method | Endpoint      | Description                      | Implemented By |
-| ------ | ------------- | -------------------------------- | -------------- |
-| POST   | `/api/tokens` | Login with username and password | Mellissa       |
-
----
-
-### Restaurants
-
-TODO: Amit should verify and update these endpoints according to the final implementation.
-
-| Method | Endpoint               | Description                  | Implemented By |
-| ------ | ---------------------- | ---------------------------- | -------------- |
-| GET    | `/api/restaurants`     | Get all restaurants          | Amit           |
-| POST   | `/api/restaurants`     | Create a new restaurant      | Amit           |
-| GET    | `/api/restaurants/:id` | Get restaurant details by ID | Amit           |
-| PATCH  | `/api/restaurants/:id` | Update restaurant details    | Amit           |
-| DELETE | `/api/restaurants/:id` | Delete a restaurant          | Amit           |
-
----
-
-### Products
-
-TODO: Lotem should verify and update these endpoints according to the final implementation.
-
-| Method | Endpoint                             | Description                      | Implemented By |
-| ------ | ------------------------------------ | -------------------------------- | -------------- |
-| GET    | `/api/restaurants/:id/products`      | Get all products of a restaurant | Lotem          |
-| POST   | `/api/restaurants/:id/products`      | Add a product to a restaurant    | Lotem          |
-| GET    | `/api/restaurants/:id/products/:pId` | Get product details              | Lotem          |
-| PATCH  | `/api/restaurants/:id/products/:pId` | Update product details           | Lotem          |
-| DELETE | `/api/restaurants/:id/products/:pId` | Delete a product                 | Lotem          |
-
----
-
-### Orders
-
-TODO: Amit should verify and update these endpoints according to the final implementation.
-
-| Method | Endpoint          | Description                     | Implemented By |
-| ------ | ----------------- | ------------------------------- | -------------- |
-| POST   | `/api/orders`     | Create a new order              | Amit           |
-| GET    | `/api/orders`     | Get the logged-in user's orders | Amit           |
-| GET    | `/api/orders/:id` | Get order details by ID         | Amit           |
-| PATCH  | `/api/orders/:id` | Update an order                 | Amit           |
-| DELETE | `/api/orders/:id` | Delete an order                 | Amit           |
-
----
-
-### Search
-
-TODO: Lotem should verify and update this endpoint according to the final implementation.
-
-| Method | Endpoint             | Description                                            | Implemented By |
-| ------ | -------------------- | ------------------------------------------------------ | -------------- |
-| GET    | `/api/search/:query` | Search restaurants and products by name or description | Lotem          |
-
----
-
-## Users and Login API Details
-
-### Create User
-
-```txt
+```http
 POST /api/users
 ```
 
@@ -1147,18 +269,28 @@ Request body:
 
 ```json
 {
-  "username": "mellissa",
-  "password": "1234",
-  "fullName": "Mellissa Ghandour",
-  "phone": "0500000000",
-  "address": "Jaffa"
+  "username": "john",
+  "password": "pass",
+  "fullName": "John Doe",
+  "phone": "0501234567",
+  "address": "Tel Aviv"
 }
 ```
 
-Success response:
+Responses:
 
-```txt
-201 Created
+| Status            | Meaning                   |
+| ----------------- | ------------------------- |
+| `201 Created`     | User created successfully |
+| `400 Bad Request` | Missing or invalid fields |
+| `400 Bad Request` | Username already exists   |
+
+Example:
+
+```bash
+curl -i -X POST http://localhost:3000/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"username":"john","password":"pass","fullName":"John Doe","phone":"0501234567","address":"Tel Aviv"}'
 ```
 
 Example response:
@@ -1166,49 +298,30 @@ Example response:
 ```json
 {
   "id": "1",
-  "username": "mellissa",
-  "fullName": "Mellissa Ghandour",
-  "phone": "0500000000",
-  "address": "Jaffa",
-  "createdAt": "2026-06-04T..."
+  "username": "john",
+  "fullName": "John Doe",
+  "phone": "0501234567",
+  "address": "Tel Aviv",
+  "createdAt": "2025-06-01T10:00:00.000Z"
 }
 ```
 
-Important: the password is stored internally for login validation, but it is not returned in API responses.
-
-Possible errors:
-
-Missing required fields:
-
-```txt
-400 Bad Request
-```
-
-```json
-{
-  "error": "username, password, fullName, phone and address are required"
-}
-```
-
-Duplicate username:
-
-```txt
-400 Bad Request
-```
-
-```json
-{
-  "error": "Username already exists"
-}
-```
+Passwords are never returned in user API responses.
 
 ---
 
-### Get User By ID
+### Get User by ID
 
-```txt
+```http
 GET /api/users/:id
 ```
+
+Responses:
+
+| Status          | Meaning             |
+| --------------- | ------------------- |
+| `200 OK`        | User found          |
+| `404 Not Found` | User does not exist |
 
 Example:
 
@@ -1216,58 +329,41 @@ Example:
 curl -i http://localhost:3000/api/users/1
 ```
 
-Success response:
-
-```txt
-200 OK
-```
-
-Example response:
-
-```json
-{
-  "id": "1",
-  "username": "mellissa",
-  "fullName": "Mellissa Ghandour",
-  "phone": "0500000000",
-  "address": "Jaffa",
-  "createdAt": "2026-06-04T..."
-}
-```
-
-Possible error:
-
-```txt
-404 Not Found
-```
-
-```json
-{
-  "error": "User not found"
-}
-```
-
 ---
+
+## Tokens Login
 
 ### Login
 
-```txt
+```http
 POST /api/tokens
 ```
+
+Validates the username and password. If the credentials are valid, the server returns the user ID.
 
 Request body:
 
 ```json
 {
-  "username": "mellissa",
-  "password": "1234"
+  "username": "john",
+  "password": "pass"
 }
 ```
 
-Success response:
+Responses:
 
-```txt
-200 OK
+| Status             | Meaning                      |
+| ------------------ | ---------------------------- |
+| `200 OK`           | Credentials are valid        |
+| `400 Bad Request`  | Missing username or password |
+| `401 Unauthorized` | Invalid credentials          |
+
+Example:
+
+```bash
+curl -i -X POST http://localhost:3000/api/tokens \
+  -H "Content-Type: application/json" \
+  -d '{"username":"john","password":"pass"}'
 ```
 
 Example response:
@@ -1278,82 +374,637 @@ Example response:
 }
 ```
 
-Possible errors:
+---
 
-Missing username or password:
+## Restaurants
 
-```txt
-400 Bad Request
+### List All Restaurants
+
+```http
+GET /api/restaurants
 ```
+
+Responses:
+
+| Status   | Meaning                 |
+| -------- | ----------------------- |
+| `200 OK` | Returns all restaurants |
+
+Example:
+
+```bash
+curl -i http://localhost:3000/api/restaurants
+```
+
+---
+
+### Create a Restaurant
+
+```http
+POST /api/restaurants
+```
+
+Request body:
 
 ```json
 {
-  "error": "Username and password are required"
+  "name": "Pizza Palace",
+  "address": "5 Herzl St",
+  "phone": "0521234567",
+  "description": "Best pizza in town"
 }
 ```
 
-Wrong username or password:
+Responses:
 
-```txt
-401 Unauthorized
+| Status            | Meaning                   |
+| ----------------- | ------------------------- |
+| `201 Created`     | Restaurant created        |
+| `400 Bad Request` | Missing or invalid fields |
+
+Example:
+
+```bash
+curl -i -X POST http://localhost:3000/api/restaurants \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Pizza Palace","address":"5 Herzl St","phone":"0521234567","description":"Best pizza in town"}'
 ```
+
+---
+
+### Get Restaurant by ID
+
+```http
+GET /api/restaurants/:id
+```
+
+Responses:
+
+| Status          | Meaning                   |
+| --------------- | ------------------------- |
+| `200 OK`        | Restaurant found          |
+| `404 Not Found` | Restaurant does not exist |
+
+---
+
+### Update a Restaurant
+
+```http
+PATCH /api/restaurants/:id
+```
+
+Partial update. Only the fields sent in the request body are updated.
+
+Request body example:
 
 ```json
 {
-  "error": "Invalid username or password"
+  "name": "New Name",
+  "address": "New Address",
+  "phone": "0529876543",
+  "description": "Updated description"
 }
 ```
 
----
+Responses:
 
-## Example Curl Commands
-
-TODO: Teammate responsible for curl examples should add examples for restaurants, products, orders, and search.
-
-For now, these are the user/login examples.
-
-### Create a user
-
-```bash
-curl -i -X POST http://localhost:3000/api/users \
--H "Content-Type: application/json" \
--d '{"username":"mellissa","password":"1234","fullName":"Mellissa Ghandour","phone":"0500000000","address":"Jaffa"}'
-```
-
-Expected status:
-
-```txt
-201 Created
-```
+| Status            | Meaning                   |
+| ----------------- | ------------------------- |
+| `200 OK`          | Restaurant updated        |
+| `400 Bad Request` | Invalid field value       |
+| `404 Not Found`   | Restaurant does not exist |
 
 ---
 
-### Get user by ID
+### Delete a Restaurant
 
-```bash
-curl -i http://localhost:3000/api/users/1
+```http
+DELETE /api/restaurants/:id
 ```
 
-Expected status:
+Responses:
 
-```txt
-200 OK
+| Status           | Meaning                   |
+| ---------------- | ------------------------- |
+| `204 No Content` | Restaurant deleted        |
+| `404 Not Found`  | Restaurant does not exist |
+
+---
+
+## Products Menu
+
+### Get All Products for a Restaurant
+
+```http
+GET /api/restaurants/:id/products
+```
+
+Responses:
+
+| Status          | Meaning                                 |
+| --------------- | --------------------------------------- |
+| `200 OK`        | Returns all products for the restaurant |
+| `404 Not Found` | Restaurant does not exist               |
+
+Example:
+
+```bash
+curl -i http://localhost:3000/api/restaurants/1/products
 ```
 
 ---
 
-### Login successfully
+### Add a Product to a Restaurant
 
-```bash
-curl -i -X POST http://localhost:3000/api/tokens \
--H "Content-Type: application/json" \
--d '{"username":"mellissa","password":"1234"}'
+```http
+POST /api/restaurants/:id/products
 ```
 
-Expected status:
+Request body:
 
-```txt
-200 OK
+```json
+{
+  "name": "Margherita",
+  "description": "Classic tomato and mozzarella",
+  "priceCents": 4500,
+  "isAvailable": true
+}
+```
+
+`priceCents` is the price in cents. For example, `4500` means 45.00.
+
+Responses:
+
+| Status            | Meaning                   |
+| ----------------- | ------------------------- |
+| `201 Created`     | Product created           |
+| `400 Bad Request` | Missing or invalid fields |
+| `404 Not Found`   | Restaurant does not exist |
+
+Example:
+
+```bash
+curl -i -X POST http://localhost:3000/api/restaurants/1/products \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Margherita","description":"Classic tomato and mozzarella","priceCents":4500}'
+```
+
+---
+
+### Get Product by ID
+
+```http
+GET /api/restaurants/:id/products/:pId
+```
+
+When a `user-id` header is provided, this endpoint also records a product view in the EX2 recommendation server.
+
+Responses:
+
+| Status          | Meaning                              |
+| --------------- | ------------------------------------ |
+| `200 OK`        | Product found                        |
+| `404 Not Found` | Restaurant or product does not exist |
+
+Example:
+
+```bash
+curl -i http://localhost:3000/api/restaurants/1/products/1 \
+  -H "user-id: 1"
+```
+
+---
+
+### Update a Product
+
+```http
+PATCH /api/restaurants/:id/products/:pId
+```
+
+Partial update. Only the fields sent in the request body are updated.
+
+Request body example:
+
+```json
+{
+  "name": "Margherita XL",
+  "description": "Bigger size",
+  "priceCents": 5500,
+  "isAvailable": false
+}
+```
+
+Responses:
+
+| Status            | Meaning                              |
+| ----------------- | ------------------------------------ |
+| `200 OK`          | Product updated                      |
+| `400 Bad Request` | Invalid field value                  |
+| `404 Not Found`   | Restaurant or product does not exist |
+
+---
+
+### Delete a Product
+
+```http
+DELETE /api/restaurants/:id/products/:pId
+```
+
+Responses:
+
+| Status           | Meaning                              |
+| ---------------- | ------------------------------------ |
+| `204 No Content` | Product deleted                      |
+| `404 Not Found`  | Restaurant or product does not exist |
+
+---
+
+## Orders
+
+All order endpoints require the `user-id` header.
+
+### Create an Order
+
+```http
+POST /api/orders
+```
+
+Headers:
+
+```text
+user-id: <userId>
+```
+
+Request body:
+
+```json
+{
+  "restaurantId": "1",
+  "products": ["1", "2"]
+}
+```
+
+Responses:
+
+| Status            | Meaning                                          |
+| ----------------- | ------------------------------------------------ |
+| `201 Created`     | Order created                                    |
+| `400 Bad Request` | Missing `user-id`, `restaurantId`, or `products` |
+
+Example:
+
+```bash
+curl -i -X POST http://localhost:3000/api/orders \
+  -H "Content-Type: application/json" \
+  -H "user-id: 1" \
+  -d '{"restaurantId":"1","products":["1","2"]}'
+```
+
+---
+
+### Get All Orders for the Logged-In User
+
+```http
+GET /api/orders
+```
+
+Headers:
+
+```text
+user-id: <userId>
+```
+
+Responses:
+
+| Status            | Meaning                             |
+| ----------------- | ----------------------------------- |
+| `200 OK`          | Returns the logged-in user's orders |
+| `400 Bad Request` | Missing `user-id` header            |
+
+---
+
+### Get Order by ID
+
+```http
+GET /api/orders/:id
+```
+
+Responses:
+
+| Status          | Meaning              |
+| --------------- | -------------------- |
+| `200 OK`        | Order found          |
+| `404 Not Found` | Order does not exist |
+
+---
+
+### Update an Order
+
+```http
+PATCH /api/orders/:id
+```
+
+Request body example:
+
+```json
+{
+  "products": ["1", "3"]
+}
+```
+
+Responses:
+
+| Status          | Meaning              |
+| --------------- | -------------------- |
+| `200 OK`        | Order updated        |
+| `404 Not Found` | Order does not exist |
+
+---
+
+### Delete an Order
+
+```http
+DELETE /api/orders/:id
+```
+
+Responses:
+
+| Status           | Meaning              |
+| ---------------- | -------------------- |
+| `204 No Content` | Order deleted        |
+| `404 Not Found`  | Order does not exist |
+
+---
+
+## Search
+
+### Search Restaurants and Products
+
+```http
+GET /api/search/:query
+```
+
+Returns restaurants and products whose name or description contains the search query. Search is case-insensitive.
+
+Responses:
+
+| Status   | Meaning                                   |
+| -------- | ----------------------------------------- |
+| `200 OK` | Returns matching restaurants and products |
+
+Example:
+
+```bash
+curl -i http://localhost:3000/api/search/pizza
+```
+
+---
+
+## Authentication
+
+The server currently uses a simplified header-based user identification system.
+
+When a user logs in through:
+
+```http
+POST /api/tokens
+```
+
+the server returns:
+
+```json
+{
+  "userId": "1"
+}
+```
+
+This ID should be sent as an HTTP header in requests that require a logged-in user:
+
+```text
+user-id: 1
+```
+
+Endpoints that require or use this header:
+
+* `POST /api/orders`
+* `GET /api/orders`
+* `GET /api/restaurants/:id/products/:pId` — used to record a product view in EX2
+
+Full authentication enforcement is planned for the next exercise.
+
+---
+
+## HTTP Status Codes
+
+| Code                        | Meaning                         | Used For                  |
+| --------------------------- | ------------------------------- | ------------------------- |
+| `200 OK`                    | Successful request              | GET and successful PATCH  |
+| `201 Created`               | Resource created                | POST                      |
+| `204 No Content`            | Successful request with no body | DELETE                    |
+| `400 Bad Request`           | Invalid input                   | Missing or invalid fields |
+| `401 Unauthorized`          | Authentication failed           | Invalid login credentials |
+| `404 Not Found`             | Resource missing                | ID does not exist         |
+| `500 Internal Server Error` | Unexpected failure              | Unhandled server error    |
+
+---
+
+## Running the Project
+
+## Running with Docker Recommended
+
+### Prerequisites
+
+* Docker installed
+* Docker Compose installed
+
+### Step 1 — Clone the Repository and Switch to the EX-3 Branch
+
+```bash
+git clone https://github.com/AmitRothschild1/WOLT.git
+cd WOLT
+git checkout EX-3
+```
+
+### Step 2 — Build and Start Both Servers
+
+```bash
+docker-compose up --build
+```
+
+This starts two separate services:
+
+* `ex2` — the C++ recommendation TCP server on port `5555`
+* `ex3` — the Node.js REST API server on port `3000`
+
+The EX3 service starts after the EX2 service and connects to it using Docker Compose environment variables:
+
+```text
+EX2_HOST=ex2
+EX2_PORT=5555
+```
+
+### Step 3 — Verify the EX3 Server Is Running
+
+Open a second terminal and run:
+
+```bash
+curl http://localhost:3000/
+```
+
+Expected response:
+
+```json
+{
+  "message": "EX3 MVC Food Delivery API is running"
+}
+```
+
+### Step 4 — Stop the Servers
+
+To stop both services, press:
+
+```text
+CTRL + C
+```
+
+Then run:
+
+```bash
+docker-compose down
+```
+
+---
+
+## Running Locally Without Docker
+
+### Prerequisites
+
+* Node.js v18 or higher
+* npm
+* `g++`, `cmake`, and `make` installed if you want to build and run the EX2 C++ server locally
+
+### Step 1 — Clone the Repository and Switch to the EX-3 Branch
+
+```bash
+git clone https://github.com/AmitRothschild1/WOLT.git
+cd WOLT
+git checkout EX-3
+```
+
+### Step 2 — Build and Start the EX2 C++ Recommendation Server
+
+Run this in the project root:
+
+```bash
+mkdir -p build
+cd build
+cmake ..
+make
+cd ..
+./build/server 5555
+```
+
+Leave this terminal running. The EX2 server is now listening on port `5555`.
+
+### Step 3 — Install Node.js Dependencies
+
+Open a new terminal in the project root:
+
+```bash
+npm install
+```
+
+### Step 4 — Start the EX3 Server
+
+```bash
+npm start
+```
+
+The EX3 server starts on port `3000` by default.
+
+To use a different port:
+
+```bash
+PORT=4000 npm start
+```
+
+### Step 5 — Verify
+
+```bash
+curl http://localhost:3000/api/restaurants
+```
+
+Expected response:
+
+```json
+[]
+```
+
+---
+
+## Integration with EX2 Server
+
+When a user views a product through:
+
+```http
+GET /api/restaurants/:id/products/:pId
+```
+
+and includes a `user-id` header, EX3 opens a TCP socket connection to the EX2 recommendation server and sends:
+
+```text
+PATCH <userId> <productId>
+```
+
+This is handled by:
+
+```text
+src/utils/recommendationClient.js
+```
+
+The EX2 server connection is configured through environment variables:
+
+| Variable   | Default     | Meaning                    |
+| ---------- | ----------- | -------------------------- |
+| `EX2_HOST` | `127.0.0.1` | Hostname of the EX2 server |
+| `EX2_PORT` | `5555`      | Port of the EX2 server     |
+
+When running with Docker Compose, EX3 connects to EX2 using:
+
+| Setting | Value  |
+| ------- | ------ |
+| Host    | `ex2`  |
+| Port    | `5555` |
+
+When running locally without Docker, EX3 connects to:
+
+| Setting | Value       |
+| ------- | ----------- |
+| Host    | `127.0.0.1` |
+| Port    | `5555`      |
+
+If the EX2 server is not running, the product view request still succeeds. The EX2 call fails in a non-blocking way and logs a warning to the console.
+
+---
+
+## Example Session curl
+
+The following example demonstrates a full flow from registration to placing an order.
+
+### 1. Register a User
+
+```bash
+curl -s -X POST http://localhost:3000/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"username":"alice","password":"1234","fullName":"Alice Cohen","phone":"0501112233","address":"5 Dizengoff, Tel Aviv"}'
+```
+
+### 2. Login
+
+```bash
+curl -s -X POST http://localhost:3000/api/tokens \
+  -H "Content-Type: application/json" \
+  -d '{"username":"alice","password":"1234"}'
 ```
 
 Expected response:
@@ -1364,218 +1015,120 @@ Expected response:
 }
 ```
 
----
-
-### Login with wrong password
+### 3. Create a Restaurant
 
 ```bash
-curl -i -X POST http://localhost:3000/api/tokens \
--H "Content-Type: application/json" \
--d '{"username":"mellissa","password":"wrong"}'
+curl -s -X POST http://localhost:3000/api/restaurants \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Sushi Spot","address":"10 Rothschild Blvd","phone":"0521234567","description":"Fresh sushi daily"}'
 ```
 
-Expected status:
-
-```txt
-401 Unauthorized
-```
-
----
-
-### Login with missing password
+### 4. Add a Product to the Restaurant
 
 ```bash
-curl -i -X POST http://localhost:3000/api/tokens \
--H "Content-Type: application/json" \
--d '{"username":"mellissa"}'
+curl -s -X POST http://localhost:3000/api/restaurants/1/products \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Salmon Roll","description":"6 pieces","priceCents":5500}'
 ```
 
-Expected status:
-
-```txt
-400 Bad Request
-```
-
----
-
-## Authentication Header
-
-Some requests require a logged-in user.
-
-In this exercise, authentication is not fully enforced yet, but requests that require a logged-in user should include the logged-in user ID in an HTTP header.
-
-Example:
+### 5. View the Product and Record a View in EX2
 
 ```bash
-curl -i http://localhost:3000/api/orders \
--H "user-id: 1"
+curl -s http://localhost:3000/api/restaurants/1/products/1 \
+  -H "user-id: 1"
 ```
 
-TODO: The team should verify the final header name used across orders and other protected endpoints.
+### 6. Place an Order
+
+```bash
+curl -s -X POST http://localhost:3000/api/orders \
+  -H "Content-Type: application/json" \
+  -H "user-id: 1" \
+  -d '{"restaurantId":"1","products":["1"]}'
+```
+
+### 7. List the User's Orders
+
+```bash
+curl -s http://localhost:3000/api/orders \
+  -H "user-id: 1"
+```
+
+### 8. Search for Restaurants or Products
+
+```bash
+curl -s http://localhost:3000/api/search/sushi
+```
+
+### 9. Delete the Restaurant
+
+```bash
+curl -s -X DELETE http://localhost:3000/api/restaurants/1
+```
 
 ---
 
-## Connection to EX2 Server
+## Testing and Verification
 
-The EX3 web server may need to communicate with the server from EX2 for some operations.
+The project uses Jest and Supertest for EX3 integration tests.
 
-The EX2 server is the C++ server from the previous exercise.
+Run:
 
-TODO: Add exact explanation of which EX3 endpoints communicate with the EX2 server after the team finalizes the integration.
-
-Example note:
-
-```txt
-Some product-related operations may open a socket connection from the EX3 NodeJS server to the EX2 C++ server.
+```bash
+npm test
 ```
+
+The tests cover:
+
+* User registration and retrieval
+* Login and token creation
+* Restaurant CRUD operations
+* Product CRUD operations
+* Order creation and management
+* Search functionality
+* Main API route behavior
+
+Additional verification files are included:
+
+| File                             | Purpose                                                |
+| -------------------------------- | ------------------------------------------------------ |
+| `API_TEST_REPORT.md`             | Documents API testing and verification                 |
+| `THUNDER_CLIENT_MANUAL_GUIDE.md` | Provides manual API testing steps using Thunder Client |
+
+Docker verification command:
+
+```bash
+docker-compose up --build
+```
+
+Expected result:
+
+* EX2 starts and listens on port `5555`
+* EX3 starts and listens on port `3000`
+* Product view requests from EX3 can be sent to EX2 through the TCP socket connection
 
 ---
 
-## Git and Branch Strategy
+## Notes and Limitations
 
-The project was developed using Git feature branches and Pull Requests.
-
-The main branch for Exercise 3 is:
-
-```txt
-EX-3
-```
-
-Each feature was implemented in a separate feature branch connected to a JIRA issue.
-
-Examples:
-
-```txt
-WOLT-139-register-user
-WOLT-150-get-user-by-id
-WOLT-157-login-token-api
-WOLT-219-final-readme
-```
-
-The team workflow was:
-
-```txt
-To Do → In Progress → Review Code → Done
-```
-
-A task was moved to `Review Code` only after a Pull Request was opened.
-
-A task was moved to `Done` only after the Pull Request was reviewed, approved, and merged.
+* EX3 uses in-memory storage only. All EX3 data is lost when the server restarts.
+* Passwords are stored in plain text for this exercise and are never returned in API responses.
+* Authentication is simplified to passing `user-id` as a header.
+* Full session/token authentication is planned for the next exercise.
+* `node_modules` is excluded from Git. Run `npm install` after cloning.
+* Runtime dependency: `express`.
+* Development and testing dependencies: `jest` and `supertest`.
+* EX2 connection is best-effort. If EX2 is offline, EX3 product view requests still succeed and a warning is logged.
+* No real private, sensitive, or production credentials are included anywhere in the project.
+* The EX3 branch contains a Docker-compatible version of the EX2 recommendation server only so EX3 can integrate with it during this exercise.
 
 ---
 
-## EX1/EX2 Preservation
+## Branch Structure
 
-The code from previous exercises is preserved separately so the checker can still review it.
+| Branch | Contents                                                              |
+| ------ | --------------------------------------------------------------------- |
+| `EX-3` | Exercise 3 — this project and the Docker-compatible integration setup |
+| `EX-2` | Exercise 2 — preserved branch for the previous submission             |
 
-EX3 work was done on the `EX-3` branch and on separate feature branches.
-
-This prevents EX3 changes from interfering with the submitted EX1/EX2 code.
-
-TODO: Add the exact branch name used for EX1/EX2 preservation if different from the team convention.
-
----
-
-## JIRA Workflow
-
-The team used JIRA throughout the sprint.
-
-The Scrum Master tracked:
-
-* Epics
-* User stories
-* Tasks and subtasks
-* Sprint status
-* Blockers
-* Pull Request review status
-* Status meetings
-
-The team used the following statuses:
-
-```txt
-To Do
-In Progress
-Review Code
-Done
-```
-
-Tasks were assigned to team members before work started.
-
-Progress updates and review notes were documented in JIRA issue activity.
-
----
-
-## Security Notes
-
-This project is for academic purposes only.
-
-Do not use or upload:
-
-* Real passwords
-* Real credit card details
-* API keys
-* Access tokens
-* Private keys
-* Personal sensitive information
-* `.env` files
-* Secret configuration files
-
-No real sensitive data should be committed to GitHub, JIRA, Docker, README, or any other project file.
-
----
-
-## .gitignore
-
-The project should not upload generated or sensitive files.
-
-The `.gitignore` should include:
-
-```txt
-node_modules/
-npm-debug.log*
-.DS_Store
-.env
-```
-
-Important: `node_modules/` should not be pushed to GitHub.
-
----
-
-## Submission
-
-The final Moodle submission should include a file named:
-
-```txt
-details.txt
-```
-
-The file must include the team members' names, IDs, and the GitHub repository link in the required format.
-
-Example format:
-
-```txt
-FirstName LastName 123456789
-FirstName LastName 012345678
-FirstName LastName 012345679
-LINK TO GITHUB HERE
-```
-
-TODO: Replace the example with the real team member names, IDs, and GitHub link before final submission.
-
----
-
-## Final README TODO Before Submission
-
-Before final submission, the team should complete the following:
-
-* Replace teammate last names.
-* Verify all restaurant endpoints.
-* Verify all product endpoints.
-* Verify all order endpoints.
-* Verify search endpoint.
-* Add Docker instructions.
-* Add final curl examples for all endpoints.
-* Add exact EX2 server integration details.
-* Verify `details.txt` format.
-* Confirm that no `node_modules/` folder is committed.
-* Confirm that no passwords, API keys, tokens, or secrets are committed.
+The locked Exercise 2 branch is preserved for checking the previous submission. The EX3 branch contains the current Exercise 3 implementation and the Docker setup needed to run EX2 and EX3 separately.
