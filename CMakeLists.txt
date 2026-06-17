@@ -31,7 +31,10 @@ add_executable(server
     src/User.cpp
     src/Recommender.cpp
 )
-target_link_libraries(server ws2_32)
+
+if (WIN32)
+    target_link_libraries(server ws2_32)
+endif()
 # ---------------------------
 # GoogleTest
 # ---------------------------

@@ -3,19 +3,33 @@
 #include <cstring>
 #include <cstdlib>
 
-// #include <unistd.h>
-// #include <arpa/inet.h>
-// #include <sys/socket.h>
-// #include <netinet/in.h>
-
-#include <winsock2.h>
-#include <ws2tcpip.h>
-
-#pragma comment(lib, "ws2_32.lib")
+#ifdef _WIN32
+    #include <winsock2.h>
+    #include <ws2tcpip.h>
+    #pragma comment(lib, "ws2_32.lib")
+    using SocketType = SOCKET;
+#else
+    #include <unistd.h>
+    #include <arpa/inet.h>
+    #include <sys/socket.h>
+    #include <netinet/in.h>
+    using SocketType = int;
+    const int INVALID_SOCKET = -1;
+    const int SOCKET_ERROR = -1;
+#endif
 
 #include "CommandHandler.h"
 
 using namespace std;
+
+static void closeSocket(SocketType socketFd)
+{
+#ifdef _WIN32
+    closesocket(socketFd);
+#else
+    close(socketFd);
+#endif
+}
 
 int main(int argc, char *argv[])
 {
@@ -41,6 +55,7 @@ int main(int argc, char *argv[])
 
     cout << "Starting server on port " << port << endl;
 
+#ifdef _WIN32
     WSADATA wsaData;
 
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0)
@@ -48,11 +63,12 @@ int main(int argc, char *argv[])
         cerr << "WSAStartup failed" << endl;
         return 1;
     }
+#endif
 
     // Create TCP socket.
-    int serverSocket = ::socket(AF_INET, SOCK_STREAM, 0);
+    SocketType serverSocket = ::socket(AF_INET, SOCK_STREAM, 0);
 
-    if (serverSocket == -1)
+    if (serverSocket == INVALID_SOCKET)
     {
         cerr << "Error creating socket" << endl;
         return 1;
@@ -63,8 +79,7 @@ int main(int argc, char *argv[])
     if (setsockopt(serverSocket, SOL_SOCKET, SO_REUSEADDR, (const char *)&opt, sizeof(opt)) == -1)
     {
         cerr << "Error setting socket options" << endl;
-        // close(serverSocket);
-        closesocket(serverSocket);
+        closeSocket(serverSocket);
         return 1;
     }
 
@@ -80,7 +95,7 @@ int main(int argc, char *argv[])
     if (::bind(serverSocket, (struct sockaddr *)&serverAddress, sizeof(serverAddress)) == -1)
     {
         cerr << "Error binding socket" << endl;
-        closesocket(serverSocket);
+        closeSocket(serverSocket);
         return 1;
     }
 
@@ -90,76 +105,82 @@ int main(int argc, char *argv[])
     if (::listen(serverSocket, 5) == -1)
     {
         cerr << "Error listening" << endl;
-        closesocket(serverSocket);
+        closeSocket(serverSocket);
         return 1;
     }
 
     cout << "Server is listening..." << endl;
 
-    sockaddr_in clientAddress;
-    socklen_t clientSize = sizeof(clientAddress);
-
-    // Accept one client connection.
-    int clientSocket = ::accept(serverSocket, (struct sockaddr *)&clientAddress, &clientSize);
-
-    if (clientSocket == -1)
-    {
-        cerr << "Error accepting client" << endl;
-        closesocket(serverSocket);
-        return 1;
-    }
-
-    cout << "Client connected" << endl;
-
     CommandHandler handler;
 
-    char buffer[1024];
-
-    // Keep receiving commands from the same client connection.
     while (true)
     {
-        memset(buffer, 0, sizeof(buffer));
+        sockaddr_in clientAddress;
+        socklen_t clientSize = sizeof(clientAddress);
 
-        int bytesReceived = ::recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
+        SocketType clientSocket = ::accept(serverSocket, (struct sockaddr *)&clientAddress, &clientSize);
 
-        if (bytesReceived <= 0)
+        if (clientSocket == INVALID_SOCKET)
         {
-            cout << "Client disconnected" << endl;
-            break;
+            cerr << "Error accepting client" << endl;
+            continue;
         }
 
-        string command(buffer, bytesReceived);
+        cout << "Client connected" << endl;
 
-        // Remove trailing newline and carriage return characters.
-        while (!command.empty() &&
-               (command.back() == '\n' || command.back() == '\r'))
+        char buffer[1024];
+
+        // Keep receiving commands from the same client connection.
+        while (true)
         {
-            command.pop_back();
+            memset(buffer, 0, sizeof(buffer));
+
+            int bytesReceived = ::recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
+
+            if (bytesReceived <= 0)
+            {
+                cout << "Client disconnected" << endl;
+                break;
+            }
+
+            string command(buffer, bytesReceived);
+
+            // Remove trailing newline and carriage return characters.
+            while (!command.empty() &&
+                   (command.back() == '\n' || command.back() == '\r'))
+            {
+                command.pop_back();
+            }
+
+            cout << "Received from client: " << command << endl;
+
+            string response = handler.handleCommand(command);
+
+            // Make sure every server response ends with a newline.
+            if (response.empty() || response.back() != '\n')
+            {
+                response += "\n";
+            }
+
+            int bytesSent = send(clientSocket, response.c_str(), response.size(), 0);
+
+            if (bytesSent == SOCKET_ERROR)
+            {
+                cerr << "Error sending response" << endl;
+                break;
+            }
         }
 
-        cout << "Received from client: " << command << endl;
-
-        string response = handler.handleCommand(command);
-
-        // Make sure every server response ends with a newline.
-        if (response.empty() || response.back() != '\n')
-        {
-            response += "\n";
-        }
-
-        int bytesSent = send(clientSocket, response.c_str(), response.size(), 0);
-
-        if (bytesSent == -1)
-        {
-            cerr << "Error sending response" << endl;
-            break;
-        }
+        closeSocket(clientSocket);
     }
 
-    ::closesocket(clientSocket);
-    ::closesocket(serverSocket);
+    closeSocket(serverSocket);
 
     cout << "Server closed" << endl;
+
+#ifdef _WIN32
+    WSACleanup();
+#endif
 
     return 0;
 }
