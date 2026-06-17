@@ -19,6 +19,26 @@ describe('User and login endpoints', () => {
     const response = await request(app).post('/api/users').send(validUser);
 
     expect(response.status).toBe(201);
+    expect(response.headers.location).toMatch(/^\/api\/users\/.+/);
+    expect(response.text).toBe('');
+
+    const createdUser = await request(app).get(response.headers.location);
+    expect(createdUser.status).toBe(200);
+    expect(createdUser.body).toMatchObject({
+      username: validUser.username,
+      fullName: validUser.fullName,
+      phone: validUser.phone,
+      address: validUser.address
+    });
+    expect(createdUser.body).toHaveProperty('id');
+    expect(createdUser.body).not.toHaveProperty('password');
+  });
+
+  test('GET /api/users/:id returns an existing user', async () => {
+    const created = await request(app).post('/api/users').send(validUser);
+    const response = await request(app).get(created.headers.location);
+
+    expect(response.status).toBe(200);
     expect(response.headers['content-type']).toMatch(/json/);
     expect(response.body).toMatchObject({
       username: validUser.username,
@@ -26,21 +46,11 @@ describe('User and login endpoints', () => {
       phone: validUser.phone,
       address: validUser.address
     });
-    expect(response.body).toHaveProperty('id');
-    expect(response.body).not.toHaveProperty('password');
-  });
-
-  test('GET /api/users/:id returns an existing user', async () => {
-    const created = await request(app).post('/api/users').send(validUser);
-    const response = await request(app).get(`/api/users/${created.body.id}`);
-
-    expect(response.status).toBe(200);
-    expect(response.headers['content-type']).toMatch(/json/);
-    expect(response.body).toEqual(created.body);
   });
 
   test('POST /api/tokens logs in with valid credentials', async () => {
     const created = await request(app).post('/api/users').send(validUser);
+    const createdUser = await request(app).get(created.headers.location);
     const response = await request(app).post('/api/tokens').send({
       username: validUser.username,
       password: validUser.password
@@ -48,7 +58,7 @@ describe('User and login endpoints', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toMatch(/json/);
-    expect(response.body).toEqual({ userId: created.body.id });
+    expect(response.body).toEqual({ userId: createdUser.body.id });
   });
 
   test('POST /api/users returns 400 when required data is missing', async () => {

@@ -9,7 +9,8 @@ function createRestaurant(req, res) {
     });
   }
 
-  return res.status(result.status).json(result.data);
+  res.setHeader('Location', `/api/restaurants/${result.data.id}`);
+  return res.status(result.status).end();
 }
 
 function getRestaurantById(req, res) {

@@ -12,7 +12,8 @@ function createUser(req, res) {
     });
   }
 
-  return res.status(result.status).json(result.data);
+  res.setHeader('Location', `/api/users/${result.data.id}`);
+  return res.status(result.status).end();
 }
 
 function getUserById(req, res) {

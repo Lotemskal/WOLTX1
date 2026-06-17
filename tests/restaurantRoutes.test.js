@@ -28,13 +28,13 @@ describe('Restaurant endpoints', () => {
       .send(validRestaurant);
 
     expect(created.status).toBe(201);
-    expect(created.headers['content-type']).toMatch(/json/);
-    expect(created.body).toMatchObject(validRestaurant);
+    expect(created.headers.location).toMatch(/^\/api\/restaurants\/.+/);
+    expect(created.text).toBe('');
 
-    const response = await request(app).get(`/api/restaurants/${created.body.id}`);
+    const response = await request(app).get(created.headers.location);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual(created.body);
+    expect(response.body).toMatchObject(validRestaurant);
   });
 
   test('PATCH /api/restaurants/:id updates a restaurant', async () => {
@@ -42,7 +42,7 @@ describe('Restaurant endpoints', () => {
       .post('/api/restaurants')
       .send(validRestaurant);
     const response = await request(app)
-      .patch(`/api/restaurants/${created.body.id}`)
+      .patch(created.headers.location)
       .send({ name: 'Evening Cafe' });
 
     expect(response.status).toBe(200);
@@ -55,7 +55,7 @@ describe('Restaurant endpoints', () => {
       .post('/api/restaurants')
       .send(validRestaurant);
     const response = await request(app)
-      .patch(`/api/restaurants/${created.body.id}`)
+      .patch(created.headers.location)
       .send({
         phone: '0521234567',
         description: 'Dinner and desserts'
@@ -75,7 +75,8 @@ describe('Restaurant endpoints', () => {
       .send(restaurantWithoutDescription);
 
     expect(response.status).toBe(201);
-    expect(response.body).not.toHaveProperty('error');
+    expect(response.headers.location).toMatch(/^\/api\/restaurants\/.+/);
+    expect(response.text).toBe('');
   });
 
   test('DELETE /api/restaurants/:id removes a restaurant', async () => {
@@ -83,13 +84,13 @@ describe('Restaurant endpoints', () => {
       .post('/api/restaurants')
       .send(validRestaurant);
     const response = await request(app)
-      .delete(`/api/restaurants/${created.body.id}`);
+      .delete(created.headers.location);
 
     expect(response.status).toBe(204);
     expect(response.body).toEqual({});
 
     const afterDelete = await request(app)
-      .get(`/api/restaurants/${created.body.id}`);
+      .get(created.headers.location);
     expect(afterDelete.status).toBe(404);
   });
 
@@ -108,7 +109,7 @@ describe('Restaurant endpoints', () => {
       .post('/api/restaurants')
       .send(validRestaurant);
     const response = await request(app)
-      .patch(`/api/restaurants/${created.body.id}`)
+      .patch(created.headers.location)
       .send({ name: '' });
 
     expect(response.status).toBe(400);
@@ -136,7 +137,7 @@ describe('Restaurant endpoints', () => {
       .post('/api/restaurants')
       .send(validRestaurant);
     const response = await request(app)
-      .patch(`/api/restaurants/${created.body.id}`)
+      .patch(created.headers.location)
       .send({ phone: '123' });
 
     expect(response.status).toBe(400);
