@@ -1,13 +1,21 @@
 const orderService = require('../services/orderService');
 
-function createOrder(req, res) {
+function getUserId(req, res) {
   const userId = req.headers['user-id'];
 
   if (!userId) {
-    return res.status(400).json({
+    res.status(400).json({
       error: 'User id header is required'
     });
+    return null;
   }
+
+  return userId;
+}
+
+function createOrder(req, res) {
+  const userId = getUserId(req, res);
+  if (!userId) return;
 
   const result = orderService.createOrder(
     req.body,
@@ -24,13 +32,8 @@ function createOrder(req, res) {
 }
 
 function getOrders(req, res) {
-  const userId = req.headers['user-id'];
-
-  if (!userId) {
-    return res.status(400).json({
-      error: 'User id header is required'
-    });
-  }
+  const userId = getUserId(req, res);
+  if (!userId) return;
 
   const result =
     orderService.getOrdersByUserId(userId);
@@ -39,8 +42,11 @@ function getOrders(req, res) {
 }
 
 function getOrderById(req, res) {
+  const userId = getUserId(req, res);
+  if (!userId) return;
+
   const result =
-    orderService.getOrderById(req.params.id);
+    orderService.getOrderById(req.params.id, userId);
 
   if (result.error) {
     return res.status(result.status).json({
@@ -52,9 +58,13 @@ function getOrderById(req, res) {
 }
 
 function updateOrder(req, res) {
+  const userId = getUserId(req, res);
+  if (!userId) return;
+
   const result = orderService.updateOrder(
     req.params.id,
-    req.body
+    req.body,
+    userId
   );
 
   if (result.error) {
@@ -67,8 +77,12 @@ function updateOrder(req, res) {
 }
 
 function deleteOrder(req, res) {
+  const userId = getUserId(req, res);
+  if (!userId) return;
+
   const result = orderService.deleteOrder(
-    req.params.id
+    req.params.id,
+    userId
   );
 
   if (result.error) {

@@ -1,12 +1,3 @@
-const os = require('os');
-const path = require('path');
-
-process.env.DB_FILE = path.join(
-  os.tmpdir(),
-  `wolt-search-service-${process.pid}.json`
-);
-
-const storage = require('../api/storage');
 const memoryStore = require('../src/data/memoryStore');
 const searchService = require('../src/services/searchService');
 
@@ -44,10 +35,6 @@ beforeEach(() => {
 
   memoryStore.restaurants.push(...restaurants);
   memoryStore.products.push(...products);
-});
-
-afterAll(() => {
-  delete process.env.DB_FILE;
 });
 
 describe('searchService', () => {

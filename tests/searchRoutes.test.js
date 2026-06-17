@@ -1,13 +1,5 @@
-const os = require('os');
-const path = require('path');
 const request = require('supertest');
 
-process.env.DB_FILE = path.join(
-  os.tmpdir(),
-  `wolt-search-routes-${process.pid}.json`
-);
-
-const storage = require('../api/storage');
 const memoryStore = require('../src/data/memoryStore');
 const app = require('../src/app');
 
@@ -50,10 +42,6 @@ beforeEach(() => {
     pizzaProduct,
     veganProduct
   );
-});
-
-afterAll(() => {
-  delete process.env.DB_FILE;
 });
 
 describe('GET /api/search/:query', () => {

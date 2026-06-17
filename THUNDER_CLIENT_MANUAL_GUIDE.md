@@ -240,18 +240,21 @@ Expected: `200`.
 Products belong to a restaurant, so every product URL contains a restaurant
 ID. The product ID returned by Create Product is reused in later requests.
 
-Use this restaurant ID for product requests:
+Use the `RESTAURANT_ID` copied from the Create Restaurant `Location` Header.
+For example, if the Header is:
 
 ```text
-606802c5-246c-4b87-af76-b78d0aee3932
+Location: /api/restaurants/1
 ```
+
+then use `1` instead of `RESTAURANT_ID`.
 
 ### Create Product
 
 Creates a product with a name, description, price, and availability value.
 
 ```text
-POST http://localhost:3000/api/restaurants/606802c5-246c-4b87-af76-b78d0aee3932/products
+POST http://localhost:3000/api/restaurants/RESTAURANT_ID/products
 ```
 
 Body:
@@ -270,7 +273,7 @@ Expected:
 - Status: `201`
 - Body: empty
 - Response Header:
-  `Location: /api/restaurants/606802c5-246c-4b87-af76-b78d0aee3932/products/PRODUCT_ID`
+  `Location: /api/restaurants/RESTAURANT_ID/products/PRODUCT_ID`
 
 Copy the `PRODUCT_ID` from the `Location` Header.
 
@@ -279,7 +282,7 @@ Copy the `PRODUCT_ID` from the `Location` Header.
 Checks that the restaurant menu contains its products.
 
 ```text
-GET http://localhost:3000/api/restaurants/606802c5-246c-4b87-af76-b78d0aee3932/products
+GET http://localhost:3000/api/restaurants/RESTAURANT_ID/products
 ```
 
 Expected: `200`.
@@ -289,7 +292,7 @@ Expected: `200`.
 Checks that one product can be found using its ID.
 
 ```text
-GET http://localhost:3000/api/restaurants/606802c5-246c-4b87-af76-b78d0aee3932/products/PRODUCT_ID
+GET http://localhost:3000/api/restaurants/RESTAURANT_ID/products/PRODUCT_ID
 ```
 
 Expected: `200`.
@@ -299,7 +302,7 @@ Expected: `200`.
 Changes the name and price of the created product.
 
 ```text
-PATCH http://localhost:3000/api/restaurants/606802c5-246c-4b87-af76-b78d0aee3932/products/PRODUCT_ID
+PATCH http://localhost:3000/api/restaurants/RESTAURANT_ID/products/PRODUCT_ID
 ```
 
 Body:
@@ -338,7 +341,7 @@ Body:
 
 ```json
 {
-  "restaurantId": "606802c5-246c-4b87-af76-b78d0aee3932",
+  "restaurantId": "RESTAURANT_ID",
   "products": [
     {
       "productId": "PRODUCT_ID",
@@ -368,10 +371,47 @@ Expected: `200`.
 
 ### Get Order
 
-Checks that one order can be found using its ID.
+Checks that one order can be found using its ID and the same `user-id`
+Header that created it.
 
 ```text
 GET http://localhost:3000/api/orders/ORDER_ID
+```
+
+Add Header:
+
+```text
+user-id: USER_ID
+```
+
+Expected: `200`.
+
+### Update Order
+
+Changes the products of an existing order. Use the same `user-id` Header that
+created the order.
+
+```text
+PATCH http://localhost:3000/api/orders/ORDER_ID
+```
+
+Header:
+
+```text
+user-id: USER_ID
+```
+
+Body:
+
+```json
+{
+  "products": [
+    {
+      "productId": "PRODUCT_ID",
+      "quantity": 1
+    }
+  ]
+}
 ```
 
 Expected: `200`.
@@ -440,8 +480,22 @@ Checks that requests for IDs or URLs that do not exist return `404`.
 ```text
 GET http://localhost:3000/api/users/missing
 GET http://localhost:3000/api/restaurants/missing
-GET http://localhost:3000/api/orders/missing
 GET http://localhost:3000/api/unknown
+```
+
+Expected: `404`.
+
+For a missing order, add the `user-id` Header. Without this Header the server
+correctly returns `400` because the request is missing required information.
+
+```text
+GET http://localhost:3000/api/orders/missing
+```
+
+Header:
+
+```text
+user-id: USER_ID
 ```
 
 Expected: `404`.
@@ -457,8 +511,14 @@ Run these last:
 
 ```text
 DELETE http://localhost:3000/api/orders/ORDER_ID
-DELETE http://localhost:3000/api/restaurants/606802c5-246c-4b87-af76-b78d0aee3932/products/PRODUCT_ID
+DELETE http://localhost:3000/api/restaurants/RESTAURANT_ID/products/PRODUCT_ID
 DELETE http://localhost:3000/api/restaurants/RESTAURANT_ID
+```
+
+For deleting an order, add Header:
+
+```text
+user-id: USER_ID
 ```
 
 Expected: `204`.
