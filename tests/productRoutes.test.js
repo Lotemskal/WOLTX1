@@ -1,12 +1,5 @@
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
 const request = require('supertest');
 
-const TEST_DB = path.join(os.tmpdir(), `wolt-product-routes-${process.pid}.json`);
-process.env.DB_FILE = TEST_DB;
-
-const storage = require('../api/storage');
 const app = require('../src/app');
 
 const RESTAURANT_ID = '606802c5-246c-4b87-af76-b78d0aee3932';
@@ -32,10 +25,6 @@ const initialState = {
   ]
 };
 
-function resetDatabase() {
-  fs.writeFileSync(TEST_DB, JSON.stringify(initialState, null, 2));
-}
-
 const memoryStore = require('../src/data/memoryStore');
 
 beforeEach(() => {
@@ -53,16 +42,6 @@ beforeEach(() => {
       ...product
     }))
   );
-});
-
-afterAll(() => {
-  if (fs.existsSync(TEST_DB)) {
-    try {
-      fs.unlinkSync(TEST_DB);
-    } catch {
-      // A synchronized filesystem may briefly keep the test file locked.
-    }
-  }
 });
 
 describe('Product endpoints', () => {

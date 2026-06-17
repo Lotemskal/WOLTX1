@@ -44,11 +44,11 @@ function getOrdersByUserId(userId) {
   };
 }
 
-function getOrderById(id) {
+function getOrderById(id, userId) {
   const order =
     orderRepository.findOrderById(id);
 
-  if (!order) {
+  if (!order || order.userId !== userId) {
     return {
       error: true,
       status: 404,
@@ -63,11 +63,11 @@ function getOrderById(id) {
   };
 }
 
-function updateOrder(id, orderData) {
+function updateOrder(id, orderData, userId) {
   const order =
     orderRepository.findOrderById(id);
 
-  if (!order) {
+  if (!order || order.userId !== userId) {
     return {
       error: true,
       status: 404,
@@ -88,11 +88,11 @@ function updateOrder(id, orderData) {
   };
 }
 
-function deleteOrder(id) {
+function deleteOrder(id, userId) {
   const order =
     orderRepository.findOrderById(id);
 
-  if (!order) {
+  if (!order || order.userId !== userId) {
     return {
       error: true,
       status: 404,

@@ -12,7 +12,7 @@ Result:
 
 ```text
 Test Suites: 7 passed, 7 total
-Tests:       85 passed, 85 total
+Tests:       91 passed, 91 total
 Failed:      0
 ```
 
@@ -25,8 +25,8 @@ Test file: `tests/userRoutes.test.js`
 ### Test 2.1: Create a Valid User
 
 - Checks: A user can be created with all required information.
-- Expected: Status `201` and a JSON user.
-- Also checks: The password is not returned.
+- Expected: Status `201`, an empty response body, and a `Location` Header.
+- Also checks: A follow-up `GET` returns the created user without the password.
 - Status: **PASS**
 
 ### Test 2.2: Get an Existing User
@@ -123,7 +123,7 @@ Test file: `tests/restaurantRoutes.test.js`
 ### Test 3.2: Create and Get a Restaurant
 
 - Checks: A restaurant can be created and then found by ID.
-- Expected: Create returns `201`; Get returns `200`.
+- Expected: Create returns `201`, an empty body, and a `Location` Header; Get returns `200`.
 - Status: **PASS**
 
 ### Test 3.3: Update a Restaurant
@@ -217,7 +217,7 @@ Test file: `tests/productRoutes.test.js`
 ### Test 4.3: Create Product
 
 - Checks: A valid product can be created and saved.
-- Expected: Status `201`.
+- Expected: Status `201`, an empty body, and a `Location` Header.
 - Status: **PASS**
 
 ### Test 4.4: Update Product
@@ -235,13 +235,13 @@ Test file: `tests/productRoutes.test.js`
 ### Test 4.6: Default Product Availability
 
 - Checks: A product created without `isAvailable` defaults to `true`.
-- Expected: Status `201` and `"isAvailable": true`.
+- Expected: Create returns `201`; a follow-up `GET` returns `"isAvailable": true`.
 - Status: **PASS**
 
 ### Test 4.7: Zero Product Price
 
 - Checks: Zero is accepted as a valid non-negative product price.
-- Expected: Status `201` and `"priceCents": 0`.
+- Expected: Create returns `201`; a follow-up `GET` returns `"priceCents": 0`.
 - Status: **PASS**
 
 ### Test 4.8: Update Product Description and Availability
@@ -310,19 +310,19 @@ Test file: `tests/orderRoutes.test.js`
 
 ### Test 5.3: Get One Order
 
-- Checks: An order can be found by ID.
+- Checks: An order can be found by ID when the same `user-id` Header is sent.
 - Expected: Status `200`.
 - Status: **PASS**
 
 ### Test 5.4: Update Order
 
-- Checks: Order products can be updated.
+- Checks: Order products can be updated when the same `user-id` Header is sent.
 - Expected: Status `200`.
 - Status: **PASS**
 
 ### Test 5.5: Delete Order
 
-- Checks: An order can be deleted.
+- Checks: An order can be deleted when the same `user-id` Header is sent.
 - Expected: Delete returns `204`; getting it later returns `404`.
 - Status: **PASS**
 
@@ -342,31 +342,55 @@ Test file: `tests/orderRoutes.test.js`
    - Expected: `400`
    - Status: **PASS**
 
-3. Create order with an empty products array.
+3. Get order by ID without `user-id`.
    - Expected: `400`
    - Status: **PASS**
 
-4. Get a missing order.
+4. Get another user's order by ID.
    - Expected: `404`
    - Status: **PASS**
 
-5. Update a missing order.
-   - Expected: `404`
-   - Status: **PASS**
-
-6. Delete a missing order.
-   - Expected: `404`
-   - Status: **PASS**
-
-7. Create an order without `restaurantId`.
+5. Update order by ID without `user-id`.
    - Expected: `400`
    - Status: **PASS**
 
-8. Create an order without `products`.
+6. Delete order by ID without `user-id`.
    - Expected: `400`
    - Status: **PASS**
 
-9. Create an order when `products` is not an array.
+7. Update another user's order.
+   - Expected: `404`
+   - Status: **PASS**
+
+8. Delete another user's order.
+   - Expected: `404`
+   - Status: **PASS**
+
+9. Create order with an empty products array.
+   - Expected: `400`
+   - Status: **PASS**
+
+10. Get a missing order.
+   - Expected: `404`
+   - Status: **PASS**
+
+11. Update a missing order.
+   - Expected: `404`
+   - Status: **PASS**
+
+12. Delete a missing order.
+   - Expected: `404`
+   - Status: **PASS**
+
+13. Create an order without `restaurantId`.
+   - Expected: `400`
+   - Status: **PASS**
+
+14. Create an order without `products`.
+   - Expected: `400`
+   - Status: **PASS**
+
+15. Create an order when `products` is not an array.
    - Expected: `400`
    - Status: **PASS**
 
@@ -505,7 +529,7 @@ tests.
 7. Product prices are required, must be whole numbers, and cannot be negative.
 8. Product price `0` is accepted.
 9. Orders require `restaurantId` and a non-empty products array.
-10. Order creation and order listing require a `user-id` Header.
+10. All order routes require the correct `user-id` Header where applicable.
 11. Missing users, restaurants, products, orders, and API URLs return `404`.
 
 ### 9.3 Remaining Validation Gaps
