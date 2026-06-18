@@ -1107,6 +1107,25 @@ Expected result:
 * EX3 starts and listens on port `3000`
 * Product view requests from EX3 can be sent to EX2 through the TCP socket connection
 
+### Manual API Testing Screenshots
+
+Manual API testing was also performed using Thunder Client. The screenshots document successful and failed API requests, including:
+
+- Starting the EX3 server
+- Creating and retrieving users
+- Valid and invalid login
+- Creating, listing, retrieving, updating, and deleting restaurants
+- Creating, listing, retrieving, updating, and deleting products
+- Creating, listing, retrieving, updating, and deleting orders
+- Searching restaurants and products
+- Invalid input tests, including invalid phone number and invalid product price
+- Missing item tests, including missing user, restaurant, product, and order cases
+
+The screenshots are saved in the project documentation file:
+
+```text
+WOLT/docs/screenshots-for-README
+
 ---
 
 ## Notes and Limitations
