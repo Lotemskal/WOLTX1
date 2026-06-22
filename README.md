@@ -1094,6 +1094,7 @@ Additional verification files are included:
 | -------------------------------- | ------------------------------------------------------ |
 | `API_TEST_REPORT.md`             | Documents API testing and verification                 |
 | `THUNDER_CLIENT_MANUAL_GUIDE.md` | Provides manual API testing steps using Thunder Client |
+| `EXERCISE_4_TEST_PLAN.md`        | Defines the complete Exercise 4 application test plan  |
 
 Docker verification command:
 
