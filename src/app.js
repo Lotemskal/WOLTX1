@@ -8,8 +8,8 @@ const searchRoutes = require('./routes/searchRoutes');
 
 const app = express();
 
-/* allows the server to parse JSON request bodies */
-app.use(express.json());
+/* allows the server to parse JSON request bodies, increased limit for Base64 images */
+app.use(express.json({ limit: '20mb' }));
 
 /* the route /users becomes available under the /api prefix (/api/users) */
 app.use('/api', userRoutes);
