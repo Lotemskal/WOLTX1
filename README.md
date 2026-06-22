@@ -1124,7 +1124,6 @@ Manual API testing was also performed using Thunder Client. The screenshots docu
 
 The screenshots are saved in the project documentation file:
 
-```text
 WOLT/docs/screenshots-for-README
 
 ---
@@ -1152,3 +1151,22 @@ WOLT/docs/screenshots-for-README
 | `EX-2` | Exercise 2 — preserved branch for the previous submission             |
 
 The locked Exercise 2 branch is preserved for checking the previous submission. The EX3 branch contains the current Exercise 3 implementation and the Docker setup needed to run EX2 and EX3 separately.
+
+# WOLT - EX-4
+
+## Team Definition of Done
+
+A task is considered Done only when:
+
+1. The implementation or documentation is completed.
+2. The Jira issue has progress comments.
+3. If code was changed, a feature branch was created.
+4. The branch name includes the Jira issue key.
+5. If code was changed, a Pull Request was opened.
+6. The issue was moved to Review Code after the PR was opened.
+7. The PR was reviewed by the other team members.
+8. Review comments were fixed.
+9. The PR was merged into main.
+10. The feature was tested locally.
+11. Any bugs found were opened in Jira.
+12. The Jira issue was moved to Done only after testing and review.
