@@ -3,7 +3,8 @@ and removes the password before returning the result.*/
 
 const User = require('../models/userModel');
 const userRepository = require('../repositories/userRepository');
-const { isValidPhone } = require('../utils/validation');
+const { isValidPhone, isValidPassword } = require('../utils/validation');
+const jwt = require('../utils/jwt');
 
 let nextUserId = 1;
 
@@ -14,12 +15,13 @@ function removePassword(user) {
     fullName: user.fullName,
     phone: user.phone,
     address: user.address,
+    image: user.image || '',
     createdAt: user.createdAt
   };
 }
 
 function createUser(userData) {
-  const { username, password, fullName, phone, address } = userData;
+  const { username, password, fullName, phone, address, image } = userData;
 
   /* If the request body is missing required fields, 
     the server should return 400 Bad Request.*/
@@ -28,6 +30,14 @@ function createUser(userData) {
       error: true,
       status: 400,
       message: 'username, password, fullName, phone and address are required'
+    };
+  }
+
+  if (!isValidPassword(password)) {
+    return {
+      error: true,
+      status: 400,
+      message: 'Password must be at least 8 characters long and contain both letters and digits'
     };
   }
 
@@ -55,7 +65,8 @@ function createUser(userData) {
     password,
     fullName,
     phone,
-    address
+    address,
+    image
   );
 
   const savedUser = userRepository.createUser(newUser);
@@ -104,11 +115,15 @@ function validateLogin(username, password) {
     };
   }
 
+  const token = jwt.sign({ userId: user.id, username: user.username });
+
   return {
     error: false,
     status: 200,
     data: {
-      userId: user.id
+      token,
+      userId: user.id,
+      user: removePassword(user)
     }
   };
 }

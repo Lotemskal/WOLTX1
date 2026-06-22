@@ -4,7 +4,7 @@ const app = require('../src/app');
 
 const validUser = {
   username: 'lotem',
-  password: 'secret',
+  password: 'secret123',
   fullName: 'Lotem User',
   phone: '0501234567',
   address: '1 Main Street'
@@ -58,7 +58,8 @@ describe('User and login endpoints', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toMatch(/json/);
-    expect(response.body).toEqual({ userId: createdUser.body.id });
+    expect(response.body).toHaveProperty('token');
+    expect(response.body.userId).toBe(createdUser.body.id);
   });
 
   test('POST /api/users returns 400 when required data is missing', async () => {
@@ -104,7 +105,7 @@ describe('User and login endpoints', () => {
 
   test.each([
     ['all credentials missing', {}, 400],
-    ['username missing', { password: 'secret' }, 400],
+    ['username missing', { password: 'secret123' }, 400],
     ['password missing', { username: 'lotem' }, 400],
     ['invalid credentials', { username: 'lotem', password: 'wrong' }, 401]
   ])('POST /api/tokens rejects %s', async (_name, body, status) => {
