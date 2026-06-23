@@ -1,0 +1,241 @@
+.restaurant-page-container {
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color 0.3s ease;
+}
+
+/* Back navigation */
+.back-nav-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px 24px 0;
+  text-align: left;
+}
+
+.back-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #009de0;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.back-home-link:hover {
+  color: #0085be;
+  transform: translateX(-4px);
+}
+
+/* Restaurant Details Header */
+.restaurant-detail-header {
+  max-width: 1000px;
+  margin: 20px auto 40px;
+  padding: 0 24px;
+  text-align: left;
+}
+
+.restaurant-hero-banner {
+  width: 100%;
+  height: 250px;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+
+.restaurant-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.restaurant-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, transparent 60%);
+  display: flex;
+  align-items: flex-end;
+  padding: 24px;
+}
+
+.restaurant-title-large {
+  color: white;
+  font-size: 36px;
+  font-weight: 800;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.restaurant-info-card {
+  background-color: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.restaurant-detail-desc {
+  font-size: 16px;
+  color: var(--text-h);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.restaurant-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 14px;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-item svg {
+  color: #009de0;
+}
+
+/* Menu Grid */
+.menu-section-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px 60px;
+  text-align: left;
+}
+
+.menu-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-h);
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 12px;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .menu-grid {
+    grid-template-columns: 1fr;
+  }
+  .restaurant-hero-banner {
+    height: 180px;
+  }
+  .restaurant-title-large {
+    font-size: 26px;
+  }
+}
+
+/* MenuItem Card */
+.menu-item-card {
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.menu-item-card:hover:not(.unavailable) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: #009de0;
+}
+
+.menu-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-grow: 1;
+}
+
+.menu-item-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-h);
+  margin: 0;
+}
+
+.menu-item-desc {
+  font-size: 13px;
+  color: var(--text);
+  margin: 0;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.menu-item-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: #009de0;
+  margin-top: 8px;
+}
+
+.menu-item-status-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #d32f2f;
+  background-color: rgba(211, 47, 47, 0.1);
+  padding: 2px 8px;
+  border-radius: 12px;
+  width: fit-content;
+  margin-top: 4px;
+}
+
+/* Unavailable styling */
+.menu-item-card.unavailable {
+  opacity: 0.6;
+}
+
+/* Add to cart action button */
+.add-to-cart-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background-color: rgba(0, 157, 224, 0.1);
+  color: #009de0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.add-to-cart-btn:hover:not(:disabled) {
+  background-color: #009de0;
+  color: white;
+  transform: scale(1.05);
+}
+
+.add-to-cart-btn:disabled {
+  background-color: var(--border);
+  color: var(--text);
+  cursor: not-allowed;
+}
