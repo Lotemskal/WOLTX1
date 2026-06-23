@@ -1217,6 +1217,30 @@ The repository should not include passwords, private keys, tokens, `.env` files,
 
 The `node_modules` folder should not be committed.
 
+## Protected Routes and Logout
+
+The application protects authenticated pages using a `ProtectedRoute` component.
+
+The `/home` page is only accessible after login.  
+If a user tries to access `/home` without being logged in, the app redirects the user to the login page.
+
+After a successful login, the app stores the user session data in local storage:
+
+- `user-token`
+- `user-id`
+- `user-info`
+
+The navbar displays the logged-in user's name or username when user information is available.
+
+When the user clicks the logout button:
+
+1. The JWT/user token is removed from local storage.
+2. The saved user ID is removed.
+3. The saved user information is removed.
+4. The user is redirected back to the login page.
+5. Protected pages cannot be accessed again until the user logs in.
+
+
 ## Final Submission Checklist
 
 Before submission, verify that:
