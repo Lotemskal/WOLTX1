@@ -1,0 +1,205 @@
+/* OrdersPage CSS */
+
+.orders-page-container {
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+.orders-list-content {
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px 24px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.orders-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-h);
+  margin: 0 0 24px 0;
+  letter-spacing: -0.5px;
+}
+
+/* Back Link (same as RestaurantPage) */
+.back-nav-container {
+  padding: 16px 24px 0 24px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.back-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+  transition: opacity 0.2s;
+}
+
+.back-home-link:hover {
+  opacity: 0.8;
+}
+
+/* Empty State */
+.orders-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 20px;
+  margin: auto;
+}
+
+.orders-empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.orders-empty-state h4 {
+  margin: 0 0 8px 0;
+  color: var(--text-h);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.orders-empty-state p {
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.shop-now-btn {
+  background-color: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: transform 0.15s ease, filter 0.15s ease;
+  box-shadow: 0 4px 12px rgba(0, 157, 224, 0.25);
+}
+
+.shop-now-btn:hover {
+  filter: brightness(1.05);
+}
+
+.shop-now-btn:active {
+  transform: scale(0.98);
+}
+
+/* Orders Cards List */
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.order-card {
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.order-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    rgba(0, 0, 0, 0.12) 0 12px 20px -3px, rgba(0, 0, 0, 0.08) 0 6px 10px -2px;
+}
+
+.order-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.order-card-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.order-restaurant {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.order-id {
+  font-size: 12px;
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+.order-status-badge {
+  background-color: rgba(16, 185, 129, 0.08);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Items details */
+.order-items-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.order-item-detail {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.order-item-name-qty {
+  display: flex;
+  gap: 8px;
+  text-align: left;
+}
+
+.order-item-qty {
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.order-item-price-sum {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+/* Order Totals */
+.order-card-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-h);
+  border-top: 1px dashed var(--border);
+  padding-top: 12px;
+  margin-top: 12px;
+}

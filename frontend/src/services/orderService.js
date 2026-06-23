@@ -42,3 +42,32 @@ export async function placeOrder(restaurantId, products) {
 
   return response.json();
 }
+
+/**
+ * Fetches the logged-in user's previous orders.
+ */
+export async function getOrders() {
+  const token = getToken();
+  if (!token) {
+    throw new Error("You must be logged in to view order history.");
+  }
+
+  const response = await fetch("/api/orders", {
+    headers: {
+      "Authorization": `Bearer ${token}`
+    }
+  });
+
+  if (!response.ok) {
+    let errorMsg = `Failed to fetch orders (status ${response.status})`;
+    try {
+      const errorData = await response.json();
+      errorMsg = errorData.error || errorMsg;
+    } catch (e) {
+      // Body might be empty
+    }
+    throw new Error(errorMsg);
+  }
+
+  return response.json();
+}
