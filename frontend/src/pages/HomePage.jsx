@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import RestaurantSection from "../components/RestaurantSection";
-import { getToken } from "../services/authService";
+import { getRestaurants } from "../services/restaurantService";
+import { searchBackend } from "../services/searchService";
 import "./Home.css";
 
 const CATEGORIES = ["All", "Pizza", "Burgers", "Salads", "Desserts", "Spicy"];
@@ -26,18 +27,7 @@ export default function HomePage() {
       setErrorMsg("");
 
       try {
-        const token = getToken();
-        const headers = {};
-        if (token) {
-          headers["Authorization"] = `Bearer ${token}`;
-        }
-
-        const response = await fetch("/api/restaurants", { headers });
-        if (!response.ok) {
-          throw new Error(`Failed to load restaurants (status ${response.status})`);
-        }
-
-        const data = await response.json();
+        const data = await getRestaurants();
         setRestaurants(data);
         setFilteredRestaurants(data);
       } catch (err) {
@@ -53,30 +43,60 @@ export default function HomePage() {
 
   // Filter restaurants when search query or category changes
   useEffect(() => {
-    let result = [...restaurants];
+    let active = true;
 
-    // 1. Filter by selected category chip
-    if (selectedCategory !== "All") {
-      const keyword = selectedCategory.toLowerCase();
-      // Match keywords in name or description
-      result = result.filter(
-        (r) =>
-          r.name.toLowerCase().includes(keyword.slice(0, -1)) || // match e.g. "salad" in "salads"
-          (r.description && r.description.toLowerCase().includes(keyword.slice(0, -1)))
-      );
+    async function performSearch() {
+      if (searchQuery.trim().length > 0) {
+        setIsLoading(true);
+        setErrorMsg("");
+        try {
+          const searchResults = await searchBackend(searchQuery);
+          if (!active) return;
+
+          // Backend search returns a combined list of restaurants and products.
+          // Filter items that have an address (meaning they are restaurants).
+          const matchingRestaurants = searchResults.filter(
+            (item) => item.address !== undefined
+          );
+
+          // Apply category chip filter on top if selected
+          let finalResults = matchingRestaurants;
+          if (selectedCategory !== "All") {
+            const keyword = selectedCategory.toLowerCase().slice(0, -1);
+            finalResults = finalResults.filter(
+              (r) =>
+                r.name.toLowerCase().includes(keyword) ||
+                (r.description && r.description.toLowerCase().includes(keyword))
+            );
+          }
+
+          setFilteredRestaurants(finalResults);
+        } catch (err) {
+          console.error(err);
+          setErrorMsg(err.message || "Search failed");
+        } finally {
+          setIsLoading(false);
+        }
+      } else {
+        // Fallback to client-side category filtering on the full list
+        let result = [...restaurants];
+        if (selectedCategory !== "All") {
+          const keyword = selectedCategory.toLowerCase().slice(0, -1);
+          result = result.filter(
+            (r) =>
+              r.name.toLowerCase().includes(keyword) ||
+              (r.description && r.description.toLowerCase().includes(keyword))
+          );
+        }
+        setFilteredRestaurants(result);
+      }
     }
 
-    // 2. Filter by search text query
-    if (searchQuery.trim().length > 0) {
-      const query = searchQuery.toLowerCase();
-      result = result.filter(
-        (r) =>
-          r.name.toLowerCase().includes(query) ||
-          (r.description && r.description.toLowerCase().includes(query))
-      );
-    }
+    performSearch();
 
-    setFilteredRestaurants(result);
+    return () => {
+      active = false;
+    };
   }, [searchQuery, selectedCategory, restaurants]);
 
   const handleRestaurantClick = (restaurantId) => {
