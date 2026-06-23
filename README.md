@@ -922,6 +922,12 @@ npm start
 
 The EX3 server starts on port `3000` by default.
 
+To use demo data from `api/data/demoData.json`, set the environment variable before starting:
+
+```bash
+LOAD_DEMO_DATA=true npm start
+```
+
 To use a different port:
 
 ```bash

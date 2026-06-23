@@ -1,0 +1,91 @@
+{
+  "restaurants": [
+    {
+      "id": "606802c5-246c-4b87-af76-b78d0aee3932",
+      "name": "Demo Resto",
+      "description": "A friendly demo restaurant that shows how the menu looks."
+    },
+    {
+      "id": "a1e0b5c2-1234-4f3b-99d9-abc123def456",
+      "name": "Pizza Palace",
+      "description": "Wood-fired pizzas, soft drinks, and family meals."
+    },
+    {
+      "id": "f53b1d4c-9876-4de3-8b9a-456efaa79012",
+      "name": "Sushi Corner",
+      "description": "Fresh sushi rolls, bowls and Japanese snacks."
+    }
+  ],
+  "products": [
+    {
+      "id": "40564807-22cb-4bbf-b8e4-6529ff3cc4ea",
+      "restaurantId": "606802c5-246c-4b87-af76-b78d0aee3932",
+      "name": "Demo Burger",
+      "description": "A sample burger to help you preview the product card.",
+      "priceCents": 4500,
+      "isAvailable": true,
+      "createdAt": "2026-06-14T09:00:16.486Z",
+      "updatedAt": "2026-06-14T09:00:16.486Z"
+    },
+    {
+      "id": "b6059f21-985d-4f14-8473-d770ea31174b",
+      "restaurantId": "606802c5-246c-4b87-af76-b78d0aee3932",
+      "name": "Onion Rings",
+      "description": "Crispy onion rings served with a tangy dipping sauce.",
+      "priceCents": 2200,
+      "isAvailable": true,
+      "createdAt": "2026-06-15T07:50:56.778Z",
+      "updatedAt": "2026-06-15T07:50:56.778Z"
+    },
+    {
+      "id": "c1189f21-4567-4123-8473-ff70ea311234",
+      "restaurantId": "606802c5-246c-4b87-af76-b78d0aee3932",
+      "name": "Sparkling Lemonade",
+      "description": "Refreshing lemonade with a twist of mint.",
+      "priceCents": 1800,
+      "isAvailable": true,
+      "createdAt": "2026-06-15T08:10:10.000Z",
+      "updatedAt": "2026-06-15T08:10:10.000Z"
+    },
+    {
+      "id": "d22f3f45-1111-47a2-b8d0-123fbc311234",
+      "restaurantId": "a1e0b5c2-1234-4f3b-99d9-abc123def456",
+      "name": "Margherita Pizza",
+      "description": "Classic pizza with tomato, mozzarella and basil.",
+      "priceCents": 6200,
+      "isAvailable": true,
+      "createdAt": "2026-06-16T10:30:00.000Z",
+      "updatedAt": "2026-06-16T10:30:00.000Z"
+    },
+    {
+      "id": "e33e4f56-2222-42b1-9a70-123abc321234",
+      "restaurantId": "a1e0b5c2-1234-4f3b-99d9-abc123def456",
+      "name": "Pepperoni Pizza",
+      "description": "Spicy pepperoni slices, mozzarella cheese and house sauce.",
+      "priceCents": 7200,
+      "isAvailable": true,
+      "createdAt": "2026-06-16T10:35:00.000Z",
+      "updatedAt": "2026-06-16T10:35:00.000Z"
+    },
+    {
+      "id": "f44f5f67-3333-41b0-a270-321cba432234",
+      "restaurantId": "f53b1d4c-9876-4de3-8b9a-456efaa79012",
+      "name": "Salmon Roll",
+      "description": "Fresh salmon roll with avocado and sesame.",
+      "priceCents": 5400,
+      "isAvailable": true,
+      "createdAt": "2026-06-16T11:00:00.000Z",
+      "updatedAt": "2026-06-16T11:00:00.000Z"
+    },
+    {
+      "id": "g55g6g78-4444-40b9-b170-432dcab54234",
+      "restaurantId": "f53b1d4c-9876-4de3-8b9a-456efaa79012",
+      "name": "California Roll",
+      "description": "Crab, avocado, cucumber and sesame seeds.",
+      "priceCents": 4900,
+      "isAvailable": true,
+      "createdAt": "2026-06-16T11:10:00.000Z",
+      "updatedAt": "2026-06-16T11:10:00.000Z"
+    }
+  ]
+}

@@ -72,5 +72,11 @@ export function getToken() {
 
 export function getCurrentUser() {
   const info = localStorage.getItem('user-info');
-  return info ? JSON.parse(info) : null;
+  if (!info) return null;
+
+  try {
+    return JSON.parse(info);
+  } catch {
+    return null;
+  }
 }
