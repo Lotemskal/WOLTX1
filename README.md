@@ -1152,7 +1152,31 @@ WOLT/docs/screenshots-for-README
 
 The locked Exercise 2 branch is preserved for checking the previous submission. The EX3 branch contains the current Exercise 3 implementation and the Docker setup needed to run EX2 and EX3 separately.
 
-# WOLT - EX-4
+# WOLT - Wolt App : EX-4
+
+## Project Overview
+
+This project is a Wolt-like full-stack application built for Exercise 4.  
+The application includes authentication, restaurant browsing, menu display, cart/order flow, theme support, and documentation of the development workflow.
+
+The React frontend connects to the Exercise 3 backend and allows users to interact with dynamic data through the application UI.
+
+## Technologies
+
+- React
+- JavaScript
+- CSS
+- Node.js / backend from Exercise 3
+- JWT authentication
+- Git and GitHub
+- Jira
+- Docker Compose
+
+## Team Roles
+
+- Scrum Master / documentation / final validation: Pillar Ghandour
+- Testing: Lotem Skaletzky
+- Main Developer: Amit Rothchild
 
 ## Team Definition of Done
 
@@ -1170,3 +1194,45 @@ A task is considered Done only when:
 10. The feature was tested locally.
 11. Any bugs found were opened in Jira.
 12. The Jira issue was moved to Done only after testing and review.
+
+## Git and Jira Workflow
+
+All coding work is done on feature branches.
+
+Branch naming convention:
+- feature/WOLT-ISSUE-ID-short-description
+
+Example:
+- feature/WOLT-240-protected-routes
+- feature/WOLT-377-restaurant-menu-flow
+
+Each branch name includes the Jira issue key.
+Each Pull Request is linked in the matching Jira issue.
+Issues are moved to Review Code only after a Pull Request is opened.
+Issues are moved to Done only after the Pull Request is approved, merged, and tested.
+
+## Security and Sensitive Data
+
+The repository should not include passwords, private keys, tokens, `.env` files, or other sensitive information.
+
+The `node_modules` folder should not be committed.
+
+## Final Submission Checklist
+
+Before submission, verify that:
+
+- README exists.
+- details.txt exists and is written in English only.
+- details.txt includes submitters' names, IDs, and GitHub link in the required format.
+- GitHub repository link is correct.
+- GitHub repository is private.
+- Checker email has access to GitHub and Jira.
+- node_modules is not committed.
+- No passwords, tokens, keys, or private data are committed.
+- Frontend and backend run correctly.
+- Login/register flow works.
+- Home page loads restaurants.
+- Restaurant page and menu work.
+- Cart/order flow works.
+- Theme toggle works.
+- Screenshots are added to README.
