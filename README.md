@@ -1240,6 +1240,61 @@ When the user clicks the logout button:
 4. The user is redirected back to the login page.
 5. Protected pages cannot be accessed again until the user logs in.
 
+## Restaurant and Menu Management Flow
+
+The React frontend connects to the Exercise 3 backend for restaurant and menu data.  
+Restaurant and menu information is loaded dynamically from backend API requests and is not hard-coded in the React UI.
+
+### Backend-supported restaurant actions
+
+| Action | Endpoint | Supported by backend |
+|---|---|---|
+| List restaurants | GET /api/restaurants | Yes |
+| Create restaurant | POST /api/restaurants | Yes |
+| View restaurant details | GET /api/restaurants/:id | Yes |
+| Update restaurant | PATCH /api/restaurants/:id | Yes |
+| Delete restaurant | DELETE /api/restaurants/:id | Yes |
+
+### Backend-supported menu/product actions
+
+| Action | Endpoint | Supported by backend |
+|---|---|---|
+| List menu items for a restaurant | GET /api/restaurants/:id/products | Yes |
+| Create menu item | POST /api/restaurants/:id/products | Yes |
+| View one menu item | GET /api/restaurants/:id/products/:pId | Yes |
+| Update menu item | PATCH /api/restaurants/:id/products/:pId | Yes |
+| Delete menu item | DELETE /api/restaurants/:id/products/:pId | Yes |
+
+### Verified React UI flow
+
+The following flow was verified using real backend data:
+
+1. A test restaurant was created through `POST /api/restaurants`.
+2. The created restaurant appeared on the React home page through `GET /api/restaurants`.
+3. Clicking the restaurant opened the restaurant details page.
+4. A test menu item was created through `POST /api/restaurants/:id/products`.
+5. The menu item appeared on the restaurant page through `GET /api/restaurants/:id/products`.
+6. Clicking the menu item opened a product details modal.
+7. The product view was recorded in the C++ recommendation server.
+8. Category filtering was tested and works according to the available restaurant data.
+
+### Current limitations
+
+The backend supports create, update, and delete actions for restaurants and menu items.  
+The current React UI mainly exposes the customer-facing flow for viewing restaurants, viewing menus, and opening product details.
+
+If management screens are not implemented in the React UI, the following actions remain backend-supported but not fully available through the frontend interface:
+
+- Create restaurant
+- Update restaurant
+- Delete restaurant
+- Create menu item
+- Update menu item
+- Delete menu item
+
+The frontend does not fake unsupported management actions. Actions are documented according to the real backend/frontend support.
+
+The Add to Order button is visible in the product modal, but the current UI message says that cart functionality is handled in the next story. Therefore, the full cart/order flow should be verified separately.
 
 ## Final Submission Checklist
 
