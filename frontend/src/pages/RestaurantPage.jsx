@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import MenuItem from "../components/MenuItem";
 import { getRestaurantById, getRestaurantProducts, recordProductView } from "../services/restaurantService";
+import { useCart } from "../context/CartContext";
 import "./RestaurantPage.css";
 
 // Same Unsplash images to keep visuals aligned with the homepage cards
@@ -77,9 +78,12 @@ export default function RestaurantPage() {
     }
   };
 
+  const { addToCart } = useCart();
+
   const handleAddToCart = (item) => {
-    // Add to cart logic will be fully implemented in WOLT-245
-    alert(`Added "${item.name}" to cart! (Cart functionality is coming in the next story)`);
+    if (restaurant) {
+      addToCart(item, { id: restaurant.id, name: restaurant.name });
+    }
   };
 
   const coverImageUrl = restaurant ? getRestaurantImage(restaurant.name, restaurant.id) : "";
