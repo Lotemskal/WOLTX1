@@ -1302,6 +1302,71 @@ The frontend does not fake unsupported management actions. Actions are documente
 
 The Add to Order button is visible in the product modal, but the current UI message says that cart functionality is handled in the next story. Therefore, the full cart/order flow should be verified separately.
 
+## Application Screenshots
+
+The screenshots below show the main React application screens and UI behavior.
+
+### Login Screen
+
+The login screen includes username/password fields and validation feedback.
+
+![Login Screen](docs/screenshots/login-screen.png)
+
+### Register Screen
+
+The register screen includes username, full name, phone number, address, password, confirm password, and optional profile image upload.
+
+![Register Screen](docs/screenshots/register-screen.png)
+
+
+### Home Page - Light Mode
+
+The light mode view shows the same application layout after switching the theme.
+
+![Home Page Light Mode](docs/screenshots/home-page-light-mode.png)
+
+### Restaurant and Menu Page
+
+The restaurant page shows restaurant information and menu items loaded dynamically from the backend.
+
+![Restaurant Menu Page](docs/screenshots/restaurant-menu.png)
+
+### Product Details Modal
+
+Clicking a menu item opens a product modal with item details, price, product-view recording, and Add to Order action.
+
+![Product Details Modal](docs/screenshots/product-modal.png)
+
+### Cart / Order Drawer
+
+The cart drawer shows the selected items, quantity controls, subtotal, delivery fee, total, and Place Order button.
+
+![Cart Order Drawer](docs/screenshots/cart-order.png)
+
+### Order Placed Confirmation
+
+After placing an order, the app shows a confirmation message.
+
+![Order Placed](docs/screenshots/order-placed.png)
+
+### Order History
+
+The order history page shows previous orders, order reference, items, delivery fee, total paid, and delivery status.
+
+![Order History](docs/screenshots/order-history.png)
+
+### Category Filtering
+
+Category filters allow the user to filter restaurants by type.
+
+![Category Filter Pizza](docs/screenshots/category-filter.png)
+
+### Empty State
+
+When no restaurants match the selected category or search, the app shows a clear empty-state message.
+
+![Empty State](docs/screenshots/empty-state-filter.png)
+
 ## Final Submission Checklist
 
 Before submission, verify that:
