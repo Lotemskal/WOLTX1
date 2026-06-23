@@ -40,6 +40,17 @@ test("NAVBAR-02 falls back to username when full name is unavailable", () => {
   assert.equal(getUserInitial(user), "L");
 });
 
+// Checks that incomplete user data still produces safe navbar text.
+test("NAVBAR-02 handles missing or blank user names safely", () => {
+  assert.equal(getUserDisplayName(null), "");
+  assert.equal(
+    getUserDisplayName({ fullName: " ", username: "lotem" }),
+    "lotem"
+  );
+  assert.equal(getUserDisplayName({}), "Signed in user");
+  assert.equal(getUserInitial(null), "?");
+});
+
 // Checks that the navbar can load the signed-in user from browser storage.
 test("NAVBAR-03 reads stored user information", () => {
   withLocalStorage(

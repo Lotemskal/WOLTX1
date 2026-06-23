@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "test": "node --test --test-isolation=none tests/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-isolation=none --test-coverage-lines=80 tests/*.test.js",
     "preview": "vite preview"
   },
   "dependencies": {
