@@ -3,11 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { getCurrentUser, logout } from "../services/authService";
 import ThemeToggle from "./ThemeToggle";
 import SearchBar from "./SearchBar";
+import { useCart } from "../context/CartContext";
+import CartDrawer from "./CartDrawer";
 
 export default function Navbar({ onSearch }) {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [searchVal, setSearchVal] = useState("");
+  const { cartCount } = useCart();
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
     const currentUser = getCurrentUser();
@@ -43,6 +47,15 @@ export default function Navbar({ onSearch }) {
         <div className="navbar-actions">
           <ThemeToggle />
 
+          <button className="navbar-cart-btn" onClick={() => setIsCartOpen(true)} title="View Cart">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <circle cx="9" cy="21" r="1"/>
+              <circle cx="20" cy="21" r="1"/>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+            {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+          </button>
+
           {user && (
             <div className="user-profile-widget">
               {user.image ? (
@@ -65,6 +78,7 @@ export default function Navbar({ onSearch }) {
           </button>
         </div>
       </div>
+      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </header>
   );
 }
