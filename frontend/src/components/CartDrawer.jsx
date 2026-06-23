@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useCart } from "../context/CartContext";
+import { placeOrder } from "../services/orderService";
 import "./CartDrawer.css";
 
 export default function CartDrawer({ isOpen, onClose }) {
@@ -11,6 +13,26 @@ export default function CartDrawer({ isOpen, onClose }) {
     cartTotal,
     cartCount
   } = useCart();
+
+  const [isPlacing, setIsPlacing] = useState(false);
+  const [orderError, setOrderError] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  const handlePlaceOrder = async () => {
+    if (!cartRestaurant || cart.length === 0) return;
+    setIsPlacing(true);
+    setOrderError("");
+    try {
+      await placeOrder(cartRestaurant.id, cart);
+      setIsSuccess(true);
+      clearCart();
+    } catch (err) {
+      console.error(err);
+      setOrderError(err.message || "Failed to place order. Please try again.");
+    } finally {
+      setIsPlacing(false);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -42,7 +64,23 @@ export default function CartDrawer({ isOpen, onClose }) {
 
         {/* Content */}
         <div className="cart-drawer-content">
-          {cart.length === 0 ? (
+          {isSuccess ? (
+            <div className="cart-success-state">
+              <div className="cart-success-icon">🎉</div>
+              <h4>Order Placed!</h4>
+              <p>Your order has been sent to the kitchen and will arrive shortly.</p>
+              <button 
+                className="checkout-btn" 
+                style={{ marginTop: "32px", width: "100%", justifyContent: "center" }}
+                onClick={() => {
+                  setIsSuccess(false);
+                  onClose();
+                }}
+              >
+                Continue Shopping
+              </button>
+            </div>
+          ) : cart.length === 0 ? (
             <div className="cart-empty-state">
               <div className="cart-empty-icon">🛒</div>
               <h4>Your cart is empty</h4>
@@ -120,13 +158,20 @@ export default function CartDrawer({ isOpen, onClose }) {
         </div>
 
         {/* Footer */}
-        {cart.length > 0 && (
+        {cart.length > 0 && !isSuccess && (
           <div className="cart-drawer-footer">
+            {orderError && (
+              <div className="cart-error-banner">
+                <span className="error-icon">⚠️</span>
+                <span className="error-text">{orderError}</span>
+              </div>
+            )}
             <button 
               className="checkout-btn"
-              onClick={() => alert("Checkout functionality is coming in the next story!")}
+              disabled={isPlacing}
+              onClick={handlePlaceOrder}
             >
-              <span>Go to Checkout</span>
+              <span>{isPlacing ? "Placing Order..." : "Place Order"}</span>
               <span className="checkout-total-badge">₪{total.toFixed(2)}</span>
             </button>
           </div>
