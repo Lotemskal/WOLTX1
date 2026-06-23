@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getCurrentUser, logout } from "../services/authService";
 import ThemeToggle from "./ThemeToggle";
+import SearchBar from "./SearchBar";
 
 export default function Navbar({ onSearch }) {
   const navigate = useNavigate();
@@ -18,8 +19,7 @@ export default function Navbar({ onSearch }) {
     navigate("/");
   };
 
-  const handleSearchChange = (e) => {
-    const val = e.target.value;
+  const handleSearchChange = (val) => {
     setSearchVal(val);
     if (onSearch) {
       onSearch(val);
@@ -36,19 +36,7 @@ export default function Navbar({ onSearch }) {
 
         {/* Search Bar */}
         <div className="navbar-search-container">
-          <div className="search-input-wrapper">
-            <svg className="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            <input
-              type="text"
-              placeholder="Search for restaurants or dishes..."
-              value={searchVal}
-              onChange={handleSearchChange}
-              className="navbar-search-input"
-            />
-          </div>
+          <SearchBar value={searchVal} onChange={handleSearchChange} />
         </div>
 
         {/* Actions (Theme, User, Logout) */}
