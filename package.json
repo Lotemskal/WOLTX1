@@ -18,6 +18,11 @@
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "jest": {
+    "roots": [
+      "<rootDir>/tests"
+    ]
+  },
   "bugs": {
     "url": "https://github.com/AmitRothschild1/WOLT/issues"
   },

@@ -3,9 +3,106 @@ The assignment says the server should save data in memory,
 meaning the data disappears when the server restarts.
 In-memory data store */
 const memoryStore = {
-    users: [],
-    restaurants: [],
-    products: [],
+    users: [
+        {
+            id: '1',
+            username: 'globaluser',
+            password: 'WoltDemo123',
+            fullName: 'Global User',
+            phone: '0501234567',
+            address: 'Main Street 1',
+            image: '',
+            createdAt: new Date('2026-06-20T10:00:00.000Z').toISOString()
+        }
+    ],
+    restaurants: [
+        {
+            id: '1',
+            name: 'Pizza Palace',
+            address: 'King David St 10',
+            phone: '0521234567',
+            description: 'Wood-fired pizza, fresh salads and tasty sides.',
+            createdAt: new Date('2026-06-20T11:00:00.000Z').toISOString()
+        },
+        {
+            id: '2',
+            name: 'Sushi Corner',
+            address: 'Herzl 22',
+            phone: '0549876543',
+            description: 'Fresh sushi rolls, bowls and Japanese snacks.',
+            createdAt: new Date('2026-06-20T12:00:00.000Z').toISOString()
+        },
+        {
+            id: '3',
+            name: 'Burger Barn',
+            address: 'Allenby 45',
+            phone: '0501112222',
+            description: 'Juicy burgers, crispy fries and cool milkshakes.',
+            createdAt: new Date('2026-06-20T13:00:00.000Z').toISOString()
+        }
+    ],
+    products: [
+        {
+            id: 'p1',
+            restaurantId: '1',
+            name: 'Margherita Pizza',
+            description: 'Classic pizza with tomato, mozzarella and basil.',
+            priceCents: 6200,
+            isAvailable: true,
+            createdAt: new Date('2026-06-20T11:05:00.000Z').toISOString(),
+            updatedAt: new Date('2026-06-20T11:05:00.000Z').toISOString()
+        },
+        {
+            id: 'p2',
+            restaurantId: '1',
+            name: 'Garlic Knots',
+            description: 'Soft knots topped with garlic butter and herbs.',
+            priceCents: 2500,
+            isAvailable: true,
+            createdAt: new Date('2026-06-20T11:10:00.000Z').toISOString(),
+            updatedAt: new Date('2026-06-20T11:10:00.000Z').toISOString()
+        },
+        {
+            id: 'p3',
+            restaurantId: '2',
+            name: 'Salmon Roll',
+            description: 'Fresh salmon roll with avocado and sesame.',
+            priceCents: 5400,
+            isAvailable: true,
+            createdAt: new Date('2026-06-20T12:05:00.000Z').toISOString(),
+            updatedAt: new Date('2026-06-20T12:05:00.000Z').toISOString()
+        },
+        {
+            id: 'p4',
+            restaurantId: '2',
+            name: 'California Roll',
+            description: 'Crab, avocado, cucumber and sesame seeds.',
+            priceCents: 4900,
+            isAvailable: true,
+            createdAt: new Date('2026-06-20T12:15:00.000Z').toISOString(),
+            updatedAt: new Date('2026-06-20T12:15:00.000Z').toISOString()
+        },
+        {
+            id: 'p5',
+            restaurantId: '3',
+            name: 'Classic Cheeseburger',
+            description: 'Beef patty, cheddar, lettuce, tomato and pickles.',
+            priceCents: 5600,
+            isAvailable: true,
+            createdAt: new Date('2026-06-20T13:05:00.000Z').toISOString(),
+            updatedAt: new Date('2026-06-20T13:05:00.000Z').toISOString()
+        },
+        {
+            id: 'p6',
+            restaurantId: '3',
+            name: 'Sweet Potato Fries',
+            description: 'Crispy sweet potato fries served with dip.',
+            priceCents: 2700,
+            isAvailable: true,
+            createdAt: new Date('2026-06-20T13:10:00.000Z').toISOString(),
+            updatedAt: new Date('2026-06-20T13:10:00.000Z').toISOString()
+        }
+    ],
     orders: []
 };
 

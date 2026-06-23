@@ -1,31 +1,27 @@
 import { useState, useEffect } from "react";
+import {
+  applyTheme,
+  DARK_THEME,
+  getPreferredTheme,
+  LIGHT_THEME
+} from "../services/themeService";
 
 export default function ThemeToggle() {
-  const [isDark, setIsDark] = useState(() => {
-    // Check local storage or system preference
-    const saved = localStorage.getItem("theme");
-    if (saved) return saved === "dark";
-    
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
+  const [theme, setTheme] = useState(() => getPreferredTheme(localStorage));
+  const isDark = theme === DARK_THEME;
 
   useEffect(() => {
-    // Toggle the .dark class on the <html> tag
-    if (isDark) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
-  }, [isDark]);
+    applyTheme(theme, document.documentElement, localStorage);
+  }, [theme]);
 
   return (
     <button
-      onClick={() => setIsDark((prev) => !prev)}
+      type="button"
+      onClick={() => setTheme(isDark ? LIGHT_THEME : DARK_THEME)}
       className="theme-toggle-btn"
       title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      aria-label="Theme Toggle"
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-pressed={isDark}
       style={{
         background: "none",
         border: "none",

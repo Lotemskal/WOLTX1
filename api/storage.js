@@ -12,6 +12,24 @@ function load() {
     save();
   }
 }
+
+function loadDemoDataIfRequested() {
+  if (process.env.LOAD_DEMO_DATA !== 'true') {
+    return;
+  }
+  try {
+    const demoPath = path.join(__dirname, 'data', 'demoData.json');
+    const demoText = fs.readFileSync(demoPath, 'utf8');
+    const demoState = JSON.parse(demoText);
+    if (Array.isArray(demoState.restaurants) && Array.isArray(demoState.products)) {
+      state = demoState;
+      save();
+      console.log('Loaded demo data from api/data/demoData.json');
+    }
+  } catch (err) {
+    console.warn('Failed to load demo data:', err.message);
+  }
+}
 function save() {
   fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
   fs.writeFileSync(DB_FILE, JSON.stringify(state, null, 2));
@@ -85,6 +103,7 @@ function deleteProduct(restaurantId, productId) {
 
 // Automatically load database state when the storage module is required
 load();
+loadDemoDataIfRequested();
 
 module.exports = {
   load,

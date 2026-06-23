@@ -1,27 +1,25 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getCurrentUser, logout } from "../services/authService";
 import ThemeToggle from "./ThemeToggle";
 import SearchBar from "./SearchBar";
 import { useCart } from "../context/CartContext";
 import CartDrawer from "./CartDrawer";
+import { getUserDisplayName, getUserInitial } from "../utils/userPresentation";
 
 export default function Navbar({ onSearch }) {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+  const [user] = useState(() => getCurrentUser());
   const [searchVal, setSearchVal] = useState("");
   const { cartCount } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
-
-  useEffect(() => {
-    const currentUser = getCurrentUser();
-    setUser(currentUser);
-  }, []);
 
   const handleLogout = () => {
     logout();
     navigate("/");
   };
+
+  const displayName = getUserDisplayName(user);
 
   const handleSearchChange = (val) => {
     setSearchVal(val);
@@ -66,17 +64,23 @@ export default function Navbar({ onSearch }) {
           {user && (
             <div className="user-profile-widget">
               {user.image ? (
-                <img src={user.image} alt={user.fullName || user.username} className="user-avatar-small" />
+                <img src={user.image} alt={`${displayName} profile`} className="user-avatar-small" />
               ) : (
-                <div className="user-avatar-placeholder">
-                  {user.fullName ? user.fullName[0].toUpperCase() : user.username[0].toUpperCase()}
+                <div className="user-avatar-placeholder" aria-hidden="true">
+                  {getUserInitial(user)}
                 </div>
               )}
-              <span className="user-display-name">{user.fullName || user.username}</span>
+              <span className="user-display-name">{displayName}</span>
             </div>
           )}
 
-          <button onClick={handleLogout} className="logout-btn" title="Sign Out">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="logout-btn"
+            title="Sign Out"
+            aria-label="Sign out"
+          >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
               <polyline points="16 17 21 12 16 7"></polyline>
