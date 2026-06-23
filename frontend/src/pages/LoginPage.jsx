@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { login } from "../services/authService";
+import {
+  isLoginFormValid,
+  isSubmitDisabled
+} from "../utils/authValidation";
 import "./Auth.css";
 
 export default function LoginPage() {
@@ -21,7 +25,7 @@ export default function LoginPage() {
   // Simple validation checks
   const isUsernameValid = username.trim().length > 0;
   const isPasswordValid = password.length > 0;
-  const isFormValid = isUsernameValid && isPasswordValid;
+  const isFormValid = isLoginFormValid(username, password);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -94,7 +98,7 @@ export default function LoginPage() {
           <button 
             type="submit" 
             className="auth-btn" 
-            disabled={!isFormValid || isLoading}
+            disabled={isSubmitDisabled(isFormValid, isLoading)}
           >
             {isLoading ? "Signing In..." : "Login"}
           </button>

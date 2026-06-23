@@ -1,10 +1,18 @@
 import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register } from "../services/authService";
+import {
+  calculateDraggedImagePosition,
+  createRegistrationValidators,
+  isSubmitDisabled,
+  readImagePreview,
+  validateProfileImage
+} from "../utils/authValidation";
 import "./Auth.css";
 
 export default function RegisterPage() {
   const fileInputRef = useRef(null);
+  const dragRef = useRef(null);
   const navigate = useNavigate();
 
   // Form fields state
@@ -15,7 +23,8 @@ export default function RegisterPage() {
     fullName: "",
     phone: "",
     address: "",
-    image: ""
+    image: "",
+    imagePosition: { x: 50, y: 50 }
   });
 
   // Touched state for visual validation feedback
@@ -25,8 +34,7 @@ export default function RegisterPage() {
     confirmPassword: false,
     fullName: false,
     phone: false,
-    address: false,
-    image: false
+    address: false
   });
 
   // General error or success state
@@ -35,15 +43,7 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   // Field validation functions
-  const validators = {
-    username: (val) => val.trim().length >= 3,
-    password: (val) => val.length >= 8 && /[a-zA-Z]/.test(val) && /\d/.test(val),
-    confirmPassword: (val) => val === form.password && val.length > 0,
-    fullName: (val) => val.trim().length >= 2,
-    phone: (val) => /^\d{10}$/.test(val),
-    address: (val) => val.trim().length >= 3,
-    image: (val) => !!val
-  };
+  const validators = createRegistrationValidators(form.password);
 
   // Check if a field is valid
   const getValidationState = (field) => {
@@ -68,20 +68,72 @@ export default function RegisterPage() {
   };
 
   // File change handler (image upload to Base64)
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setForm((prev) => ({ ...prev, image: reader.result }));
-        setTouched((prev) => ({ ...prev, image: true }));
-      };
-      reader.readAsDataURL(file);
+      const validation = validateProfileImage(file);
+      if (!validation.valid) {
+        setErrorMsg(validation.error);
+        e.target.value = "";
+        return;
+      }
+
+      try {
+        const preview = await readImagePreview(file);
+        setErrorMsg("");
+        setForm((prev) => ({
+          ...prev,
+          image: preview,
+          imagePosition: { x: 50, y: 50 }
+        }));
+      } catch {
+        setErrorMsg("Unable to preview the selected image.");
+      }
     }
   };
 
   const triggerFileInput = () => {
     fileInputRef.current.click();
+  };
+
+  const handleImagePointerDown = (e) => {
+    if (!form.image) return;
+
+    const bounds = e.currentTarget.getBoundingClientRect();
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: form.imagePosition.x,
+      originY: form.imagePosition.y,
+      width: bounds.width,
+      height: bounds.height
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handleImagePointerMove = (e) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    const position = calculateDraggedImagePosition({
+      origin: { x: drag.originX, y: drag.originY },
+      start: { x: drag.startX, y: drag.startY },
+      current: { x: e.clientX, y: e.clientY },
+      size: { width: drag.width, height: drag.height }
+    });
+
+    setForm((prev) => ({
+      ...prev,
+      imagePosition: position
+    }));
+  };
+
+  const handleImagePointerUp = (e) => {
+    if (dragRef.current?.pointerId === e.pointerId) {
+      dragRef.current = null;
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
   };
 
   // Form submit handler
@@ -101,7 +153,8 @@ export default function RegisterPage() {
         fullName: form.fullName,
         phone: form.phone,
         address: form.address,
-        image: form.image
+        image: form.image,
+        imagePosition: form.imagePosition
       });
 
       setSuccessMsg("Registration successful! Redirecting to login page...");
@@ -127,19 +180,31 @@ export default function RegisterPage() {
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           {/* Profile Image upload */}
           <div className="image-upload-wrapper">
-            <div 
-              className={`image-preview-container ${getValidationState("image")}`} 
-              onClick={triggerFileInput}
+            <div
+              className={`image-preview-container ${form.image ? "has-image" : ""}`}
+              onClick={form.image ? undefined : triggerFileInput}
+              onPointerDown={handleImagePointerDown}
+              onPointerMove={handleImagePointerMove}
+              onPointerUp={handleImagePointerUp}
+              onPointerCancel={handleImagePointerUp}
             >
               {form.image ? (
-                <img src={form.image} alt="Preview" className="image-preview-img" />
+                <img
+                  src={form.image}
+                  alt="Profile preview"
+                  className="image-preview-img"
+                  draggable="false"
+                  style={{
+                    objectPosition: `${form.imagePosition.x}% ${form.imagePosition.y}%`
+                  }}
+                />
               ) : (
                 <div className="image-upload-placeholder">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#009de0" strokeWidth="2">
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                     <circle cx="12" cy="13" r="4"/>
                   </svg>
-                  <span>Select Image *</span>
+                  <span>Add photo (optional)</span>
                 </div>
               )}
             </div>
@@ -150,8 +215,19 @@ export default function RegisterPage() {
               accept="image/*"
               onChange={handleImageChange}
             />
-            {touched.image && !form.image && (
-              <span className="validation-msg">Profile image is required</span>
+            {form.image && (
+              <>
+                <span className="image-position-hint">
+                  Drag the photo inside the circle to position it.
+                </span>
+                <button
+                  type="button"
+                  className="image-change-btn"
+                  onClick={triggerFileInput}
+                >
+                  Choose another photo
+                </button>
+              </>
             )}
           </div>
 
@@ -275,7 +351,7 @@ export default function RegisterPage() {
           <button 
             type="submit" 
             className="auth-btn" 
-            disabled={!isFormValid || isLoading}
+            disabled={isSubmitDisabled(isFormValid, isLoading)}
           >
             {isLoading ? "Signing Up..." : "Register"}
           </button>

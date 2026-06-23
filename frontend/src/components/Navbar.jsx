@@ -57,7 +57,14 @@ export default function Navbar({ onSearch }) {
           {user && (
             <div className="user-profile-widget">
               {user.image ? (
-                <img src={user.image} alt={`${displayName} profile`} className="user-avatar-small" />
+                <img
+                  src={user.image}
+                  alt={`${displayName} profile`}
+                  className="user-avatar-small"
+                  style={{
+                    objectPosition: `${user.imagePosition?.x ?? 50}% ${user.imagePosition?.y ?? 50}%`
+                  }}
+                />
               ) : (
                 <div className="user-avatar-placeholder" aria-hidden="true">
                   {getUserInitial(user)}

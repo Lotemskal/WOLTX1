@@ -16,12 +16,22 @@ function removePassword(user) {
     phone: user.phone,
     address: user.address,
     image: user.image || '',
+    imagePosition: user.imagePosition || { x: 50, y: 50 },
     createdAt: user.createdAt
   };
 }
 
+function normalizeImagePosition(position) {
+  const x = Number(position?.x);
+  const y = Number(position?.y);
+  return {
+    x: Number.isFinite(x) ? Math.min(100, Math.max(0, x)) : 50,
+    y: Number.isFinite(y) ? Math.min(100, Math.max(0, y)) : 50
+  };
+}
+
 function createUser(userData) {
-  const { username, password, fullName, phone, address, image } = userData;
+  const { username, password, fullName, phone, address, image, imagePosition } = userData;
 
   /* If the request body is missing required fields, 
     the server should return 400 Bad Request.*/
@@ -66,7 +76,8 @@ function createUser(userData) {
     fullName,
     phone,
     address,
-    image
+    image,
+    normalizeImagePosition(imagePosition)
   );
 
   const savedUser = userRepository.createUser(newUser);
