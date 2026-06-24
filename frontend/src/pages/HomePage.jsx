@@ -12,6 +12,8 @@ import {
   filterRestaurantsByCategory,
   getHomeResultsTitle,
   getRestaurantSearchResults,
+  getProductSearchResults,
+  filterProductsByCategory,
   shouldShowEmptyState
 } from "../utils/homePageState";
 import "./Home.css";
@@ -24,6 +26,7 @@ export default function HomePage() {
   // State hooks
   const [restaurants, setRestaurants] = useState([]);
   const [filteredRestaurants, setFilteredRestaurants] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   
@@ -51,7 +54,7 @@ export default function HomePage() {
     fetchRestaurants();
   }, []);
 
-  // Filter restaurants when search query or category changes
+  // Filter restaurants and products when search query or category changes
   useEffect(() => {
     let active = true;
 
@@ -64,14 +67,20 @@ export default function HomePage() {
           if (!active) return;
 
           const matchingRestaurants = getRestaurantSearchResults(searchResults);
+          const matchingProducts = getProductSearchResults(searchResults);
 
           // Apply category chip filter on top if selected
-          const finalResults = filterRestaurantsByCategory(
+          const finalRestaurants = filterRestaurantsByCategory(
             matchingRestaurants,
             selectedCategory
           );
+          const finalProducts = filterProductsByCategory(
+            matchingProducts,
+            selectedCategory
+          );
 
-          setFilteredRestaurants(finalResults);
+          setFilteredRestaurants(finalRestaurants);
+          setFilteredProducts(finalProducts);
         } catch (err) {
           console.error(err);
           setErrorMsg(err.message || "Search failed");
@@ -83,6 +92,7 @@ export default function HomePage() {
         setFilteredRestaurants(
           filterRestaurantsByCategory([...restaurants], selectedCategory)
         );
+        setFilteredProducts([]);
       }
     }
 
@@ -166,15 +176,60 @@ export default function HomePage() {
                 />
               </>
             ) : (
-              <RestaurantSection
-                title={getHomeResultsTitle(searchQuery, selectedCategory)}
-                restaurants={filteredRestaurants}
-                onRestaurantClick={handleRestaurantClick}
-              />
+              <>
+                <RestaurantSection
+                  title={getHomeResultsTitle(searchQuery, selectedCategory)}
+                  restaurants={filteredRestaurants}
+                  onRestaurantClick={handleRestaurantClick}
+                />
+
+                {filteredProducts.length > 0 && (
+                  <section className="restaurant-section product-search-section">
+                    <h2 className="section-title">Matching Dishes 🍔</h2>
+                    <div className="menu-grid" style={{ marginTop: "20px" }}>
+                      {filteredProducts.map((product) => {
+                        const restaurant = restaurants.find((r) => r.id === product.restaurantId);
+                        const restaurantName = restaurant ? restaurant.name : "Restaurant";
+                        
+                        return (
+                          <div
+                            key={product.id}
+                            className="menu-item-card product-search-card"
+                            onClick={() => handleRestaurantClick(product.restaurantId)}
+                            style={{ cursor: "pointer" }}
+                          >
+                            <div className="menu-item-info">
+                              <span className="product-restaurant-tag" style={{
+                                fontSize: "11px",
+                                fontWeight: "700",
+                                color: "#009de0",
+                                textTransform: "uppercase",
+                                letterSpacing: "0.5px",
+                                marginBottom: "4px",
+                                display: "block"
+                              }}>
+                                📍 {restaurantName}
+                              </span>
+                              <h4 className="menu-item-name">{product.name}</h4>
+                              <p className="menu-item-desc">{product.description || "No description available."}</p>
+                              <span className="menu-item-price">₪{(product.priceCents / 100).toFixed(2)}</span>
+                            </div>
+                            <div className="menu-item-action">
+                              <span className="view-menu-badge" style={{ fontSize: "11px", padding: "4px 8px" }}>
+                                Order
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+              </>
             )}
 
             {/* Empty State */}
-            {shouldShowEmptyState(isLoading, errorMsg, filteredRestaurants) && (
+            {shouldShowEmptyState(isLoading, errorMsg, filteredRestaurants, filteredProducts) && (
               <div className="home-empty-state">
                 <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <circle cx="12" cy="12" r="10"/>

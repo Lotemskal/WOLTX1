@@ -33,7 +33,7 @@ app.use('/api', searchRoutes);
  */
 app.use('/api', (req, res) => {
   res.status(404).json({
-    error: 'API route not found'
+    error: 'Route not found'
   });
 });
 
@@ -45,7 +45,14 @@ app.use('/api', (req, res) => {
  */
 const frontendDistPath = path.join(__dirname, '..', 'frontend', 'dist');
 
-app.use(express.static(frontendDistPath));
+app.use(express.static(frontendDistPath, {
+  setHeaders: (res, filePath) => {
+    const contentType = res.getHeader('Content-Type');
+    if (contentType && !contentType.includes('charset')) {
+      res.setHeader('Content-Type', `${contentType}; charset=utf-8`);
+    }
+  }
+}));
 
 /*
  * React Router fallback.

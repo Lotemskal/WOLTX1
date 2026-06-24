@@ -147,7 +147,7 @@ export default function RegisterPage() {
 
     try {
       // Send register request to backend
-      const result = await register({
+      await register({
         username: form.username,
         password: form.password,
         fullName: form.fullName,

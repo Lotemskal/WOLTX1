@@ -11,6 +11,8 @@ import {
   filterRestaurantsByCategory,
   getHomeResultsTitle,
   getRestaurantSearchResults,
+  getProductSearchResults,
+  filterProductsByCategory,
   isHomePageAccessible,
   shouldShowEmptyState
 } from "../src/utils/homePageState.js";
@@ -240,6 +242,45 @@ test("REST-05 search with matching restaurant results is displayed", async () =>
       assert.deepEqual(restaurantResults, [restaurants[0]]);
       assert.equal(getHomeResultsTitle("pizza roma", "All"), "Search Results");
       assert.deepEqual(sections.allRestaurants, [restaurants[0]]);
+    }
+  );
+});
+
+// Verifies that matching product search results from the backend are displayed.
+test("REST-06 search with matching product results is displayed", async () => {
+  let requestUrl;
+  const backendResults = [
+    { id: "p1", name: "Margherita Pizza", restaurantId: "r1", priceCents: 6200, description: "Classic Pizza" }
+  ];
+
+  await withBrowserMocks(
+    {
+      storage: { "user-token": "jwt-token" },
+      fetchMock: async (url, options) => {
+        requestUrl = url;
+        assert.equal(options.headers.Authorization, "Bearer jwt-token");
+        return {
+          ok: true,
+          json: async () => backendResults
+        };
+      }
+    },
+    async () => {
+      const results = await searchBackend("Margherita");
+      const restaurantResults = getRestaurantSearchResults(results);
+      const productResults = getProductSearchResults(results);
+
+      assert.equal(requestUrl, "/api/search/Margherita");
+      assert.deepEqual(restaurantResults, []);
+      assert.deepEqual(productResults, [backendResults[0]]);
+
+      const filteredProds = filterProductsByCategory(productResults, "All");
+      assert.deepEqual(filteredProds, [backendResults[0]]);
+
+      const filteredEmptyProds = filterProductsByCategory(productResults, "Burgers");
+      assert.deepEqual(filteredEmptyProds, []);
+
+      assert.equal(shouldShowEmptyState(false, "", restaurantResults, productResults), false);
     }
   );
 });

@@ -1,4 +1,4 @@
-import { getToken } from "./authService";
+import { getToken } from "./authService.js";
 
 export async function getRestaurants() {
   const token = getToken();
