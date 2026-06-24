@@ -2,13 +2,48 @@ const request = require('supertest');
 const memoryStore = require('../src/data/memoryStore');
 const app = require('../src/app');
 
+const RESTAURANT_ID = 'restaurant-1';
+const OTHER_RESTAURANT_ID = 'restaurant-2';
+const PRODUCT_ID = 'product-1';
+const OTHER_PRODUCT_ID = 'product-2';
+
 const validOrder = {
-  restaurantId: 'restaurant-1',
-  products: [{ productId: 'product-1', quantity: 2 }]
+  restaurantId: RESTAURANT_ID,
+  products: [{ id: PRODUCT_ID, quantity: 2 }]
 };
 
 beforeEach(() => {
   memoryStore.orders.length = 0;
+  memoryStore.restaurants.length = 0;
+  memoryStore.products.length = 0;
+
+  memoryStore.restaurants.push(
+    {
+      id: RESTAURANT_ID,
+      name: 'Order Test Restaurant'
+    },
+    {
+      id: OTHER_RESTAURANT_ID,
+      name: 'Other Restaurant'
+    }
+  );
+
+  memoryStore.products.push(
+    {
+      id: PRODUCT_ID,
+      restaurantId: RESTAURANT_ID,
+      name: 'Order Test Product',
+      priceCents: 4200,
+      isAvailable: true
+    },
+    {
+      id: OTHER_PRODUCT_ID,
+      restaurantId: OTHER_RESTAURANT_ID,
+      name: 'Other Product',
+      priceCents: 2500,
+      isAvailable: true
+    }
+  );
 });
 
 describe('Order endpoints', () => {
@@ -100,7 +135,7 @@ describe('Order endpoints', () => {
       .post('/api/orders')
       .set('user-id', 'user-1')
       .send(validOrder);
-    const updatedProducts = [{ productId: 'product-2', quantity: 1 }];
+    const updatedProducts = [{ id: PRODUCT_ID, quantity: 1 }];
     const response = await request(app)
       .patch(`/api/orders/${created.body.id}`)
       .set('user-id', 'user-1')
@@ -197,6 +232,48 @@ describe('Order endpoints', () => {
 
     expect(response.status).toBe(400);
     expect(response.body).toEqual({ error: 'restaurantId and products are required' });
+  });
+
+  test.each([
+    ['restaurantId does not exist', { restaurantId: 'missing-restaurant', products: validOrder.products }],
+    ['product id does not exist', { restaurantId: RESTAURANT_ID, products: [{ id: 'missing-product', quantity: 1 }] }],
+    ['product belongs to another restaurant', { restaurantId: RESTAURANT_ID, products: [{ id: OTHER_PRODUCT_ID, quantity: 1 }] }],
+    ['quantity is missing', { restaurantId: RESTAURANT_ID, products: [{ id: PRODUCT_ID }] }],
+    ['quantity is zero', { restaurantId: RESTAURANT_ID, products: [{ id: PRODUCT_ID, quantity: 0 }] }],
+    ['quantity is negative', { restaurantId: RESTAURANT_ID, products: [{ id: PRODUCT_ID, quantity: -3 }] }],
+    ['quantity is decimal', { restaurantId: RESTAURANT_ID, products: [{ id: PRODUCT_ID, quantity: 1.5 }] }],
+    ['quantity is text', { restaurantId: RESTAURANT_ID, products: [{ id: PRODUCT_ID, quantity: '2' }] }],
+    ['product uses productId instead of id', { restaurantId: RESTAURANT_ID, products: [{ productId: PRODUCT_ID, quantity: 1 }] }],
+    ['product id is blank', { restaurantId: RESTAURANT_ID, products: [{ id: '   ', quantity: 1 }] }]
+  ])('POST /api/orders returns 400 when %s', async (_name, body) => {
+    const response = await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-1')
+      .send(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Invalid order data' });
+    expect(memoryStore.orders).toEqual([]);
+  });
+
+  test.each([
+    ['product id does not exist', [{ id: 'missing-product', quantity: 1 }]],
+    ['quantity is negative', [{ id: PRODUCT_ID, quantity: -1 }]],
+    ['product uses productId instead of id', [{ productId: PRODUCT_ID, quantity: 1 }]]
+  ])('PATCH /api/orders/:id returns 400 when %s', async (_name, products) => {
+    const created = await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-1')
+      .send(validOrder);
+
+    const response = await request(app)
+      .patch(`/api/orders/${created.body.id}`)
+      .set('user-id', 'user-1')
+      .send({ products });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Invalid order data' });
+    expect(memoryStore.orders[0].products).toEqual(validOrder.products);
   });
 
   test.each([
