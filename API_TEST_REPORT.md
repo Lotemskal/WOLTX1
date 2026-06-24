@@ -11,12 +11,14 @@ npm test
 Result:
 
 ```text
-Test Suites: 7 passed, 7 total
-Tests:       91 passed, 91 total
+Test Suites: 8 passed, 8 total
+Tests:       97 passed, 97 total
 Failed:      0
 ```
 
 **Overall Status: PASS**
+
+Latest run: 2026-06-24.
 
 ## 2. Users and Login Tests
 
@@ -468,7 +470,21 @@ Test file: `tests/apiRoutes.test.js`
 
 - Status: **PASS**
 
-## 8. Acceptance Criteria
+## 8. End-to-End API Flow
+
+Test file: `tests/e2eRestaurantCartOrderFlow.test.js`
+
+### Test 8.1: Restaurant, Menu, Cart, and Order Flow
+
+- Checks: A user can complete the main food-ordering flow through the API.
+- Simple task: Create a user, log in, create a restaurant, create a menu product, load the menu, calculate the expected order total, place an order, and view the user's previous orders.
+- Expected: Every step succeeds and the created order appears in the user's order history.
+- Status: **PASS**
+
+This test supports the Exercise 4 requirement that the app works as a complete
+system and not only as separate endpoints.
+
+## 9. Acceptance Criteria
 
 1. Users and Login endpoints are tested.
    - Evidence: `userRoutes.test.js`
@@ -502,11 +518,15 @@ Test file: `tests/apiRoutes.test.js`
    - Evidence: Tests check JSON content type and response Bodies.
    - Status: **COVERED**
 
-## 9. Validation Status and Known Gaps
+9. Full restaurant-to-order flow is tested.
+   - Evidence: `e2eRestaurantCartOrderFlow.test.js`
+   - Status: **COVERED**
 
-### 9.1 Recently Resolved Gaps
+## 10. Validation Status and Known Gaps
 
-The following phone validation gap was fixed:
+### 10.1 Recently Resolved Gaps
+
+The following validation gaps were fixed:
 
 1. User and restaurant phone numbers must now be text containing exactly 10
    digits.
@@ -514,11 +534,11 @@ The following phone validation gap was fixed:
 3. Phone numbers containing letters are rejected.
 4. Phone values sent as JSON numbers instead of text are rejected.
 5. Invalid restaurant phone updates are rejected.
+6. Weak passwords are rejected by the backend.
 
-All resolved phone cases return status `400` and are covered by automatic
-tests.
+All resolved cases return status `400` and are covered by automatic tests.
 
-### 9.2 Validation That Is Implemented and Tested
+### 10.2 Validation That Is Implemented and Tested
 
 1. Required user fields are checked.
 2. Duplicate usernames are rejected.
@@ -531,8 +551,9 @@ tests.
 9. Orders require `restaurantId` and a non-empty products array.
 10. All order routes require the correct `user-id` Header where applicable.
 11. Missing users, restaurants, products, orders, and API URLs return `404`.
+12. Weak passwords are rejected.
 
-### 9.3 Remaining Validation Gaps
+### 10.3 Remaining Validation Gaps
 
 These cases are not validated yet.
 
@@ -545,49 +566,45 @@ The API currently accepts values such as `"name": "   "`.
 The API currently accepts very long names, descriptions, addresses, usernames,
 and passwords.
 
-#### Gap 3: Weak Passwords
-
-The API currently accepts any non-empty password, including `"1"`.
-
-#### Gap 4: Incorrect User Field Types
+#### Gap 3: Incorrect User Field Types
 
 The API may accept non-text values for username, full name, and address.
 
-#### Gap 5: Incorrect Restaurant Field Types
+#### Gap 4: Incorrect Restaurant Field Types
 
 The API may accept non-text values for restaurant name, address, and
 description.
 
-#### Gap 6: Incorrect Product Description Type
+#### Gap 5: Incorrect Product Description Type
 
 The API currently accepts a product description that is not text.
 
-#### Gap 7: Incorrect Product Availability Type
+#### Gap 6: Incorrect Product Availability Type
 
 The API currently converts non-Boolean `isAvailable` values to `true` or
 `false`.
 
-#### Gap 8: Invalid Order Quantities
+#### Gap 7: Invalid Order Quantities
 
 The API currently accepts negative, zero, and non-number order quantities.
 
-#### Gap 9: Missing IDs Inside an Order
+#### Gap 8: Missing IDs Inside an Order
 
 The API currently creates orders even when their restaurant or product IDs do
 not exist.
 
-#### Gap 10: Invalid Order Update Fields
+#### Gap 9: Invalid Order Update Fields
 
 The API currently accepts unrelated fields when updating an order.
 
-#### Gap 11: Invalid Restaurant Update Fields
+#### Gap 10: Invalid Restaurant Update Fields
 
 The API currently accepts unrelated fields when updating a restaurant.
 
 These gaps must not be reported as handled validation until the code and tests
 are added.
 
-## 10. Keeping This Report Updated
+## 11. Keeping This Report Updated
 
 After changing the code:
 

@@ -13,16 +13,31 @@ import {
 function withLocalStorage(initial, callback) {
   const values = new Map(Object.entries(initial));
   const previousStorage = globalThis.localStorage;
+  const previousDocument = globalThis.document;
+  const classes = new Set(["dark"]);
   globalThis.localStorage = {
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
     removeItem: (key) => values.delete(key)
   };
+  globalThis.document = {
+    documentElement: {
+      dataset: { theme: "dark" },
+      classList: {
+        contains: (name) => classes.has(name),
+        toggle(name, force) {
+          if (force) classes.add(name);
+          else classes.delete(name);
+        }
+      }
+    }
+  };
 
   try {
-    callback(values);
+    callback(values, globalThis.document.documentElement);
   } finally {
     globalThis.localStorage = previousStorage;
+    globalThis.document = previousDocument;
   }
 }
 
@@ -65,15 +80,19 @@ test("AUTH-07 logout clears the complete session", () => {
     {
       "user-token": "token",
       "user-id": "17",
-      "user-info": JSON.stringify({ username: "lotem" })
+      "user-info": JSON.stringify({ username: "lotem" }),
+      "theme": "dark"
     },
-    (values) => {
+    (values, root) => {
       assert.equal(isAuthenticated(), true);
       logout();
       assert.equal(isAuthenticated(), false);
       assert.equal(values.has("user-token"), false);
       assert.equal(values.has("user-id"), false);
       assert.equal(values.has("user-info"), false);
+      assert.equal(values.get("theme"), "light");
+      assert.equal(root.classList.contains("dark"), false);
+      assert.equal(root.dataset.theme, "light");
     }
   );
 });
