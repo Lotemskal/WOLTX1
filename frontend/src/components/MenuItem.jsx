@@ -1,5 +1,5 @@
 export default function MenuItem({ item, onAddToCart }) {
-  const { id, name, description, priceCents, isAvailable } = item;
+  const { name, description, priceCents, isAvailable } = item;
   
   // Format price in shekels (priceCents is in cents, e.g. 4500 cents = ₪45.00)
   const formattedPrice = `₪${(priceCents / 100).toFixed(2)}`;

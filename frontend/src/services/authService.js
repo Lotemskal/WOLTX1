@@ -10,7 +10,9 @@ export async function login(username, password) {
     try {
       const data = await response.json();
       errorMsg = data.error || errorMsg;
-    } catch (e) {}
+    } catch {
+      // Ignore JSON parsing error and fallback to default message
+    }
     throw new Error(errorMsg);
   }
 
@@ -18,7 +20,7 @@ export async function login(username, password) {
   try {
     data = await response.json();
   } catch (e) {
-    throw new Error('Invalid response format from server');
+    throw new Error('Invalid response format from server', { cause: e });
   }
 
   // Store user session information
@@ -47,7 +49,9 @@ export async function register(userData) {
     try {
       const data = await response.json();
       errorMsg = data.error || errorMsg;
-    } catch (e) {}
+    } catch {
+      // Ignore JSON parsing error and fallback to default message
+    }
     throw new Error(errorMsg);
   }
 

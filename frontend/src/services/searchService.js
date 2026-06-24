@@ -10,7 +10,7 @@
  * 4. If the search query is empty, we fall back to displaying the default list of all restaurants.
  */
 
-import { getToken } from "./authService";
+import { getToken } from "./authService.js";
 
 export async function searchBackend(query) {
   if (!query || !query.trim()) return [];

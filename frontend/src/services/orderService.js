@@ -1,4 +1,4 @@
-import { getToken } from "./authService";
+import { getToken } from "./authService.js";
 
 /**
  * Places an order with the backend EX3 Express server.
@@ -34,7 +34,7 @@ export async function placeOrder(restaurantId, products) {
     try {
       const errorData = await response.json();
       errorMsg = errorData.error || errorMsg;
-    } catch (e) {
+    } catch {
       // Body might be empty or plain text
     }
     throw new Error(errorMsg);
@@ -63,7 +63,7 @@ export async function getOrders() {
     try {
       const errorData = await response.json();
       errorMsg = errorData.error || errorMsg;
-    } catch (e) {
+    } catch {
       // Body might be empty
     }
     throw new Error(errorMsg);

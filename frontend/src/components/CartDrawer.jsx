@@ -10,8 +10,7 @@ export default function CartDrawer({ isOpen, onClose }) {
     updateQuantity,
     removeFromCart,
     clearCart,
-    cartTotal,
-    cartCount
+    cartTotal
   } = useCart();
 
   const [isPlacing, setIsPlacing] = useState(false);

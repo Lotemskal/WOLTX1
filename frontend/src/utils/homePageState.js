@@ -11,6 +11,24 @@ export function getRestaurantSearchResults(searchResults) {
   return searchResults.filter((item) => item.address !== undefined);
 }
 
+export function getProductSearchResults(searchResults) {
+  return searchResults.filter((item) => item.restaurantId !== undefined);
+}
+
+export function filterProductsByCategory(products, selectedCategory) {
+  if (selectedCategory === "All") {
+    return products;
+  }
+
+  const keyword = selectedCategory.toLowerCase().slice(0, -1);
+  return products.filter(
+    (product) =>
+      product.name.toLowerCase().includes(keyword) ||
+      (product.description &&
+        product.description.toLowerCase().includes(keyword))
+  );
+}
+
 export function filterRestaurantsByCategory(restaurants, selectedCategory) {
   if (selectedCategory === "All") {
     return restaurants;
@@ -49,6 +67,6 @@ export function getHomeResultsTitle(searchQuery, selectedCategory) {
   return searchQuery ? "Search Results" : `${selectedCategory} Selection`;
 }
 
-export function shouldShowEmptyState(isLoading, errorMsg, filteredRestaurants) {
-  return !isLoading && !errorMsg && filteredRestaurants.length === 0;
+export function shouldShowEmptyState(isLoading, errorMsg, filteredRestaurants, filteredProducts = []) {
+  return !isLoading && !errorMsg && filteredRestaurants.length === 0 && filteredProducts.length === 0;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import MenuItem from "../components/MenuItem";
 import { getRestaurantById, getRestaurantProducts, recordProductView } from "../services/restaurantService";
@@ -31,7 +31,6 @@ const getRestaurantImage = (name = "", id = "0") => {
 
 export default function RestaurantPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   // States
   const [restaurant, setRestaurant] = useState(null);
