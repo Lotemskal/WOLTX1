@@ -1,3 +1,5 @@
+import { resetThemeToLight } from './themeService.js';
+
 export async function login(username, password) {
   const response = await fetch('/api/tokens', {
     method: 'POST',
@@ -64,6 +66,7 @@ export function logout() {
   localStorage.removeItem('user-token');
   localStorage.removeItem('user-id');
   localStorage.removeItem('user-info');
+  resetThemeToLight();
 }
 
 export function isAuthenticated() {

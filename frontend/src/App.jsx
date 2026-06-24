@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -7,11 +8,27 @@ import RestaurantPage from "./pages/RestaurantPage";
 import OrdersPage from "./pages/OrdersPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { CartProvider } from "./context/CartContext";
+import { isAuthenticated } from "./services/authService";
+import { resetThemeToLight } from "./services/themeService";
+
+function PublicThemeGuard() {
+  const location = useLocation();
+
+  useEffect(() => {
+    const isPublicPage = location.pathname === "/" || location.pathname === "/register";
+    if (isPublicPage || !isAuthenticated()) {
+      resetThemeToLight();
+    }
+  }, [location.pathname]);
+
+  return null;
+}
 
 function App() {
   return (
     <CartProvider>
       <BrowserRouter>
+        <PublicThemeGuard />
         <Routes>
           <Route path="/" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />

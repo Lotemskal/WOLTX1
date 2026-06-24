@@ -24,3 +24,9 @@ export function initializeTheme({
 } = {}) {
   return applyTheme(getPreferredTheme(storage), root, storage);
 }
+
+export function resetThemeToLight(options = {}) {
+  const storage = options.storage ?? globalThis.localStorage;
+  const root = options.root ?? globalThis.document?.documentElement;
+  return applyTheme(LIGHT_THEME, root, storage);
+}

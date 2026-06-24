@@ -8,6 +8,12 @@ automatic tests.
 
 Automatic test details and results are documented in `API_TEST_REPORT.md`.
 
+Current final QA note:
+
+- The automatic API suite currently passes with `97` tests.
+- A full restaurant/menu/order/history E2E API test was added.
+
+
 ## 1. Start the Server
 
 **Purpose:** Start the WOLT application so it can receive API requests.
@@ -323,6 +329,9 @@ Expected: `200`.
 Order requests use the `user-id` Header to identify the user. The order Body
 contains the restaurant ID and the selected products.
 
+Use the product field name `id` inside order items. This matches the frontend
+order history page.
+
 ### Create Order
 
 Creates an order for the user and returns a new order ID in the JSON Body.
@@ -344,7 +353,7 @@ Body:
   "restaurantId": "RESTAURANT_ID",
   "products": [
     {
-      "productId": "PRODUCT_ID",
+      "id": "PRODUCT_ID",
       "quantity": 2
     }
   ]
@@ -407,7 +416,7 @@ Body:
 {
   "products": [
     {
-      "productId": "PRODUCT_ID",
+      "id": "PRODUCT_ID",
       "quantity": 1
     }
   ]
@@ -415,6 +424,41 @@ Body:
 ```
 
 Expected: `200`.
+
+### Known Bug: Invalid Order Is Accepted
+
+This manual check documents the open backend validation bug. Do not mark this
+as fixed until the actual result changes.
+
+```text
+POST http://localhost:3000/api/orders
+```
+
+Header:
+
+```text
+user-id: USER_ID
+```
+
+Body:
+
+```json
+{
+  "restaurantId": "missing-restaurant",
+  "products": [
+    {
+      "id": "missing-product",
+      "quantity": -3
+    }
+  ]
+}
+```
+
+Expected after the bug is fixed: `400`, and no order should be saved.
+
+Current actual result: `201`, and the invalid order is saved.
+
+Bug name: `BUG-ORDER-VALIDATION-01`.
 
 ## 8. Search
 

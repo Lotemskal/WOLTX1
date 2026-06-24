@@ -5,7 +5,8 @@ import {
   DARK_THEME,
   getPreferredTheme,
   initializeTheme,
-  LIGHT_THEME
+  LIGHT_THEME,
+  resetThemeToLight
 } from "../src/services/themeService.js";
 
 function createStorage(initial = {}) {
@@ -49,6 +50,18 @@ test("THEME-02 switches back to light mode", () => {
   applyTheme(DARK_THEME, root, storage);
 
   assert.equal(applyTheme(LIGHT_THEME, root, storage), LIGHT_THEME);
+  assert.equal(root.classList.contains("dark"), false);
+  assert.equal(root.dataset.theme, LIGHT_THEME);
+  assert.equal(storage.value("theme"), LIGHT_THEME);
+});
+
+// Checks that logout and other forced resets can return the whole app to light mode.
+test("THEME-05 resetThemeToLight clears dark mode", () => {
+  const storage = createStorage({ theme: DARK_THEME });
+  const root = createRoot();
+  applyTheme(DARK_THEME, root, storage);
+
+  assert.equal(resetThemeToLight({ storage, root }), LIGHT_THEME);
   assert.equal(root.classList.contains("dark"), false);
   assert.equal(root.dataset.theme, LIGHT_THEME);
   assert.equal(storage.value("theme"), LIGHT_THEME);
