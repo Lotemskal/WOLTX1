@@ -12,7 +12,7 @@ Result:
 
 ```text
 Test Suites: 8 passed, 8 total
-Tests:       97 passed, 97 total
+Tests:       110 passed, 110 total
 Failed:      0
 ```
 
@@ -396,6 +396,30 @@ Test file: `tests/orderRoutes.test.js`
    - Expected: `400`
    - Status: **PASS**
 
+16. Create an order with a missing restaurant ID.
+   - Expected: `400`
+   - Status: **PASS**
+
+17. Create an order with a missing product ID.
+   - Expected: `400`
+   - Status: **PASS**
+
+18. Create an order with a product from another restaurant.
+   - Expected: `400`
+   - Status: **PASS**
+
+19. Create an order with missing, zero, negative, decimal, or text quantity.
+   - Expected: `400`
+   - Status: **PASS**
+
+20. Create an order using `productId` instead of `id`.
+   - Expected: `400`
+   - Status: **PASS**
+
+21. Update an order with invalid products or invalid quantity.
+   - Expected: `400`
+   - Status: **PASS**
+
 ## 6. Search Tests
 
 Test files:
@@ -535,6 +559,11 @@ The following validation gaps were fixed:
 4. Phone values sent as JSON numbers instead of text are rejected.
 5. Invalid restaurant phone updates are rejected.
 6. Weak passwords are rejected by the backend.
+7. Orders with missing or invalid product IDs are rejected.
+8. Orders with products from a different restaurant are rejected.
+9. Orders with missing, zero, negative, decimal, or non-numeric quantities are
+   rejected.
+10. Orders using `productId` instead of the required `id` field are rejected.
 
 All resolved cases return status `400` and are covered by automatic tests.
 
@@ -552,6 +581,9 @@ All resolved cases return status `400` and are covered by automatic tests.
 10. All order routes require the correct `user-id` Header where applicable.
 11. Missing users, restaurants, products, orders, and API URLs return `404`.
 12. Weak passwords are rejected.
+13. Order products must use the required `id` field.
+14. Order quantities must be positive integers.
+15. Order products must exist and belong to the selected restaurant.
 
 ### 10.3 Remaining Validation Gaps
 
@@ -584,20 +616,11 @@ The API currently accepts a product description that is not text.
 The API currently converts non-Boolean `isAvailable` values to `true` or
 `false`.
 
-#### Gap 7: Invalid Order Quantities
-
-The API currently accepts negative, zero, and non-number order quantities.
-
-#### Gap 8: Missing IDs Inside an Order
-
-The API currently creates orders even when their restaurant or product IDs do
-not exist.
-
-#### Gap 9: Invalid Order Update Fields
+#### Gap 7: Invalid Order Update Fields
 
 The API currently accepts unrelated fields when updating an order.
 
-#### Gap 10: Invalid Restaurant Update Fields
+#### Gap 8: Invalid Restaurant Update Fields
 
 The API currently accepts unrelated fields when updating a restaurant.
 

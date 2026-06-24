@@ -10,7 +10,7 @@ Automatic test details and results are documented in `API_TEST_REPORT.md`.
 
 Current final QA note:
 
-- The automatic API suite currently passes with `97` tests.
+- The automatic API suite currently passes with `110` tests.
 - A full restaurant/menu/order/history E2E API test was added.
 
 
@@ -424,41 +424,6 @@ Body:
 ```
 
 Expected: `200`.
-
-### Known Bug: Invalid Order Is Accepted
-
-This manual check documents the open backend validation bug. Do not mark this
-as fixed until the actual result changes.
-
-```text
-POST http://localhost:3000/api/orders
-```
-
-Header:
-
-```text
-user-id: USER_ID
-```
-
-Body:
-
-```json
-{
-  "restaurantId": "missing-restaurant",
-  "products": [
-    {
-      "id": "missing-product",
-      "quantity": -3
-    }
-  ]
-}
-```
-
-Expected after the bug is fixed: `400`, and no order should be saved.
-
-Current actual result: `201`, and the invalid order is saved.
-
-Bug name: `BUG-ORDER-VALIDATION-01`.
 
 ## 8. Search
 
