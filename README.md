@@ -1302,6 +1302,68 @@ The frontend does not fake unsupported management actions. Actions are documente
 
 The Add to Order button is visible in the product modal, but the current UI message says that cart functionality is handled in the next story. Therefore, the full cart/order flow should be verified separately.
 
+## Exercise 4 UI Screenshots
+
+This section documents the main UI flows implemented in the React Wolt-like application.
+
+The screenshots show that the application supports user authentication, registration validation, profile image preview, restaurant browsing, search, menu viewing, product selection, cart management, order placement, order history, light/dark theme switching, and Docker Compose execution.
+
+### Login Page
+
+![Login Page](docs/screenshots-EX-4/login-page.png)
+
+### Register Page
+
+![Register Page](docs/screenshots-EX-4/register-page.png)
+
+### Register Image Preview
+
+![Register Image Preview](docs/screenshots-EX-4/register-image-preview.png)
+
+### Register Validation
+
+![Register Validation](docs/screenshots-EX-4/register-validation.png)
+
+### Home Page with Restaurants
+
+![Home Page with Restaurants](docs/screenshots-EX-4/home-page-with-restaurants.png)
+
+### Search Results
+
+![Search Results](docs/screenshots-EX-4/search-result.png)
+
+### Restaurant Menu
+
+![Restaurant Menu](docs/screenshots-EX-4/restaurant-menu.png)
+
+### Product Modal and Add to Order
+
+![Product Modal and Add to Order](docs/screenshots-EX-4/product-modal-add-to-order.png)
+
+### Cart and Order Summary
+
+![Cart and Order Summary](docs/screenshots-EX-4/cart-order.png)
+
+### Successful Order Placement
+
+![Successful Order Placement](docs/screenshots-EX-4/successful-order-placed.png)
+
+### Previous Orders
+
+![Previous Orders](docs/screenshots-EX-4/previous-orders.png)
+
+### Light Mode
+
+![Light Mode](docs/screenshots-EX-4/light-mode.png)
+
+### Dark Mode
+
+![Dark Mode](docs/screenshots-EX-4/dark-mode.png)
+
+### Docker Compose Running
+
+![Docker Compose Running](docs/screenshots-EX-4/docker-compose-running.png)
+
 ## Final Submission Checklist
 
 Before submission, verify that:
