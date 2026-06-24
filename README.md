@@ -1134,6 +1134,7 @@ WOLT/docs/screenshots-for-README
 
 ---
 
+
 ## Notes and Limitations
 
 * EX3 uses in-memory storage only. All EX3 data is lost when the server restarts.
@@ -1148,6 +1149,71 @@ WOLT/docs/screenshots-for-README
 * The EX3 branch contains a Docker-compatible version of the EX2 recommendation server only so EX3 can integrate with it during this exercise.
 
 ---
+
+## Exercise 4 UI Screenshots
+
+This section documents the main UI flows implemented in the React Wolt-like application.
+
+The screenshots show that the application supports user authentication, registration validation, profile image preview, restaurant browsing, search, menu viewing, product selection, cart management, order placement, order history, light/dark theme switching, and Docker Compose execution.
+
+The screenshots were taken after running the project locally and through Docker Compose. They demonstrate the main required user flows: logging in, registering a user, validating forms, previewing a selected profile image, browsing restaurants from the backend, searching restaurants, viewing menus, adding products to the cart, placing an order, viewing previous orders, and switching between light and dark mode.
+
+### Login Page
+
+![Login Page](docs/screenshots-EX-4/login-page.png)
+
+### Invalid Login Validation
+
+![Invalid Login Validation](docs/screenshots-EX-4/register-validation.png)
+
+### Register Page
+
+![Register Page](docs/screenshots-EX-4/register-page.png)
+
+### Register Image Preview
+
+![Register Image Preview](docs/screenshots-EX-4/register-image-preview.png)
+
+### Home Page with Restaurants
+
+![Home Page with Restaurants](docs/screenshots-EX-4/home-page-with-restaurants.png)
+
+### Search Results
+
+![Search Results](docs/screenshots-EX-4/search-result.png)
+
+### Restaurant Menu
+
+![Restaurant Menu](docs/screenshots-EX-4/restaurant-menu.png)
+
+### Product Modal and Add to Order
+
+![Product Modal and Add to Order](docs/screenshots-EX-4/product-modal-add-to-order.png)
+
+### Cart and Order Summary
+
+![Cart and Order Summary](docs/screenshots-EX-4/cart-order.png)
+
+### Successful Order Placement
+
+![Successful Order Placement](docs/screenshots-EX-4/successful-order-placed.png)
+
+### Previous Orders
+
+![Previous Orders](docs/screenshots-EX-4/previous-orders.png)
+
+### Light Mode
+
+![Light Mode](docs/screenshots-EX-4/light-mode.png)
+
+### Dark Mode
+
+![Dark Mode](docs/screenshots-EX-4/dark-mode.png)
+
+### Docker Compose Running
+
+![Docker Compose Running](docs/screenshots-EX-4/docker-compose-running.png)
+
 
 ## Branch Structure
 
@@ -1167,15 +1233,35 @@ The application includes authentication, restaurant browsing, menu display, cart
 
 The React frontend connects to the Exercise 3 backend and allows users to interact with dynamic data through the application UI.
 
-## Technologies
+## Technologies Used
 
+### Frontend
 - React
 - JavaScript
+- HTML
 - CSS
-- Node.js / backend from Exercise 3
-- JWT authentication
-- Git and GitHub
+- React Router
+- useState
+- useRef
+- localStorage for temporary client session storage
+
+### Backend
+- Node.js
+- Express
+- REST API from Exercise 3
+- In-memory storage for users, restaurants, products, and orders
+- JWT-based authentication for protected actions
+
+### Previous Exercise Integration
+- C++ recommendation server from Exercise 2
+- TCP communication between the backend and recommendation server
+
+### Development Tools
+- Git
+- GitHub
+- Pull Requests
 - Jira
+- Docker
 - Docker Compose
 
 ## Team Roles
@@ -1216,6 +1302,55 @@ Each branch name includes the Jira issue key.
 Each Pull Request is linked in the matching Jira issue.
 Issues are moved to Review Code only after a Pull Request is opened.
 Issues are moved to Done only after the Pull Request is approved, merged, and tested.
+
+## Running the Backend Locally
+
+From the root project folder:
+npm install
+npm start
+
+The backend server runs on:
+- http://localhost:3000
+
+Useful backend endpoints:
+- POST /api/users
+- POST /api/tokens
+- GET /api/restaurants
+- GET /api/restaurants/:id
+- GET /api/restaurants/:id/products
+- POST /api/orders
+- GET /api/orders
+- GET /api/search/:query
+
+To run backend tests:
+npm test
+
+Expected result:
+All backend tests should pass.
+
+## Running the Frontend Locally
+
+From the project root, enter the frontend folder:
+
+cd frontend
+npm install
+npm run dev
+
+The React app runs through Vite 
+Open the URL printed in the terminal, usually:
+- http://localhost:5173
+
+The frontend sends API requests to the backend under:
+- /api
+
+Before testing the frontend, make sure the backend is already running on:
+- http://localhost:3000
+
+To build the frontend:
+- npm run build
+
+To preview the production build:
+- npm run preview 
 
 ## Security and Sensitive Data
 
@@ -1301,68 +1436,6 @@ If management screens are not implemented in the React UI, the following actions
 The frontend does not fake unsupported management actions. Actions are documented according to the real backend/frontend support.
 
 The Add to Order button is visible in the product modal, but the current UI message says that cart functionality is handled in the next story. Therefore, the full cart/order flow should be verified separately.
-
-## Exercise 4 UI Screenshots
-
-This section documents the main UI flows implemented in the React Wolt-like application.
-
-The screenshots show that the application supports user authentication, registration validation, profile image preview, restaurant browsing, search, menu viewing, product selection, cart management, order placement, order history, light/dark theme switching, and Docker Compose execution.
-
-### Login Page
-
-![Login Page](docs/screenshots-EX-4/login-page.png)
-
-### Register Page
-
-![Register Page](docs/screenshots-EX-4/register-page.png)
-
-### Register Image Preview
-
-![Register Image Preview](docs/screenshots-EX-4/register-image-preview.png)
-
-### Register Validation
-
-![Register Validation](docs/screenshots-EX-4/register-validation.png)
-
-### Home Page with Restaurants
-
-![Home Page with Restaurants](docs/screenshots-EX-4/home-page-with-restaurants.png)
-
-### Search Results
-
-![Search Results](docs/screenshots-EX-4/search-result.png)
-
-### Restaurant Menu
-
-![Restaurant Menu](docs/screenshots-EX-4/restaurant-menu.png)
-
-### Product Modal and Add to Order
-
-![Product Modal and Add to Order](docs/screenshots-EX-4/product-modal-add-to-order.png)
-
-### Cart and Order Summary
-
-![Cart and Order Summary](docs/screenshots-EX-4/cart-order.png)
-
-### Successful Order Placement
-
-![Successful Order Placement](docs/screenshots-EX-4/successful-order-placed.png)
-
-### Previous Orders
-
-![Previous Orders](docs/screenshots-EX-4/previous-orders.png)
-
-### Light Mode
-
-![Light Mode](docs/screenshots-EX-4/light-mode.png)
-
-### Dark Mode
-
-![Dark Mode](docs/screenshots-EX-4/dark-mode.png)
-
-### Docker Compose Running
-
-![Docker Compose Running](docs/screenshots-EX-4/docker-compose-running.png)
 
 ## Final Submission Checklist
 

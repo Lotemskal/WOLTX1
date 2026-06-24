@@ -10,10 +10,16 @@ const searchRoutes = require('./routes/searchRoutes');
 
 const app = express();
 
-/* allows the server to parse JSON request bodies, increased limit for Base64 images */
+/*
+ * Allows the server to parse JSON request bodies.
+ * The limit is increased because registration may include a Base64 user image.
+ */
 app.use(express.json({ limit: '20mb' }));
 
-/* API routes */
+/*
+ * API routes.
+ * These must stay before the React static files route.
+ */
 app.use('/api', userRoutes);
 app.use('/api', tokenRoutes);
 app.use('/api', productRoutes);
@@ -22,9 +28,8 @@ app.use('/api', orderRoutes);
 app.use('/api', searchRoutes);
 
 /*
- * API 404 route.
- * This only handles missing /api routes.
- * It must stay before the React fallback.
+ * If an API route does not exist, return JSON 404.
+ * This must be before the React fallback route.
  */
 app.use('/api', (req, res) => {
   res.status(404).json({
@@ -34,7 +39,7 @@ app.use('/api', (req, res) => {
 
 /*
  * Serve the React production build.
- * Before running the backend locally, build the frontend with:
+ * The frontend must be built first using:
  * cd frontend
  * npm run build
  */
@@ -44,8 +49,11 @@ app.use(express.static(frontendDistPath));
 
 /*
  * React Router fallback.
- * This allows direct navigation/refresh on React pages.
- * Do not use app.get('*') because this Express/router version throws an error.
+ * This allows pages like /login, /register, /restaurants/1, etc.
+ * to work when the user refreshes the browser.
+ *
+ * Do not use app.get('*') here because this Express/router version
+ * throws "Missing parameter name" for '*'.
  */
 app.get(/.*/, (req, res) => {
   res.sendFile(path.join(frontendDistPath, 'index.html'));
