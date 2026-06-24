@@ -4,6 +4,16 @@ import Navbar from "../components/Navbar";
 import RestaurantSection from "../components/RestaurantSection";
 import { getRestaurants } from "../services/restaurantService";
 import { searchBackend } from "../services/searchService";
+import {
+  HOME_EMPTY_MESSAGE,
+  HOME_EMPTY_TITLE,
+  HOME_LOADING_MESSAGE,
+  buildHomeSections,
+  filterRestaurantsByCategory,
+  getHomeResultsTitle,
+  getRestaurantSearchResults,
+  shouldShowEmptyState
+} from "../utils/homePageState";
 import "./Home.css";
 
 const CATEGORIES = ["All", "Pizza", "Burgers", "Salads", "Desserts", "Spicy"];
@@ -53,22 +63,13 @@ export default function HomePage() {
           const searchResults = await searchBackend(searchQuery);
           if (!active) return;
 
-          // Backend search returns a combined list of restaurants and products.
-          // Filter items that have an address (meaning they are restaurants).
-          const matchingRestaurants = searchResults.filter(
-            (item) => item.address !== undefined
-          );
+          const matchingRestaurants = getRestaurantSearchResults(searchResults);
 
           // Apply category chip filter on top if selected
-          let finalResults = matchingRestaurants;
-          if (selectedCategory !== "All") {
-            const keyword = selectedCategory.toLowerCase().slice(0, -1);
-            finalResults = finalResults.filter(
-              (r) =>
-                r.name.toLowerCase().includes(keyword) ||
-                (r.description && r.description.toLowerCase().includes(keyword))
-            );
-          }
+          const finalResults = filterRestaurantsByCategory(
+            matchingRestaurants,
+            selectedCategory
+          );
 
           setFilteredRestaurants(finalResults);
         } catch (err) {
@@ -79,16 +80,9 @@ export default function HomePage() {
         }
       } else {
         // Fallback to client-side category filtering on the full list
-        let result = [...restaurants];
-        if (selectedCategory !== "All") {
-          const keyword = selectedCategory.toLowerCase().slice(0, -1);
-          result = result.filter(
-            (r) =>
-              r.name.toLowerCase().includes(keyword) ||
-              (r.description && r.description.toLowerCase().includes(keyword))
-          );
-        }
-        setFilteredRestaurants(result);
+        setFilteredRestaurants(
+          filterRestaurantsByCategory([...restaurants], selectedCategory)
+        );
       }
     }
 
@@ -105,10 +99,12 @@ export default function HomePage() {
   };
 
   // Divide restaurants into sections to look like Wolt (only when not searching/filtering)
-  const isDefaultView = searchQuery === "" && selectedCategory === "All";
-  const promotedRestaurants = isDefaultView ? filteredRestaurants.slice(0, 2) : [];
-  const nearbyRestaurants = isDefaultView ? filteredRestaurants.slice(2, 5) : [];
-  const allRestaurants = isDefaultView ? filteredRestaurants.slice(5) : filteredRestaurants;
+  const {
+    isDefaultView,
+    promotedRestaurants,
+    nearbyRestaurants,
+    allRestaurants
+  } = buildHomeSections(filteredRestaurants, searchQuery, selectedCategory);
 
   return (
     <div className="home-container">
@@ -135,7 +131,7 @@ export default function HomePage() {
             <div className="user-avatar-placeholder" style={{ margin: "0 auto 12px", animation: "spin 1s linear infinite" }}>
               ⌛
             </div>
-            <p>Loading your favorite restaurants...</p>
+            <p>{HOME_LOADING_MESSAGE}</p>
           </div>
         )}
 
@@ -171,14 +167,14 @@ export default function HomePage() {
               </>
             ) : (
               <RestaurantSection
-                title={searchQuery ? "Search Results" : `${selectedCategory} Selection`}
+                title={getHomeResultsTitle(searchQuery, selectedCategory)}
                 restaurants={filteredRestaurants}
                 onRestaurantClick={handleRestaurantClick}
               />
             )}
 
             {/* Empty State */}
-            {filteredRestaurants.length === 0 && (
+            {shouldShowEmptyState(isLoading, errorMsg, filteredRestaurants) && (
               <div className="home-empty-state">
                 <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <circle cx="12" cy="12" r="10"/>
@@ -186,8 +182,8 @@ export default function HomePage() {
                   <line x1="9" y1="9" x2="9.01" y2="9"/>
                   <line x1="15" y1="9" x2="15.01" y2="9"/>
                 </svg>
-                <h3>No Restaurants Found</h3>
-                <p>We couldn't find any restaurants matching your query. Try searching for something else!</p>
+                <h3>{HOME_EMPTY_TITLE}</h3>
+                <p>{HOME_EMPTY_MESSAGE}</p>
               </div>
             )}
           </>
