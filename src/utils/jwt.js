@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 
-const SECRET_KEY = process.env.JWT_SECRET || 'wolt-secret-key-12345';
+const SECRET_KEY = process.env.JWT_SECRET || 'development-only-secret-for-local-testing';
 
 function base64url(str, encoding = 'utf8') {
   return Buffer.from(str, encoding).toString('base64url');
