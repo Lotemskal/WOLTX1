@@ -425,3 +425,20 @@
   font-size: 14px;
   max-width: 400px;
 }
+
+/* Admin button in navbar — same style as the orders button */
+.navbar-admin-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--text-h, #1a1a1a);
+  transition: background 0.2s;
+}
+.navbar-admin-btn:hover {
+  background: var(--code-bg, rgba(0,0,0,0.06));
+}

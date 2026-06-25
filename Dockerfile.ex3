@@ -2,16 +2,21 @@ FROM node:22-alpine
 
 WORKDIR /app
 
+# Install root (backend) dependencies
 COPY package*.json ./
 RUN npm install
 
+# Install frontend dependencies
 COPY frontend/package*.json ./frontend/
 RUN cd frontend && npm install
 
+# Copy all source files
 COPY . .
 
+# Build the React frontend — outputs to frontend/dist/
 RUN cd frontend && npm run build
 
 EXPOSE 3000
 
+# "npm start" runs "node src/server.js" per package.json
 CMD ["npm", "start"]

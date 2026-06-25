@@ -1,0 +1,331 @@
+/* ── Admin Page Layout ──────────────────────────────────── */
+.admin-page {
+  min-height: 100vh;
+  background: var(--bg-main, #f5f5f5);
+}
+
+.admin-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+}
+
+.admin-header {
+  margin-bottom: 32px;
+}
+
+.admin-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-h, #1a1a1a);
+  margin: 0 0 6px;
+}
+
+.admin-subtitle {
+  color: var(--text-sub, #666);
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+
+.admin-back-btn {
+  background: none;
+  border: 1px solid var(--border, #ddd);
+  color: var(--text-h, #333);
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+.admin-back-btn:hover {
+  background: var(--bg-card, #fff);
+}
+
+/* ── Two-column layout ── */
+.admin-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .admin-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Panel ── */
+.admin-panel {
+  background: var(--bg-card, #fff);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  min-height: 400px;
+}
+
+.admin-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.admin-panel-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-h, #1a1a1a);
+  margin: 0;
+}
+
+/* ── Buttons ── */
+.admin-add-btn {
+  background: #009de0;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.2s;
+}
+.admin-add-btn:hover { background: #0080b8; }
+
+.admin-edit-btn,
+.admin-delete-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.admin-edit-btn:hover { background: rgba(0,157,224,0.1); }
+.admin-delete-btn:hover { background: rgba(220,53,69,0.1); }
+
+.admin-submit-btn {
+  background: #009de0;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.2s;
+}
+.admin-submit-btn:hover:not(:disabled) { background: #0080b8; }
+.admin-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-cancel-btn {
+  background: none;
+  border: 1px solid var(--border, #ddd);
+  color: var(--text-h, #333);
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.admin-cancel-btn:hover { background: var(--bg-main, #f5f5f5); }
+
+/* ── Alerts ── */
+.admin-alert {
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.admin-alert.success {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+.admin-alert.error {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+/* ── Inline form ── */
+.admin-inline-form {
+  background: var(--bg-main, #f8f9fa);
+  border: 1px solid var(--border, #e0e0e0);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.admin-form-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-h, #1a1a1a);
+  margin: 0 0 16px;
+}
+
+.admin-form-group {
+  margin-bottom: 14px;
+}
+
+.admin-form-group.valid .admin-input { border-color: #28a745; }
+.admin-form-group.invalid .admin-input { border-color: #dc3545; }
+
+.admin-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub, #555);
+  margin-bottom: 5px;
+}
+
+.admin-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border, #ddd);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--bg-card, #fff);
+  color: var(--text-h, #1a1a1a);
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+.admin-input:focus {
+  outline: none;
+  border-color: #009de0;
+}
+
+.admin-validation-msg {
+  display: block;
+  font-size: 12px;
+  color: #dc3545;
+  margin-top: 4px;
+}
+
+.admin-hint {
+  display: block;
+  font-size: 12px;
+  color: var(--text-sub, #777);
+  margin-top: 4px;
+}
+
+.admin-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ── List ── */
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border, #eee);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: var(--bg-card, #fff);
+}
+.admin-list-item:hover {
+  border-color: #009de0;
+  background: rgba(0,157,224,0.04);
+}
+.admin-list-item.selected {
+  border-color: #009de0;
+  background: rgba(0,157,224,0.08);
+}
+
+.admin-list-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-h, #1a1a1a);
+}
+
+.admin-list-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* ── Product list items ── */
+.admin-list-item.product-item {
+  cursor: default;
+}
+.admin-list-item.product-item:hover {
+  border-color: var(--border, #eee);
+  background: var(--bg-card, #fff);
+}
+
+.admin-prod-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-prod-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-h, #1a1a1a);
+}
+
+.admin-prod-badge {
+  display: inline-block;
+  background: rgba(0,157,224,0.12);
+  color: #009de0;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  width: fit-content;
+}
+
+.admin-prod-price {
+  font-weight: 700;
+  font-size: 13px;
+  color: #009de0;
+}
+
+.admin-prod-desc {
+  font-size: 12px;
+  color: var(--text-sub, #888);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── States ── */
+.admin-loading,
+.admin-empty {
+  color: var(--text-sub, #888);
+  font-size: 14px;
+  text-align: center;
+  padding: 32px 0;
+}
+
+/* ── Dark mode ── */
+:root.dark .admin-panel,
+[data-theme="dark"] .admin-panel {
+  background: var(--bg-card, #1e1e1e);
+}
+:root.dark .admin-inline-form,
+[data-theme="dark"] .admin-inline-form {
+  background: var(--bg-main, #141414);
+}

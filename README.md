@@ -1,39 +1,6 @@
 # WOLT - Wolt App : EX-4
-
-> A Wolt-like full-stack food delivery application built with a React frontend, Node.js + Express backend, REST API architecture, Docker support, automated testing, Jira workflow, and GitHub Pull Request documentation.
-
----
-
-## Table of Contents
-
-- [Project Overview](#project-overview)
-- [Main Features](#main-features)
-- [Technologies Used](#technologies-used)
-- [Architecture](#architecture)
-- [Project Structure](#project-structure)
-- [Team Roles](#team-roles)
-- [Git and Jira Workflow](#git-and-jira-workflow)
-- [Running the Project](#running-the-project)
-  - [Running with Docker Compose](#running-with-docker-compose)
-  - [Running Backend Locally](#running-backend-locally)
-  - [Running Frontend Locally](#running-frontend-locally)
-- [Backend API Reference](#backend-api-reference)
-  - [Users](#users)
-  - [Tokens Login](#tokens-login)
-  - [Restaurants](#restaurants)
-  - [Products Menu](#products-menu)
-  - [Orders](#orders)
-  - [Search](#search)
-- [Order Validation Rules](#order-validation-rules)
-- [Authentication and Protected Routes](#authentication-and-protected-routes)
-- [Restaurant and Menu Flow](#restaurant-and-menu-flow)
-- [Cart and Order Flow](#cart-and-order-flow)
-- [Testing and Verification](#testing-and-verification)
-- [Exercise 4 UI Screenshots](#exercise-4-ui-screenshots)
-- [Security and Sensitive Data](#security-and-sensitive-data)
-- [Notes and Limitations](#notes-and-limitations)
-- [Branch Structure](#branch-structure)
-- [Final Submission Checklist](#final-submission-checklist)
+ 
+A full-stack Wolt-inspired food delivery web application built with **React + Vite** (frontend) and **Node.js + Express** (backend, Exercise 3 server). The C++ recommendation engine from Exercise 2 is integrated as well. Also build with REST API architecture, Docker support, automated testing, Jira workflow, and GitHub Pull Request documentation.
 
 ---
 
@@ -64,6 +31,170 @@ The application includes:
 The React frontend connects to the Exercise 3 REST API backend and loads restaurant, product, and order data dynamically from the backend.
 
 The backend uses in-memory storage, so data is reset when the server restarts.
+
+---
+
+## Team Members
+
+See `details.txt` for names and IDs.
+
+---
+
+## Architecture Overview
+
+```
+┌─────────────────────────────────────────┐
+│  Browser (React SPA)                    │
+│  • Login / Register                     │
+│  • Home (restaurants, search, filters)  │
+│  • Restaurant page + Cart               │
+│  • Order history                        │
+│  • Admin panel (restaurant/menu CRUD)   │
+└────────────────┬────────────────────────┘
+                 │ HTTP /api/*  (JWT)
+┌────────────────▼────────────────────────┐
+│  EX3  Node.js / Express  (port 3000)   │
+│  • Serves React build at /             │
+│  • REST API: users, tokens, restaurants│
+│    products, orders, search            │
+│  • JWT authentication (custom HS256)   │
+└────────────────┬────────────────────────┘
+                 │ TCP (port 5555)
+┌────────────────▼────────────────────────┐
+│  EX2  C++ Recommendation Server        │
+│  • Records product views per user      │
+│  • Returns personalised recommendations│
+└─────────────────────────────────────────┘
+```
+
+---
+
+## Prerequisites
+
+| Tool | Version |
+|------|---------|
+| Docker | 20+ |
+| Docker Compose | v2 |
+
+No local Node.js or C++ toolchain is needed — everything runs inside Docker.
+
+---
+
+## Quick Start (Docker Compose)
+
+```bash
+# 1. Clone the repository
+git clone <YOUR_GITHUB_LINK>
+cd WOLT
+
+# 2. Build and start all services
+docker compose up --build
+
+# 3. Open the app
+# → http://localhost:3000
+```
+
+The first build takes ~2–3 minutes (downloads base images, installs npm packages, builds React).
+
+---
+
+## Service Details
+
+| Service | Port | Description |
+|---------|------|-------------|
+| `ex2`   | 5555 | C++ recommendation engine |
+| `ex3`   | 3000 | Express API + serves React SPA |
+
+The React app is served directly by the Express server at `http://localhost:3000`.
+All API calls go to `/api/*` on the same origin (no CORS issues).
+
+---
+
+## Development (without Docker)
+
+### Backend (EX3)
+
+```bash
+# Install dependencies
+npm install
+
+# Start server (port 3000)
+npm start
+```
+
+### Frontend
+
+```bash
+cd frontend
+
+# Install dependencies
+npm install
+
+# Dev server with hot-reload (port 5173)
+npm run dev
+
+# Production build
+npm run build
+```
+
+> The Vite dev server proxies `/api` requests to `http://localhost:3000`
+> (configured in `frontend/vite.config.js`).
+
+---
+
+## Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PORT` | `3000` | Express server port |
+| `EX2_HOST` | `localhost` | C++ server hostname |
+| `EX2_PORT` | `5555` | C++ server port |
+| `JWT_SECRET` | *(dev default)* | JWT signing secret — **set a real value in production** |
+
+---
+
+## API Reference
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| POST | `/api/users` | — | Register a new user |
+| POST | `/api/tokens` | — | Login → returns JWT |
+| GET | `/api/restaurants` | — | List all restaurants |
+| POST | `/api/restaurants` | JWT | Create restaurant |
+| GET | `/api/restaurants/:id` | — | Get one restaurant |
+| PATCH | `/api/restaurants/:id` | JWT | Update restaurant |
+| DELETE | `/api/restaurants/:id` | JWT | Delete restaurant |
+| GET | `/api/restaurants/:id/products` | — | Get menu |
+| POST | `/api/restaurants/:id/products` | JWT | Add menu item |
+| PATCH | `/api/restaurants/:id/products/:pId` | JWT | Update menu item |
+| DELETE | `/api/restaurants/:id/products/:pId` | JWT | Delete menu item |
+| POST | `/api/orders` | JWT | Place order |
+| GET | `/api/orders` | JWT | Get user's orders |
+| GET | `/api/search/:query` | — | Search restaurants & products |
+
+---
+
+## Development Process
+
+We worked in sprints managed in JIRA:
+
+- **Sprint 1** — Project setup, routing, auth (login/register), JWT integration
+- **Sprint 2** — Home page, restaurant page, search, cart
+- **Sprint 3** — Orders, admin panel, dark mode, Docker integration, validation
+
+All work was done via feature branches and pull requests. Every PR required review and approval from the other team member before merging to `main`.
+
+---
+
+## Running Tests
+
+```bash
+# Backend tests
+npm test
+
+# Frontend tests
+cd frontend && npm test
+```
 
 ---
 
@@ -104,6 +235,42 @@ The backend uses in-memory storage, so data is reset when the server restarts.
 - Validation for users, restaurants, products, and orders
 - Integration with the C++ recommendation server from Exercise 2
 - Automated Jest + Supertest backend tests
+
+---
+
+## Features
+
+### Authentication
+- Registration with full validation (username ≥ 3 chars, password ≥ 8 chars with letters + digits, phone 10 digits, etc.)
+- Profile image upload with drag-to-reposition
+- JWT stored in localStorage; attached to every protected request
+- Protected routes — unauthenticated users are redirected to login
+
+### Home Page
+- Restaurants grouped into **Promoted**, **Nearby**, and **All** sections
+- Category chips (Pizza, Burgers, Salads, Desserts, Spicy)
+- Real-time search via backend `/api/search/:query`
+- Matching dishes shown inline with product cards
+
+### Restaurant Page
+- Full menu display
+- Add to cart — cross-restaurant cart protection
+- Product view recorded in C++ recommendation server
+- Modal product detail view
+
+### Cart & Orders
+- Persistent cart (localStorage)
+- Place order sends to backend
+- Order history page with enriched restaurant/product names
+
+### Admin Panel (`/admin`)
+- Create, edit, delete restaurants
+- Add, edit, delete menu items with category, description, price (agorot)
+- Accessible from the navbar (✏️ icon)
+
+### Theme
+- Dark / Light mode toggle in navbar
+- Theme resets to light on logout
 
 ---
 
@@ -1530,3 +1697,10 @@ Before submission, verify that:
 - Screenshots are added to README.
 - Jira issues include progress comments.
 - Pull Requests were reviewed and merged.
+
+
+## Notes
+
+- No real sensitive data is stored in this repository.
+- Passwords are stored as plain text (in-memory JSON store) — acceptable per course requirements.
+- The app uses only permitted libraries: React, React Router, Vite, Express, Bootstrap-compatible CSS variables.
