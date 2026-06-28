@@ -29,6 +29,7 @@
 - [Restaurant and Menu Flow](#restaurant-and-menu-flow)
 - [Cart and Order Flow](#cart-and-order-flow)
 - [Testing and Verification](#testing-and-verification)
+- [Exercise 5 Mobile QA Test Plan](#exercise-5-mobile-qa-test-plan)
 - [Exercise 4 UI Screenshots](#exercise-4-ui-screenshots)
 - [Security and Sensitive Data](#security-and-sensitive-data)
 - [Notes and Limitations](#notes-and-limitations)
@@ -1351,6 +1352,23 @@ Additional verification files:
 | `API_TEST_REPORT.md` | Documents API testing and verification |
 | `THUNDER_CLIENT_MANUAL_GUIDE.md` | Provides manual API testing steps using Thunder Client |
 | `EXERCISE_4_TEST_PLAN.md` | Defines the complete Exercise 4 application test plan |
+| `EXERCISE_5_MOBILE_QA_TEST_PLAN.md` | Defines the Exercise 5 React Native mobile QA test plan |
+
+---
+
+# Exercise 5 Mobile QA Test Plan
+
+The Exercise 5 mobile QA plan is documented in
+[`EXERCISE_5_MOBILE_QA_TEST_PLAN.md`](EXERCISE_5_MOBILE_QA_TEST_PLAN.md).
+
+It covers registration, login, validation errors, profile image
+selection/preview, home screen, restaurant list, search/filter, restaurant
+details and menu items, cart, order submission, previous orders, supported CRUD
+flows, Docker/system startup, MongoDB persistence checks, and expected
+README/wiki screenshots. It also includes critical edge-case tests for mobile
+permissions, offline/timeout behavior, duplicate submits, token/session expiry,
+large or unusual input, cart/order consistency, unauthorized access, and
+MongoDB/Docker failure modes.
 
 ---
 
