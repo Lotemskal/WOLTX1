@@ -1458,8 +1458,8 @@ For this exercise, authentication is simplified and should not be considered pro
 
 # Notes and Limitations
 
-- Backend data is stored in memory only.
-- Data is cleared when the backend server restarts.
+- Backend data is stored persistently in MongoDB (configured via the `MONGO_URI` environment variable, defaulting to `mongodb://127.0.0.1:27017/wolt` for local runs).
+- On server startup, the backend attempts to establish a connection to MongoDB. If MongoDB is unavailable, it logs a clean error message and continues execution gracefully.
 - Authentication is simplified for the exercise.
 - The backend supports create, update, and delete actions for restaurants and menu items.
 - The React UI mainly focuses on the customer-facing flow.
@@ -1467,8 +1467,8 @@ For this exercise, authentication is simplified and should not be considered pro
 - The Exercise 2 recommendation server connection is best-effort.
 - If the Exercise 2 server is offline, product view requests still succeed and a warning may be logged.
 - No real payment system is implemented.
-- No production database is used.
 - No real private credentials are included.
+
 
 ---
 
