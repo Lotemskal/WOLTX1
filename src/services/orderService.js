@@ -3,9 +3,7 @@ const orderRepository = require('../repositories/orderRepository');
 const productRepository = require('../repositories/productRepository');
 const restaurantRepository = require('../repositories/restaurantRepository');
 
-let nextOrderId = 1;
-
-function validateOrderData(orderData) {
+async function validateOrderData(orderData) {
   const { restaurantId, products } = orderData;
 
   if (
@@ -17,31 +15,37 @@ function validateOrderData(orderData) {
     return 'restaurantId and products are required';
   }
 
-  if (!restaurantRepository.findRestaurantById(restaurantId)) {
+  const restaurant = await restaurantRepository.findRestaurantById(restaurantId);
+  if (!restaurant) {
     return 'Invalid order data';
   }
 
-  const hasInvalidProduct = products.some((item) => {
-    if (
-      !item ||
-      typeof item !== 'object' ||
-      Array.isArray(item) ||
-      typeof item.id !== 'string' ||
-      item.id.trim() === '' ||
-      !Number.isInteger(item.quantity) ||
-      item.quantity <= 0
-    ) {
-      return true;
-    }
+  const productChecks = await Promise.all(
+    products.map(async (item) => {
+      if (
+        !item ||
+        typeof item !== 'object' ||
+        Array.isArray(item) ||
+        typeof item.id !== 'string' ||
+        item.id.trim() === '' ||
+        !Number.isInteger(item.quantity) ||
+        item.quantity <= 0
+      ) {
+        return true;
+      }
 
-    return !productRepository.findProductById(restaurantId, item.id);
-  });
+      const product = await productRepository.findProductById(restaurantId, item.id);
+      return !product;
+    })
+  );
+
+  const hasInvalidProduct = productChecks.some((check) => check);
 
   return hasInvalidProduct ? 'Invalid order data' : null;
 }
 
-function createOrder(orderData, userId) {
-  const validationError = validateOrderData(orderData);
+async function createOrder(orderData, userId) {
+  const validationError = await validateOrderData(orderData);
 
   if (validationError) {
     return {
@@ -51,15 +55,13 @@ function createOrder(orderData, userId) {
     };
   }
 
-  const newOrder = new Order(
-    String(nextOrderId++),
+  const newOrder = new Order({
     userId,
-    orderData.restaurantId,
-    orderData.products
-  );
+    restaurantId: orderData.restaurantId,
+    products: orderData.products
+  });
 
-  const savedOrder =
-    orderRepository.createOrder(newOrder);
+  const savedOrder = await orderRepository.createOrder(newOrder);
 
   return {
     error: false,
@@ -68,17 +70,17 @@ function createOrder(orderData, userId) {
   };
 }
 
-function getOrdersByUserId(userId) {
+async function getOrdersByUserId(userId) {
+  const orders = await orderRepository.getOrdersByUserId(userId);
   return {
     error: false,
     status: 200,
-    data: orderRepository.getOrdersByUserId(userId)
+    data: orders
   };
 }
 
-function getOrderById(id, userId) {
-  const order =
-    orderRepository.findOrderById(id);
+async function getOrderById(id, userId) {
+  const order = await orderRepository.findOrderById(id);
 
   if (!order || order.userId !== userId) {
     return {
@@ -95,9 +97,8 @@ function getOrderById(id, userId) {
   };
 }
 
-function updateOrder(id, orderData, userId) {
-  const order =
-    orderRepository.findOrderById(id);
+async function updateOrder(id, orderData, userId) {
+  const order = await orderRepository.findOrderById(id);
 
   if (!order || order.userId !== userId) {
     return {
@@ -111,7 +112,7 @@ function updateOrder(id, orderData, userId) {
     restaurantId: orderData.restaurantId ?? order.restaurantId,
     products: orderData.products ?? order.products
   };
-  const validationError = validateOrderData(nextOrderData);
+  const validationError = await validateOrderData(nextOrderData);
 
   if (validationError) {
     return {
@@ -121,15 +122,14 @@ function updateOrder(id, orderData, userId) {
     };
   }
 
-  const updatedOrder =
-    orderRepository.updateOrder(
-      id,
-      {
-        ...orderData,
-        restaurantId: nextOrderData.restaurantId,
-        products: nextOrderData.products
-      }
-    );
+  const updatedOrder = await orderRepository.updateOrder(
+    id,
+    {
+      ...orderData,
+      restaurantId: nextOrderData.restaurantId,
+      products: nextOrderData.products
+    }
+  );
 
   return {
     error: false,
@@ -138,9 +138,8 @@ function updateOrder(id, orderData, userId) {
   };
 }
 
-function deleteOrder(id, userId) {
-  const order =
-    orderRepository.findOrderById(id);
+async function deleteOrder(id, userId) {
+  const order = await orderRepository.findOrderById(id);
 
   if (!order || order.userId !== userId) {
     return {
@@ -150,7 +149,7 @@ function deleteOrder(id, userId) {
     };
   }
 
-  orderRepository.deleteOrder(id);
+  await orderRepository.deleteOrder(id);
 
   return {
     error: false,

@@ -6,8 +6,6 @@ const userRepository = require('../repositories/userRepository');
 const { isValidPhone, isValidPassword } = require('../utils/validation');
 const jwt = require('../utils/jwt');
 
-let nextUserId = 1;
-
 function removePassword(user) {
   return {
     id: user.id,
@@ -30,7 +28,7 @@ function normalizeImagePosition(position) {
   };
 }
 
-function createUser(userData) {
+async function createUser(userData) {
   const { username, password, fullName, phone, address, image, imagePosition } = userData;
 
   /* If the request body is missing required fields, 
@@ -59,7 +57,7 @@ function createUser(userData) {
     };
   }
 
-  const existingUser = userRepository.findUserByUsername(username);
+  const existingUser = await userRepository.findUserByUsername(username);
 
   if (existingUser) {
     return {
@@ -69,18 +67,17 @@ function createUser(userData) {
     };
   }
 
-  const newUser = new User(
-    String(nextUserId++),
+  const newUser = new User({
     username,
     password,
     fullName,
     phone,
     address,
     image,
-    normalizeImagePosition(imagePosition)
-  );
+    imagePosition: normalizeImagePosition(imagePosition)
+  });
 
-  const savedUser = userRepository.createUser(newUser);
+  const savedUser = await userRepository.createUser(newUser);
 
   return {
     error: false,
@@ -89,8 +86,8 @@ function createUser(userData) {
   };
 }
 
-function getUserById(id) {
-  const user = userRepository.findUserById(id);
+async function getUserById(id) {
+  const user = await userRepository.findUserById(id);
 
   if (!user) {
     return {
@@ -107,7 +104,7 @@ function getUserById(id) {
   };
 }
 
-function validateLogin(username, password) {
+async function validateLogin(username, password) {
   if (!username || !password) {
     return {
       error: true,
@@ -116,7 +113,7 @@ function validateLogin(username, password) {
     };
   }
 
-  const user = userRepository.findUserByUsername(username);
+  const user = await userRepository.findUserByUsername(username);
 
   if (!user || user.password !== password) {
     return {

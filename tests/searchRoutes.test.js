@@ -29,19 +29,46 @@ const veganProduct = {
   description: 'A vegan favorite'
 };
 
-beforeEach(() => {
-  memoryStore.restaurants.length = 0;
-  memoryStore.products.length = 0;
+const Restaurant = require('../src/models/restaurantModel');
+const Product = require('../src/models/productModel');
 
-  memoryStore.restaurants.push(
-    pizzaRestaurant,
-    veganRestaurant
-  );
+beforeEach(async () => {
+  await Restaurant.deleteMany({});
+  await Product.deleteMany({});
 
-  memoryStore.products.push(
-    pizzaProduct,
-    veganProduct
-  );
+  await Restaurant.create([
+    {
+      _id: pizzaRestaurant.id,
+      name: pizzaRestaurant.name,
+      description: pizzaRestaurant.description,
+      address: 'Test Address 1',
+      phone: '0501111111'
+    },
+    {
+      _id: veganRestaurant.id,
+      name: veganRestaurant.name,
+      description: veganRestaurant.description,
+      address: 'Test Address 2',
+      phone: '0502222222'
+    }
+  ]);
+
+  await Product.create([
+    {
+      _id: pizzaProduct.id,
+      restaurantId: pizzaProduct.restaurantId,
+      name: pizzaProduct.name,
+      description: pizzaProduct.description,
+      priceCents: 5000
+    },
+    {
+      _id: veganProduct.id,
+      restaurantId: veganProduct.restaurantId,
+      name: veganProduct.name,
+      description: veganProduct.description,
+      priceCents: 6000
+    }
+  ]);
 });
 
 describe('GET /api/search/:query', () => {
@@ -50,7 +77,7 @@ describe('GET /api/search/:query', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toMatch(/json/);
-    expect(response.body).toEqual([pizzaRestaurant]);
+    expect(response.body).toEqual([expect.objectContaining(pizzaRestaurant)]);
   });
 
   test('returns a product matching its name', async () => {
@@ -58,21 +85,21 @@ describe('GET /api/search/:query', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toMatch(/json/);
-    expect(response.body).toEqual([pizzaProduct]);
+    expect(response.body).toEqual([expect.objectContaining(pizzaProduct)]);
   });
 
   test('matches part of a restaurant name', async () => {
     const response = await request(app).get('/api/search/Pal');
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual([pizzaRestaurant]);
+    expect(response.body).toEqual([expect.objectContaining(pizzaRestaurant)]);
   });
 
   test('supports URL-encoded search queries containing spaces', async () => {
     const response = await request(app).get('/api/search/Green%20Bowl');
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual([veganRestaurant]);
+    expect(response.body).toEqual([expect.objectContaining(veganRestaurant)]);
   });
 
   test('returns restaurants and products matching their names', async () => {
@@ -80,14 +107,20 @@ describe('GET /api/search/:query', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toMatch(/json/);
-    expect(response.body).toEqual([pizzaRestaurant, pizzaProduct]);
+    expect(response.body).toEqual([
+      expect.objectContaining(pizzaRestaurant),
+      expect.objectContaining(pizzaProduct)
+    ]);
   });
 
   test('returns restaurants and products matching their descriptions', async () => {
     const response = await request(app).get('/api/search/VEGAN');
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual([veganRestaurant, veganProduct]);
+    expect(response.body).toEqual([
+      expect.objectContaining(veganRestaurant),
+      expect.objectContaining(veganProduct)
+    ]);
   });
 
   test('returns an empty JSON array when nothing matches', async () => {

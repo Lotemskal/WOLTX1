@@ -1,5 +1,7 @@
 const request = require('supertest');
-const memoryStore = require('../src/data/memoryStore');
+const Restaurant = require('../src/models/restaurantModel');
+const Product = require('../src/models/productModel');
+const Order = require('../src/models/orderModel');
 const app = require('../src/app');
 
 const RESTAURANT_ID = 'restaurant-1';
@@ -12,38 +14,42 @@ const validOrder = {
   products: [{ id: PRODUCT_ID, quantity: 2 }]
 };
 
-beforeEach(() => {
-  memoryStore.orders.length = 0;
-  memoryStore.restaurants.length = 0;
-  memoryStore.products.length = 0;
+beforeEach(async () => {
+  await Restaurant.deleteMany({});
+  await Product.deleteMany({});
+  await Order.deleteMany({});
 
-  memoryStore.restaurants.push(
+  await Restaurant.create([
     {
-      id: RESTAURANT_ID,
-      name: 'Order Test Restaurant'
+      _id: RESTAURANT_ID,
+      name: 'Order Test Restaurant',
+      address: 'Test Address 1',
+      phone: '0501111111'
     },
     {
-      id: OTHER_RESTAURANT_ID,
-      name: 'Other Restaurant'
+      _id: OTHER_RESTAURANT_ID,
+      name: 'Other Restaurant',
+      address: 'Test Address 2',
+      phone: '0502222222'
     }
-  );
+  ]);
 
-  memoryStore.products.push(
+  await Product.create([
     {
-      id: PRODUCT_ID,
+      _id: PRODUCT_ID,
       restaurantId: RESTAURANT_ID,
       name: 'Order Test Product',
       priceCents: 4200,
       isAvailable: true
     },
     {
-      id: OTHER_PRODUCT_ID,
+      _id: OTHER_PRODUCT_ID,
       restaurantId: OTHER_RESTAURANT_ID,
       name: 'Other Product',
       priceCents: 2500,
       isAvailable: true
     }
-  );
+  ]);
 });
 
 describe('Order endpoints', () => {
@@ -253,7 +259,7 @@ describe('Order endpoints', () => {
 
     expect(response.status).toBe(400);
     expect(response.body).toEqual({ error: 'Invalid order data' });
-    expect(memoryStore.orders).toEqual([]);
+    expect(await Order.countDocuments()).toBe(0);
   });
 
   test.each([
@@ -273,7 +279,9 @@ describe('Order endpoints', () => {
 
     expect(response.status).toBe(400);
     expect(response.body).toEqual({ error: 'Invalid order data' });
-    expect(memoryStore.orders[0].products).toEqual(validOrder.products);
+    
+    const savedOrder = await Order.findById(created.body.id);
+    expect(savedOrder.products.map(p => ({ id: p.id, quantity: p.quantity }))).toEqual(validOrder.products);
   });
 
   test.each([

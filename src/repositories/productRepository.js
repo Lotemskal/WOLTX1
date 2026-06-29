@@ -1,46 +1,40 @@
-const memoryStore = require('../data/memoryStore');
+const Product = require('../models/productModel');
 
-function getProductsByRestaurant(restaurantId) {
-  return memoryStore.products.filter(
-    product => product.restaurantId === restaurantId
-  );
+async function getProductsByRestaurant(restaurantId) {
+  return await Product.find({ restaurantId });
 }
 
-function findProductById(restaurantId, productId) {
-  return memoryStore.products.find(
-    product =>
-      product.restaurantId === restaurantId &&
-      product.id === productId
-  );
+async function findProductById(restaurantId, productId) {
+  return await Product.findOne({ restaurantId, _id: productId });
 }
 
-function createProduct(product) {
-  memoryStore.products.push(product);
-  return product;
+async function createProduct(product) {
+  return await product.save();
 }
 
-function updateProduct(product, updatedFields) {
+async function updateProduct(product, updatedFields) {
   Object.assign(product, updatedFields);
-  product.updatedAt = new Date().toISOString();
-  return product;
+  product.updatedAt = new Date();
+  return await product.save();
 }
 
-function deleteProduct(product) {
-  const index = memoryStore.products.indexOf(product);
+async function deleteProduct(product) {
+  await Product.findByIdAndDelete(product.id);
+}
 
-  if (index !== -1) {
-    memoryStore.products.splice(index, 1);
+async function searchProducts(query) {
+  if (typeof query !== 'string' || !query.trim()) {
+    return [];
   }
-}
 
-function searchProducts(query) {
-  return memoryStore.products.filter(product =>
-    [product.name, product.description].some(
-      value =>
-        typeof value === 'string' &&
-        value.toLowerCase().includes(query)
-    )
-  );
+  const normalizedQuery = query.trim();
+
+  return await Product.find({
+    $or: [
+      { name: { $regex: normalizedQuery, $options: 'i' } },
+      { description: { $regex: normalizedQuery, $options: 'i' } }
+    ]
+  });
 }
 
 module.exports = {
@@ -50,4 +44,4 @@ module.exports = {
   updateProduct,
   deleteProduct,
   searchProducts
-};
+};

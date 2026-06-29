@@ -1,64 +1,84 @@
 const restaurantService = require('../services/restaurantService');
 
-function createRestaurant(req, res) {
-  const result = restaurantService.createRestaurant(req.body);
+async function createRestaurant(req, res) {
+  try {
+    const result = await restaurantService.createRestaurant(req.body);
 
-  if (result.error) {
-    return res.status(result.status).json({
-      error: result.message
-    });
+    if (result.error) {
+      return res.status(result.status).json({
+        error: result.message
+      });
+    }
+
+    res.setHeader('Location', `/api/restaurants/${result.data.id}`);
+    return res.status(result.status).end();
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
   }
-
-  res.setHeader('Location', `/api/restaurants/${result.data.id}`);
-  return res.status(result.status).end();
 }
 
-function getRestaurantById(req, res) {
-  const result = restaurantService.getRestaurantById(req.params.id);
+async function getRestaurantById(req, res) {
+  try {
+    const result = await restaurantService.getRestaurantById(req.params.id);
 
-  if (result.error) {
-    return res.status(result.status).json({
-      error: result.message
-    });
+    if (result.error) {
+      return res.status(result.status).json({
+        error: result.message
+      });
+    }
+
+    return res.status(result.status).json(result.data);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
   }
-
-  return res.status(result.status).json(result.data);
 }
 
-function getAllRestaurants(req, res) {
-  const result = restaurantService.getAllRestaurants();
-
-  return res.status(result.status).json(result.data);
-}
-
-function updateRestaurant(req, res) {
-  const result = restaurantService.updateRestaurant(
-    req.params.id,
-    req.body
-  );
-
-  if (result.error) {
-    return res.status(result.status).json({
-      error: result.message
-    });
+async function getAllRestaurants(req, res) {
+  try {
+    const result = await restaurantService.getAllRestaurants();
+    return res.status(result.status).json(result.data);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
   }
-
-  return res.status(result.status).json(result.data);
 }
 
-function deleteRestaurant(req, res) {
-  const result = restaurantService.deleteRestaurant(
-    req.params.id
-  );
+async function updateRestaurant(req, res) {
+  try {
+    const result = await restaurantService.updateRestaurant(
+      req.params.id,
+      req.body
+    );
 
-  if (result.error) {
-    return res.status(result.status).json({
-      error: result.message
-    });
+    if (result.error) {
+      return res.status(result.status).json({
+        error: result.message
+      });
+    }
+
+    return res.status(result.status).json(result.data);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
   }
-
-  return res.sendStatus(result.status);
 }
+
+async function deleteRestaurant(req, res) {
+  try {
+    const result = await restaurantService.deleteRestaurant(
+      req.params.id
+    );
+
+    if (result.error) {
+      return res.status(result.status).json({
+        error: result.message
+      });
+    }
+
+    return res.sendStatus(result.status);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+}
+
 
 module.exports = {
   createRestaurant,
