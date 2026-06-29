@@ -1,12 +1,50 @@
-class Restaurant {
-  constructor(id, name, address, phone, description) {
-    this.id = id;
-    this.name = name;
-    this.address = address;
-    this.phone = phone;
-    this.description = description;
-    this.createdAt = new Date().toISOString();
-  }
-}
+const mongoose = require('mongoose');
 
-module.exports = Restaurant;
+const restaurantSchema = new mongoose.Schema({
+  _id: {
+    type: String,
+    default: () => new mongoose.Types.ObjectId().toString()
+  },
+  name: {
+    type: String,
+    required: true
+  },
+  address: {
+    type: String,
+    required: true
+  },
+  phone: {
+    type: String,
+    required: true
+  },
+  description: {
+    type: String,
+    default: ''
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
+// Configure virtual id
+restaurantSchema.virtual('id').get(function() {
+  return this._id;
+});
+
+restaurantSchema.set('toJSON', {
+  virtuals: true,
+  transform: (doc, ret) => {
+    ret.id = ret._id;
+    delete ret._id;
+    delete ret.__v;
+    return ret;
+  }
+});
+
+restaurantSchema.set('toObject', {
+  virtuals: true
+});
+
+module.exports = mongoose.model('Restaurant', restaurantSchema);
+

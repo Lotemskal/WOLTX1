@@ -25,21 +25,31 @@ const initialState = {
   ]
 };
 
-const memoryStore = require('../src/data/memoryStore');
+const Restaurant = require('../src/models/restaurantModel');
+const Product = require('../src/models/productModel');
 
-beforeEach(() => {
-  memoryStore.restaurants.length = 0;
-  memoryStore.products.length = 0;
+beforeEach(async () => {
+  await Restaurant.deleteMany({});
+  await Product.deleteMany({});
 
-  memoryStore.restaurants.push(
-    ...initialState.restaurants.map(restaurant => ({
-      ...restaurant
+  await Restaurant.create(
+    initialState.restaurants.map(restaurant => ({
+      _id: restaurant.id,
+      name: restaurant.name,
+      address: 'Test Address',
+      phone: '0501234567'
     }))
   );
 
-  memoryStore.products.push(
-    ...initialState.products.map(product => ({
-      ...product
+  await Product.create(
+    initialState.products.map(product => ({
+      _id: product.id,
+      restaurantId: product.restaurantId,
+      name: product.name,
+      priceCents: product.priceCents,
+      isAvailable: product.isAvailable,
+      createdAt: product.createdAt,
+      updatedAt: product.updatedAt
     }))
   );
 });

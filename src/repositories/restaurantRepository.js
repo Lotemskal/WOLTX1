@@ -1,60 +1,43 @@
-const memoryStore = require('../data/memoryStore');
+const Restaurant = require('../models/restaurantModel');
 
-function createRestaurant(restaurant) {
-  memoryStore.restaurants.push(restaurant);
-  return restaurant;
+async function createRestaurant(restaurant) {
+  return await restaurant.save();
 }
 
-function findRestaurantById(id) {
-  return memoryStore.restaurants.find(
-    restaurant => restaurant.id === id
-  );
+async function findRestaurantById(id) {
+  return await Restaurant.findById(id);
 }
 
-function getAllRestaurants() {
-  return memoryStore.restaurants;
+async function getAllRestaurants() {
+  return await Restaurant.find({});
 }
 
-function searchRestaurants(query) {
+async function searchRestaurants(query) {
   if (typeof query !== 'string' || !query.trim()) {
     return [];
   }
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = query.trim();
 
-  return memoryStore.restaurants.filter(restaurant =>
-    [restaurant.name, restaurant.description].some(
-      value =>
-        typeof value === 'string' &&
-        value.toLowerCase().includes(normalizedQuery)
-    )
+  return await Restaurant.find({
+    $or: [
+      { name: { $regex: normalizedQuery, $options: 'i' } },
+      { description: { $regex: normalizedQuery, $options: 'i' } }
+    ]
+  });
+}
+
+async function updateRestaurant(id, updatedFields) {
+  return await Restaurant.findByIdAndUpdate(
+    id,
+    { $set: updatedFields },
+    { new: true }
   );
 }
 
-function updateRestaurant(id, updatedFields) {
-  const restaurant = findRestaurantById(id);
-
-  if (!restaurant) {
-    return null;
-  }
-
-  Object.assign(restaurant, updatedFields);
-
-  return restaurant;
-}
-
-function deleteRestaurant(id) {
-  const index = memoryStore.restaurants.findIndex(
-    restaurant => restaurant.id === id
-  );
-
-  if (index === -1) {
-    return false;
-  }
-
-  memoryStore.restaurants.splice(index, 1);
-
-  return true;
+async function deleteRestaurant(id) {
+  const result = await Restaurant.findByIdAndDelete(id);
+  return result !== null;
 }
 
 module.exports = {
@@ -65,3 +48,4 @@ module.exports = {
   updateRestaurant,
   deleteRestaurant
 };
+

@@ -1,23 +1,19 @@
-/*The repository talks directly to memory storage. 
-The controller should not access the users array directly.*/
+const User = require('../models/userModel');
 
-const memoryStore = require('../data/memoryStore');
-
-function createUser(user) {
-  memoryStore.users.push(user);
-  return user;
+async function createUser(user) {
+  return await user.save();
 }
 
-function findUserById(id) {
-  return memoryStore.users.find(user => user.id === id);
+async function findUserById(id) {
+  return await User.findById(id);
 }
 
-function findUserByUsername(username) {
-  return memoryStore.users.find(user => user.username === username);
+async function findUserByUsername(username) {
+  return await User.findOne({ username });
 }
 
 module.exports = {
   createUser,
   findUserById,
   findUserByUsername
-};
+};

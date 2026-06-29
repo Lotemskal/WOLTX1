@@ -21,6 +21,9 @@
   "jest": {
     "roots": [
       "<rootDir>/tests"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/tests/dbSetup.js"
     ]
   },
   "bugs": {

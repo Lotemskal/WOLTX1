@@ -9,10 +9,10 @@
 const productService = require('../services/productService');
 const recommendationClient = require('../utils/recommendationClient');
 
-const getProductsByRestaurant = (req, res) => {
+const getProductsByRestaurant = async (req, res) => {
     try {
         const restaurantId = req.params.id;
-        const products = productService.getProductsByRestaurant(restaurantId);
+        const products = await productService.getProductsByRestaurant(restaurantId);
         
         return res.status(200).json(products);
     } catch (error) {
@@ -24,11 +24,11 @@ const getProductsByRestaurant = (req, res) => {
     }
 };
 
-const createProductForRestaurant = (req, res) => {
+const createProductForRestaurant = async (req, res) => {
     try {
         const restaurantId = req.params.id;
         const productData = req.body;
-        const product = productService.createProduct(restaurantId, productData);
+        const product = await productService.createProduct(restaurantId, productData);
 
         res.setHeader(
             'Location',
@@ -48,12 +48,12 @@ const createProductForRestaurant = (req, res) => {
     }
 };
 
-const getProductById = (req, res) => {
+const getProductById = async (req, res) => {
     try {
         const restaurantId = req.params.id;
         const productId = req.params.pId;
 
-        const product = productService.getProductById(
+        const product = await productService.getProductById(
             restaurantId,
             productId
         );
@@ -93,12 +93,12 @@ const getProductById = (req, res) => {
     }
 };
 
-const updateProduct = (req, res) => {
+const updateProduct = async (req, res) => {
     try {
         const restaurantId = req.params.id;
         const productId = req.params.pId;
         const patchData = req.body;
-        const product = productService.updateProduct(restaurantId, productId, patchData);
+        const product = await productService.updateProduct(restaurantId, productId, patchData);
         
         return res.status(200).json(product);
     } catch (error) {
@@ -118,11 +118,11 @@ const updateProduct = (req, res) => {
     }
 };
 
-const deleteProduct = (req, res) => {
+const deleteProduct = async (req, res) => {
     try {
         const restaurantId = req.params.id;
         const productId = req.params.pId;
-        productService.deleteProduct(restaurantId, productId);
+        await productService.deleteProduct(restaurantId, productId);
         
         return res.sendStatus(204);
     } catch (error) {
@@ -137,6 +137,7 @@ const deleteProduct = (req, res) => {
         return res.status(500).json({ error: 'Internal server error' });
     }
 };
+
 
 module.exports = {
     getProductsByRestaurant,

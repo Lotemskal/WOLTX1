@@ -2,9 +2,7 @@ const Restaurant = require('../models/restaurantModel');
 const restaurantRepository = require('../repositories/restaurantRepository');
 const { isValidPhone } = require('../utils/validation');
 
-let nextRestaurantId = 1;
-
-function createRestaurant(restaurantData) {
+async function createRestaurant(restaurantData) {
   const { name, address, phone, description } = restaurantData;
 
   if (!name || !address || !phone) {
@@ -23,16 +21,14 @@ function createRestaurant(restaurantData) {
     };
   }
 
-  const newRestaurant = new Restaurant(
-    String(nextRestaurantId++),
+  const newRestaurant = new Restaurant({
     name,
     address,
     phone,
     description
-  );
+  });
 
-  const savedRestaurant =
-    restaurantRepository.createRestaurant(newRestaurant);
+  const savedRestaurant = await restaurantRepository.createRestaurant(newRestaurant);
 
   return {
     error: false,
@@ -41,9 +37,8 @@ function createRestaurant(restaurantData) {
   };
 }
 
-function getRestaurantById(id) {
-  const restaurant =
-    restaurantRepository.findRestaurantById(id);
+async function getRestaurantById(id) {
+  const restaurant = await restaurantRepository.findRestaurantById(id);
 
   if (!restaurant) {
     return {
@@ -60,17 +55,17 @@ function getRestaurantById(id) {
   };
 }
 
-function getAllRestaurants() {
+async function getAllRestaurants() {
+  const restaurants = await restaurantRepository.getAllRestaurants();
   return {
     error: false,
     status: 200,
-    data: restaurantRepository.getAllRestaurants()
+    data: restaurants
   };
 }
 
-function updateRestaurant(id, restaurantData) {
-  const restaurant =
-    restaurantRepository.findRestaurantById(id);
+async function updateRestaurant(id, restaurantData) {
+  const restaurant = await restaurantRepository.findRestaurantById(id);
 
   if (!restaurant) {
     return {
@@ -102,11 +97,10 @@ function updateRestaurant(id, restaurantData) {
     };
   }
 
-  const updatedRestaurant =
-    restaurantRepository.updateRestaurant(
-      id,
-      restaurantData
-    );
+  const updatedRestaurant = await restaurantRepository.updateRestaurant(
+    id,
+    restaurantData
+  );
 
   return {
     error: false,
@@ -115,9 +109,8 @@ function updateRestaurant(id, restaurantData) {
   };
 }
 
-function deleteRestaurant(id) {
-  const restaurant =
-    restaurantRepository.findRestaurantById(id);
+async function deleteRestaurant(id) {
+  const restaurant = await restaurantRepository.findRestaurantById(id);
 
   if (!restaurant) {
     return {
@@ -127,7 +120,7 @@ function deleteRestaurant(id) {
     };
   }
 
-  restaurantRepository.deleteRestaurant(id);
+  await restaurantRepository.deleteRestaurant(id);
 
   return {
     error: false,

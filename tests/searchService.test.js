@@ -1,4 +1,5 @@
-const memoryStore = require('../src/data/memoryStore');
+const Restaurant = require('../src/models/restaurantModel');
+const Product = require('../src/models/productModel');
 const searchService = require('../src/services/searchService');
 
 const restaurants = [
@@ -29,43 +30,82 @@ const products = [
   }
 ];
 
-beforeEach(() => {
-  memoryStore.restaurants.length = 0;
-  memoryStore.products.length = 0;
+beforeEach(async () => {
+  await Restaurant.deleteMany({});
+  await Product.deleteMany({});
 
-  memoryStore.restaurants.push(...restaurants);
-  memoryStore.products.push(...products);
+  await Restaurant.create([
+    {
+      _id: restaurants[0].id,
+      name: restaurants[0].name,
+      description: restaurants[0].description,
+      address: 'Test Address 1',
+      phone: '0501111111'
+    },
+    {
+      _id: restaurants[1].id,
+      name: restaurants[1].name,
+      description: restaurants[1].description,
+      address: 'Test Address 2',
+      phone: '0502222222'
+    }
+  ]);
+
+  await Product.create([
+    {
+      _id: products[0].id,
+      restaurantId: products[0].restaurantId,
+      name: products[0].name,
+      description: products[0].description,
+      priceCents: 5000
+    },
+    {
+      _id: products[1].id,
+      restaurantId: products[1].restaurantId,
+      name: products[1].name,
+      description: products[1].description,
+      priceCents: 6000
+    }
+  ]);
 });
 
 describe('searchService', () => {
-  test('searches restaurant names case-insensitively', () => {
-    expect(searchService.search('pIzZa')).toContain(restaurants[0]);
+  test('searches restaurant names case-insensitively', async () => {
+    const results = await searchService.search('pIzZa');
+    expect(results).toContainEqual(expect.objectContaining(restaurants[0]));
   });
 
-  test('searches restaurant descriptions case-insensitively', () => {
-    expect(searchService.search('vegan')).toContain(restaurants[1]);
+  test('searches restaurant descriptions case-insensitively', async () => {
+    const results = await searchService.search('vegan');
+    expect(results).toContainEqual(expect.objectContaining(restaurants[1]));
   });
 
-  test('searches product names case-insensitively', () => {
-    expect(searchService.search('MARGHERITA')).toContain(products[0]);
+  test('searches product names case-insensitively', async () => {
+    const results = await searchService.search('MARGHERITA');
+    expect(results).toContainEqual(expect.objectContaining(products[0]));
   });
 
-  test('searches product descriptions case-insensitively', () => {
-    expect(searchService.search('VEGAN')).toContain(products[1]);
+  test('searches product descriptions case-insensitively', async () => {
+    const results = await searchService.search('VEGAN');
+    expect(results).toContainEqual(expect.objectContaining(products[1]));
   });
 
-  test('returns matching restaurants and products together', () => {
-    expect(searchService.search('pizza')).toEqual([
-      restaurants[0],
-      products[0]
+  test('returns matching restaurants and products together', async () => {
+    const results = await searchService.search('pizza');
+    expect(results).toEqual([
+      expect.objectContaining(restaurants[0]),
+      expect.objectContaining(products[0])
     ]);
   });
 
-  test('returns an empty array when nothing matches', () => {
-    expect(searchService.search('sushi')).toEqual([]);
+  test('returns an empty array when nothing matches', async () => {
+    const results = await searchService.search('sushi');
+    expect(results).toEqual([]);
   });
 
-  test('returns an empty array for an empty query', () => {
-    expect(searchService.search('   ')).toEqual([]);
+  test('returns an empty array for an empty query', async () => {
+    const results = await searchService.search('   ');
+    expect(results).toEqual([]);
   });
 });
+

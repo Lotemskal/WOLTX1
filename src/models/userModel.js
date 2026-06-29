@@ -1,19 +1,63 @@
-/* This file defines the user object. 
-The password is stored only because login needs to compare it later, 
-but it must not be returned in API responses. */
+const mongoose = require('mongoose');
 
-class User {
-  constructor(id, username, password, fullName, phone, address, image, imagePosition) {
-    this.id = id;
-    this.username = username;
-    this.password = password;
-    this.fullName = fullName;
-    this.phone = phone;
-    this.address = address;
-    this.image = image || '';
-    this.imagePosition = imagePosition || { x: 50, y: 50 };
-    this.createdAt = new Date().toISOString();
+const userSchema = new mongoose.Schema({
+  _id: {
+    type: String,
+    default: () => new mongoose.Types.ObjectId().toString()
+  },
+  username: {
+    type: String,
+    required: true,
+    unique: true
+  },
+  password: {
+    type: String,
+    required: true
+  },
+  fullName: {
+    type: String,
+    required: true
+  },
+  phone: {
+    type: String,
+    required: true
+  },
+  address: {
+    type: String,
+    required: true
+  },
+  image: {
+    type: String,
+    default: ''
+  },
+  imagePosition: {
+    x: { type: Number, default: 50 },
+    y: { type: Number, default: 50 }
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
   }
-}
+});
 
-module.exports = User;
+// Configure virtual id
+userSchema.virtual('id').get(function() {
+  return this._id;
+});
+
+userSchema.set('toJSON', {
+  virtuals: true,
+  transform: (doc, ret) => {
+    ret.id = ret._id;
+    delete ret._id;
+    delete ret.__v;
+    return ret;
+  }
+});
+
+userSchema.set('toObject', {
+  virtuals: true
+});
+
+module.exports = mongoose.model('User', userSchema);
+

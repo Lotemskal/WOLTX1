@@ -14,7 +14,19 @@ services:
       PORT: 3000
       EX2_HOST: ex2
       EX2_PORT: 5555
+      MONGO_URI: mongodb://db:27017/wolt
     ports:
       - "3000:3000"
     depends_on:
       - ex2
+      - db
+
+  db:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:

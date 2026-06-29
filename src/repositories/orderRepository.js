@@ -1,46 +1,28 @@
-const memoryStore = require('../data/memoryStore');
+const Order = require('../models/orderModel');
 
-function createOrder(order) {
-  memoryStore.orders.push(order);
-  return order;
+async function createOrder(order) {
+  return await order.save();
 }
 
-function findOrderById(id) {
-  return memoryStore.orders.find(
-    order => order.id === id
+async function findOrderById(id) {
+  return await Order.findById(id);
+}
+
+async function getOrdersByUserId(userId) {
+  return await Order.find({ userId });
+}
+
+async function updateOrder(id, updatedFields) {
+  return await Order.findByIdAndUpdate(
+    id,
+    { $set: updatedFields },
+    { new: true }
   );
 }
 
-function getOrdersByUserId(userId) {
-  return memoryStore.orders.filter(
-    order => order.userId === userId
-  );
-}
-
-function updateOrder(id, updatedFields) {
-  const order = findOrderById(id);
-
-  if (!order) {
-    return null;
-  }
-
-  Object.assign(order, updatedFields);
-
-  return order;
-}
-
-function deleteOrder(id) {
-  const index = memoryStore.orders.findIndex(
-    order => order.id === id
-  );
-
-  if (index === -1) {
-    return false;
-  }
-
-  memoryStore.orders.splice(index, 1);
-
-  return true;
+async function deleteOrder(id) {
+  const result = await Order.findByIdAndDelete(id);
+  return result !== null;
 }
 
 module.exports = {
@@ -49,4 +31,4 @@ module.exports = {
   getOrdersByUserId,
   updateOrder,
   deleteOrder
-};
+};

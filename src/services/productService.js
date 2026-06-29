@@ -3,26 +3,26 @@ const Product = require('../models/productModel');
 const productRepository = require('../repositories/productRepository');
 const restaurantRepository = require('../repositories/restaurantRepository');
 
-let nextProductId = 1;
-
 /**
  * Get all products for a specific restaurant
  */
-const getProductsByRestaurant = (restaurantId) => {
+const getProductsByRestaurant = async (restaurantId) => {
     // Check if the restaurant exists, if not throw a 404 error
-    if (!restaurantRepository.findRestaurantById(restaurantId)) {
+    const restaurant = await restaurantRepository.findRestaurantById(restaurantId);
+    if (!restaurant) {
         throw new Error('RESTAURANT_NOT_FOUND');
     }
     // Return the list of products for this restaurant
-    return productRepository.getProductsByRestaurant(restaurantId);
+    return await productRepository.getProductsByRestaurant(restaurantId);
 };
 
 /**
  * Create and add a new product to a restaurant
  */
-const createProduct = (restaurantId, productData) => {
+const createProduct = async (restaurantId, productData) => {
     // Check if the restaurant exists, if not throw a 404 error 
-    if (!restaurantRepository.findRestaurantById(restaurantId)) {
+    const restaurant = await restaurantRepository.findRestaurantById(restaurantId);
+    if (!restaurant) {
         throw new Error('RESTAURANT_NOT_FOUND');
     }
 
@@ -37,34 +37,33 @@ const createProduct = (restaurantId, productData) => {
     }
 
     // Save the new product to the storage and return it
-    const product = new Product(
-        String(nextProductId++),
+    const product = new Product({
         restaurantId,
-        productData.name,
-        productData.description,
-        productData.priceCents,
-        productData.isAvailable
-    );
+        name: productData.name,
+        description: productData.description,
+        priceCents: productData.priceCents,
+        isAvailable: productData.isAvailable
+    });
 
-    return productRepository.createProduct(product);
+    return await productRepository.createProduct(product);
 };
 
 
 /**
  * Get a single specific product details
  */
-const getProductById = (restaurantId, productId) => {
+const getProductById = async (restaurantId, productId) => {
     // Check if the restaurant exists, if not throw a 404 error
-    if (!restaurantRepository.findRestaurantById(restaurantId)) {
+    const restaurant = await restaurantRepository.findRestaurantById(restaurantId);
+    if (!restaurant) {
         throw new Error('RESTAURANT_NOT_FOUND');
     }
 
     // Find the product inside the restaurant
-    const product =
-        productRepository.findProductById(
-            restaurantId,
-            productId
-        );
+    const product = await productRepository.findProductById(
+        restaurantId,
+        productId
+    );
     // If the product does not exist, throw a 404 error
     if (!product) {
         throw new Error('PRODUCT_NOT_FOUND');
@@ -78,18 +77,18 @@ const getProductById = (restaurantId, productId) => {
 /**
  * Update product details (Partial update - PATCH)
  */
-const updateProduct = (restaurantId, productId, patchData) => {
+const updateProduct = async (restaurantId, productId, patchData) => {
     // Check if the restaurant exists, if not throw a 404 error
-    if (!restaurantRepository.findRestaurantById(restaurantId)) {
+    const restaurant = await restaurantRepository.findRestaurantById(restaurantId);
+    if (!restaurant) {
         throw new Error('RESTAURANT_NOT_FOUND');
     }
 
     // Check if the product exists first before trying to update it
-    const product =
-        productRepository.findProductById(
-            restaurantId,
-            productId
-        );
+    const product = await productRepository.findProductById(
+        restaurantId,
+        productId
+    );
     if (!product) {
         throw new Error('PRODUCT_NOT_FOUND');
     }
@@ -105,7 +104,7 @@ const updateProduct = (restaurantId, productId, patchData) => {
     }
 
     // Save changes to storage and return the updated product
-    return productRepository.updateProduct(
+    return await productRepository.updateProduct(
         product,
         patchData
     );
@@ -114,15 +113,15 @@ const updateProduct = (restaurantId, productId, patchData) => {
 /**
  * Delete a product from a restaurant menu
  */
-const deleteProduct = (restaurantId, productId) => {
+const deleteProduct = async (restaurantId, productId) => {
     // Check if the restaurant exists, if not throw a 404 error
-    if (!restaurantRepository.findRestaurantById(restaurantId)) {
+    const restaurant = await restaurantRepository.findRestaurantById(restaurantId);
+    if (!restaurant) {
         throw new Error('RESTAURANT_NOT_FOUND');
     }
 
     // Check if the product exists first before trying to delete it
-    const product =
-    productRepository.findProductById(
+    const product = await productRepository.findProductById(
         restaurantId,
         productId
     );
@@ -131,7 +130,7 @@ const deleteProduct = (restaurantId, productId) => {
     }
 
     // Remove the product from storage permanently
-    productRepository.deleteProduct(product);
+    await productRepository.deleteProduct(product);
 };
 
 // Export all the functions so the controller layer can use them

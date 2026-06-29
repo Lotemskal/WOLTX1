@@ -1,22 +1,21 @@
 const productRepository = require('../repositories/productRepository');
 const restaurantRepository = require('../repositories/restaurantRepository');
 
-function search(query) {
+async function search(query) {
   if (typeof query !== 'string' || !query.trim()) {
     return [];
   }
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  const restaurants =
-    restaurantRepository.searchRestaurants(normalizedQuery);
-
-  const products =
-    productRepository.searchProducts(normalizedQuery);
+  const [restaurants, products] = await Promise.all([
+    restaurantRepository.searchRestaurants(normalizedQuery),
+    productRepository.searchProducts(normalizedQuery)
+  ]);
 
   return [
-    ...restaurants,
-    ...products
+    ...restaurants.map(r => r.toJSON()),
+    ...products.map(p => p.toJSON())
   ];
 }
 

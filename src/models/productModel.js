@@ -1,21 +1,57 @@
-class Product {
-  constructor(
-    id,
-    restaurantId,
-    name,
-    description,
-    priceCents,
-    isAvailable = true
-  ) {
-    this.id = id;
-    this.restaurantId = restaurantId;
-    this.name = name;
-    this.description = description;
-    this.priceCents = priceCents;
-    this.isAvailable = isAvailable;
-    this.createdAt = new Date().toISOString();
-    this.updatedAt = new Date().toISOString();
-  }
-}
+const mongoose = require('mongoose');
 
-module.exports = Product;
+const productSchema = new mongoose.Schema({
+  _id: {
+    type: String,
+    default: () => new mongoose.Types.ObjectId().toString()
+  },
+  restaurantId: {
+    type: String,
+    required: true
+  },
+  name: {
+    type: String,
+    required: true
+  },
+  description: {
+    type: String,
+    default: ''
+  },
+  priceCents: {
+    type: Number,
+    required: true
+  },
+  isAvailable: {
+    type: Boolean,
+    default: true
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
+  },
+  updatedAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
+// Configure virtual id
+productSchema.virtual('id').get(function() {
+  return this._id;
+});
+
+productSchema.set('toJSON', {
+  virtuals: true,
+  transform: (doc, ret) => {
+    ret.id = ret._id;
+    delete ret._id;
+    delete ret.__v;
+    return ret;
+  }
+});
+
+productSchema.set('toObject', {
+  virtuals: true
+});
+
+module.exports = mongoose.model('Product', productSchema);
