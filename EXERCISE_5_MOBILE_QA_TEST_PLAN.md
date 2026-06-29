@@ -1,9 +1,9 @@
-﻿# Exercise 5 - Mobile QA Test Plan
+# Exercise 5 - Browser QA Test Plan
 
 ## 1. Purpose
 
 This document defines the manual QA test plan for Exercise 5 before final
-submission. It covers the React Native mobile app, the Node/Express API, and
+submission. It covers the React browser frontend, the Node/Express API, and
 the MongoDB-backed data flow.
 
 All test cases are currently in `Not Run` status. Update the Actual Result,
@@ -13,7 +13,7 @@ Status, tester name, date, and Jira bug link after each execution.
 
 The test plan covers:
 
-- Mobile registration and login.
+- Browser registration and login.
 - Client-side and backend validation errors.
 - Profile image selection and preview.
 - Home screen and restaurant list.
@@ -29,12 +29,12 @@ The test plan covers:
 
 - Project: WOLT
 - Exercise: Exercise 5
-- Client: React Native mobile app
+- Client: React browser frontend
 - Backend: Node.js + Express API
 - Database: MongoDB
-- Test location: Local computer or emulator/device
-- Mobile targets: Android emulator/device and iOS simulator/device where available
-- Backend address: `http://localhost:3000` or LAN IP for physical devices
+- Test location: Local computer browser
+- Browser targets: Chrome and Edge at desktop and responsive viewport sizes
+- Backend address: `http://localhost:3000`
 - Database address: MongoDB connection configured by Exercise 5 environment
 - Status: Test plan ready; tests not started
 
@@ -42,15 +42,15 @@ The test plan covers:
 
 Prepare these values before running the tests:
 
-- Existing username: `existing_mobile_user`
-- New username: `ex5_mobile_user`
+- Existing username: `existing_browser_user`
+- New username: `ex5_browser_user`
 - Correct password: `StrongPass123!`
 - Wrong password: `WrongPass123!`
 - Correct phone number: `0501234567`
 - Invalid phone number: `123`
 - Search with results: Name of an existing restaurant or menu item
-- Search with no results: `no-such-mobile-result-98765`
-- Test restaurant: `QA Mobile Restaurant`
+- Search with no results: `no-such-browser-result-98765`
+- Test restaurant: `QA Browser Restaurant`
 - Test menu item: `QA Burger`
 
 ## 5. Result Status Rules
@@ -63,22 +63,22 @@ Prepare these values before running the tests:
 ## 6. Pre-Test Checklist
 
 1. Pull the latest Exercise 5 branch.
-2. Install mobile app dependencies.
+2. Install frontend dependencies.
 3. Install backend dependencies.
 4. Start MongoDB locally or through Docker.
 5. Start the backend API.
-6. Start the React Native app on an emulator, simulator, or physical device.
-7. Confirm the mobile app points to the reachable backend URL.
+6. Start the React frontend in a browser.
+7. Confirm the browser frontend points to the backend URL.
 8. Seed or create restaurants and menu items required by the tests.
 9. Clear app storage before logged-out tests.
-10. Prepare a test image on the device/emulator for profile image selection.
+10. Prepare a local test image for profile image upload/preview.
 
 ## 7. Authentication and Registration
 
-### `MOB-AUTH-01` - Successful registration
+### `WEB-AUTH-01` - Successful registration
 
 **Steps:**
-1. Open the mobile app.
+1. Open the web app in a browser.
 2. Navigate to Register.
 3. Enter unique valid user details.
 4. Select a profile image if the field is available.
@@ -89,7 +89,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-AUTH-02` - Duplicate registration
+### `WEB-AUTH-02` - Duplicate registration
 
 **Steps:**
 1. Open Register.
@@ -101,7 +101,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-AUTH-03` - Successful login
+### `WEB-AUTH-03` - Successful login
 
 **Steps:**
 1. Open Login.
@@ -113,7 +113,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-AUTH-04` - Invalid login
+### `WEB-AUTH-04` - Invalid login
 
 **Steps:**
 1. Open Login.
@@ -125,7 +125,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-AUTH-05` - Logout
+### `WEB-AUTH-05` - Logout
 
 **Steps:**
 1. Log in successfully.
@@ -139,7 +139,7 @@ Prepare these values before running the tests:
 
 ## 8. Validation and Image Selection
 
-### `MOB-VAL-01` - Required registration fields
+### `WEB-VAL-01` - Required registration fields
 
 **Steps:**
 1. Open Register.
@@ -150,7 +150,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-VAL-02` - Password validation
+### `WEB-VAL-02` - Password validation
 
 **Steps:**
 1. Open Register.
@@ -162,7 +162,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-VAL-03` - Confirm password mismatch
+### `WEB-VAL-03` - Confirm password mismatch
 
 **Steps:**
 1. Open Register.
@@ -174,7 +174,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-VAL-04` - Phone validation
+### `WEB-VAL-04` - Phone validation
 
 **Steps:**
 1. Open Register.
@@ -186,19 +186,19 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-IMG-01` - Select and preview profile image
+### `WEB-IMG-01` - Select and preview profile image
 
 **Steps:**
 1. Open Register.
 2. Tap the image picker control.
-3. Select an image from the device.
+3. Select an image through the browser file picker.
 
 - Expected Result: Selected image appears as a preview before submission and remains associated with the registration payload where supported.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-IMG-02` - Cancel image picker
+### `WEB-IMG-02` - Cancel image picker
 
 **Steps:**
 1. Open Register.
@@ -212,7 +212,7 @@ Prepare these values before running the tests:
 
 ## 9. Home, Restaurants, Search, and Menu
 
-### `MOB-HOME-01` - Home screen loads after login
+### `WEB-HOME-01` - Home screen loads after login
 
 **Steps:**
 1. Log in.
@@ -223,7 +223,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-REST-01` - Restaurant list loads
+### `WEB-REST-01` - Restaurant list loads
 
 **Steps:**
 1. Log in.
@@ -234,7 +234,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-SEARCH-01` - Search returns matching restaurants or menu items
+### `WEB-SEARCH-01` - Search returns matching restaurants or menu items
 
 **Steps:**
 1. Open the restaurant list.
@@ -245,18 +245,18 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-SEARCH-02` - Search no-result state
+### `WEB-SEARCH-02` - Search no-result state
 
 **Steps:**
 1. Open Search.
-2. Enter `no-such-mobile-result-98765`.
+2. Enter `no-such-browser-result-98765`.
 
 - Expected Result: App shows a clear no-results state without crashing or showing stale results.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-REST-02` - Restaurant details page
+### `WEB-REST-02` - Restaurant details page
 
 **Steps:**
 1. Open a restaurant from the list.
@@ -267,7 +267,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-MENU-01` - Menu items display
+### `WEB-MENU-01` - Menu items display
 
 **Steps:**
 1. Open a restaurant with menu items.
@@ -278,7 +278,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-MENU-02` - Menu item details
+### `WEB-MENU-02` - Menu item details
 
 **Steps:**
 1. Tap a menu item.
@@ -291,7 +291,7 @@ Prepare these values before running the tests:
 
 ## 10. Cart and Order Submission
 
-### `MOB-CART-01` - Add item to cart
+### `WEB-CART-01` - Add item to cart
 
 **Steps:**
 1. Open a restaurant menu.
@@ -303,7 +303,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-CART-02` - Update quantity
+### `WEB-CART-02` - Update quantity
 
 **Steps:**
 1. Add an item to the cart.
@@ -314,7 +314,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-CART-03` - Remove item and empty cart
+### `WEB-CART-03` - Remove item and empty cart
 
 **Steps:**
 1. Add an item to the cart.
@@ -325,7 +325,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-ORDER-01` - Submit valid order
+### `WEB-ORDER-01` - Submit valid order
 
 **Steps:**
 1. Add valid menu items to the cart.
@@ -336,7 +336,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-ORDER-02` - Submit empty cart
+### `WEB-ORDER-02` - Submit empty cart
 
 **Steps:**
 1. Open the cart with no items.
@@ -347,20 +347,20 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-ORDER-03` - Backend rejects invalid order
+### `WEB-ORDER-03` - Backend rejects invalid order
 
 **Steps:**
 1. Trigger or simulate an invalid order payload.
 2. Submit the order.
 
-- Expected Result: Backend returns a validation error, invalid order is not saved, and the mobile app shows a clear failure message.
+- Expected Result: Backend returns a validation error, invalid order is not saved, and the web app shows a clear failure message.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
 ## 11. Previous Orders
 
-### `MOB-ORDERS-01` - Previous orders list
+### `WEB-ORDERS-01` - Previous orders list
 
 **Steps:**
 1. Log in with a user that has submitted orders.
@@ -371,7 +371,7 @@ Prepare these values before running the tests:
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-ORDERS-02` - Empty previous orders state
+### `WEB-ORDERS-02` - Empty previous orders state
 
 **Steps:**
 1. Log in with a new user that has no orders.
@@ -387,10 +387,10 @@ Prepare these values before running the tests:
 Run these tests only for roles/screens/API endpoints that Exercise 5 supports.
 Mark unsupported product behavior as `Blocked` or `Not Applicable` in Notes.
 
-### `MOB-CRUD-01` - Create restaurant
+### `WEB-CRUD-01` - Create restaurant
 
 **Steps:**
-1. Use the supported admin/mobile/API flow to create a restaurant.
+1. Use the supported admin/web/API flow to create a restaurant.
 2. Refresh or reopen the restaurant list.
 
 - Expected Result: New restaurant is saved in MongoDB and appears in the restaurant list.
@@ -398,7 +398,7 @@ Mark unsupported product behavior as `Blocked` or `Not Applicable` in Notes.
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-CRUD-02` - Update restaurant
+### `WEB-CRUD-02` - Update restaurant
 
 **Steps:**
 1. Edit an existing restaurant through the supported flow.
@@ -409,7 +409,7 @@ Mark unsupported product behavior as `Blocked` or `Not Applicable` in Notes.
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-CRUD-03` - Delete restaurant
+### `WEB-CRUD-03` - Delete restaurant
 
 **Steps:**
 1. Delete a test restaurant through the supported flow.
@@ -420,7 +420,7 @@ Mark unsupported product behavior as `Blocked` or `Not Applicable` in Notes.
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-CRUD-04` - Create menu item
+### `WEB-CRUD-04` - Create menu item
 
 **Steps:**
 1. Add a menu item to a test restaurant through the supported flow.
@@ -431,7 +431,7 @@ Mark unsupported product behavior as `Blocked` or `Not Applicable` in Notes.
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-CRUD-05` - Update menu item
+### `WEB-CRUD-05` - Update menu item
 
 **Steps:**
 1. Edit a menu item through the supported flow.
@@ -442,7 +442,7 @@ Mark unsupported product behavior as `Blocked` or `Not Applicable` in Notes.
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-CRUD-06` - Delete menu item
+### `WEB-CRUD-06` - Delete menu item
 
 **Steps:**
 1. Delete a test menu item through the supported flow.
@@ -455,7 +455,7 @@ Mark unsupported product behavior as `Blocked` or `Not Applicable` in Notes.
 
 ## 13. Docker and System Startup
 
-### `MOB-SYS-01` - Docker startup
+### `WEB-SYS-01` - Docker startup
 
 **Steps:**
 1. Run the documented Docker startup command.
@@ -467,18 +467,18 @@ Mark unsupported product behavior as `Blocked` or `Not Applicable` in Notes.
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-SYS-02` - Mobile app connects to backend
+### `WEB-SYS-02` - Browser app connects to backend
 
 **Steps:**
-1. Start the mobile app.
+1. Start the browser frontend.
 2. Log in or load the restaurant list.
 
-- Expected Result: Mobile app reaches the backend URL from the emulator/device and data loads without network configuration errors.
+- Expected Result: Browser app reaches the backend URL and data loads without network configuration errors.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
-### `MOB-SYS-03` - Database persistence across backend restart
+### `WEB-SYS-03` - Database persistence across backend restart
 
 **Steps:**
 1. Create a user, restaurant, or order.
@@ -490,23 +490,60 @@ Mark unsupported product behavior as `Blocked` or `Not Applicable` in Notes.
 - Status: Not Run
 - Notes / Bug Link:
 
+### `WEB-SYS-04` - User persistence across backend restart
+
+**Steps:**
+1. Register a new browser test user.
+2. Confirm the user can log in.
+3. Restart only the backend service.
+4. Log in again with the same credentials.
+
+- Expected Result: The user remains available in MongoDB and can log in after backend restart.
+- Actual Result: Not executed
+- Status: Not Run
+- Notes / Bug Link:
+
+### `WEB-SYS-05` - Restaurant and product persistence across backend restart
+
+**Steps:**
+1. Create a test restaurant and at least one menu item through the supported API/UI flow.
+2. Restart only the backend service.
+3. Reload the restaurant list and open the restaurant details page.
+
+- Expected Result: The restaurant and menu item remain available from MongoDB after backend restart.
+- Actual Result: Not executed
+- Status: Not Run
+- Notes / Bug Link:
+
+### `WEB-SYS-06` - Order persistence across Docker container restart
+
+**Steps:**
+1. Place an order with a browser test user.
+2. Restart the backend container without deleting the MongoDB volume/container.
+3. Log in again and open Previous Orders.
+
+- Expected Result: The order remains available from MongoDB after container restart and appears in Previous Orders.
+- Actual Result: Not executed
+- Status: Not Run
+- Notes / Bug Link:
+
 ## 14. Critical Edge Case Tests
 
 These tests should be executed in addition to the main flow tests. They focus
-on mobile-specific failures, data boundaries, network instability, duplicate
+on browser-specific failures, data boundaries, network instability, duplicate
 actions, and backend consistency.
 
 ### Registration Edge Cases
 
-#### `MOB-EDGE-01` - Username with leading/trailing spaces
+#### `WEB-EDGE-01` - Username with leading/trailing spaces
 
-- Steps: Register with `  ex5_mobile_user  `.
+- Steps: Register with `  ex5_browser_user  `.
 - Expected Result: Spaces are trimmed or rejected consistently; no duplicate or dirty username is saved.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-02` - Username with special characters
+#### `WEB-EDGE-02` - Username with special characters
 
 - Steps: Register with symbols such as `qa_user!@#`.
 - Expected Result: App accepts only allowed characters or shows a clear validation error.
@@ -514,7 +551,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-03` - Very long username
+#### `WEB-EDGE-03` - Very long username
 
 - Steps: Register with a username longer than the backend limit.
 - Expected Result: App/backend reject the value without layout break or server crash.
@@ -522,7 +559,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-04` - Very long full name
+#### `WEB-EDGE-04` - Very long full name
 
 - Steps: Enter a very long name in the profile/name field.
 - Expected Result: Text remains readable, validation works, and UI does not overflow.
@@ -530,7 +567,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-05` - Hebrew/Unicode name
+#### `WEB-EDGE-05` - Hebrew/Unicode name
 
 - Steps: Register with Hebrew or mixed-language display name.
 - Expected Result: App saves/displays the text correctly or documents unsupported characters clearly.
@@ -538,7 +575,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-06` - Email case sensitivity
+#### `WEB-EDGE-06` - Email case sensitivity
 
 - Steps: Register/login using different email casing where email is supported.
 - Expected Result: Account matching is consistent and does not create accidental duplicates.
@@ -546,7 +583,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-07` - Double tap submit
+#### `WEB-EDGE-07` - Double tap submit
 
 - Steps: Tap Register twice quickly.
 - Expected Result: Only one account is created and the button/loading state prevents duplicate requests.
@@ -554,7 +591,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-08` - Navigate away during submit
+#### `WEB-EDGE-08` - Navigate away during submit
 
 - Steps: Submit Register, then immediately go back/close screen.
 - Expected Result: App does not crash and backend result is handled safely.
@@ -564,7 +601,7 @@ actions, and backend consistency.
 
 ### Login and Session Edge Cases
 
-#### `MOB-EDGE-09` - Empty username with password filled
+#### `WEB-EDGE-09` - Empty username with password filled
 
 - Steps: Submit Login with only password.
 - Expected Result: Username required error appears and no login request succeeds.
@@ -572,7 +609,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-10` - Password with leading/trailing spaces
+#### `WEB-EDGE-10` - Password with leading/trailing spaces
 
 - Steps: Try login with accidental spaces around password.
 - Expected Result: Behavior is consistent with requirements and error message is clear.
@@ -580,7 +617,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-11` - Repeated failed login attempts
+#### `WEB-EDGE-11` - Repeated failed login attempts
 
 - Steps: Enter wrong password several times.
 - Expected Result: App remains stable, errors remain clear, and no protected data is shown.
@@ -588,7 +625,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-12` - Token expired while app is open
+#### `WEB-EDGE-12` - Token expired while app is open
 
 - Steps: Use app after token/session expiration.
 - Expected Result: App redirects to login or refreshes auth according to design; no protected request silently succeeds.
@@ -596,7 +633,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-13` - Token removed from storage
+#### `WEB-EDGE-13` - Token removed from storage
 
 - Steps: Delete/clear stored token and reopen app.
 - Expected Result: App starts logged out and protected screens are blocked.
@@ -604,7 +641,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-14` - Back button after logout
+#### `WEB-EDGE-14` - Back button after logout
 
 - Steps: Log out, then use Android back/navigation history.
 - Expected Result: User cannot return to protected screens.
@@ -614,23 +651,23 @@ actions, and backend consistency.
 
 ### Image Edge Cases
 
-#### `MOB-EDGE-15` - Deny photo permission
+#### `WEB-EDGE-15` - Browser image upload canceled or blocked
 
-- Steps: Deny gallery/photo permission when selecting image.
-- Expected Result: App shows permission feedback and does not crash.
+- Steps: Open the profile image file picker, then cancel selection or try a browser/profile setting that blocks file access where available.
+- Expected Result: App stays on the form, keeps existing image state unchanged, and does not crash.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-16` - Select very large image
+#### `WEB-EDGE-16` - Upload very large image
 
-- Steps: Select a large image from gallery.
+- Steps: Select a large local image through the browser file picker.
 - Expected Result: Preview loads or compression/error handling works without freezing the app.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-17` - Unsupported image type
+#### `WEB-EDGE-17` - Unsupported image type
 
 - Steps: Try selecting an unsupported file type where possible.
 - Expected Result: Unsupported file is rejected with clear feedback.
@@ -638,7 +675,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-18` - Replace selected image
+#### `WEB-EDGE-18` - Replace selected image
 
 - Steps: Select image A, then select image B.
 - Expected Result: Preview updates to image B and stale image A is not submitted.
@@ -646,17 +683,17 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-19` - Slow image picker return
+#### `WEB-EDGE-19` - Slow image picker return
 
-- Steps: Select image after app is backgrounded/resumed.
-- Expected Result: App resumes correctly and image state is handled safely.
+- Steps: Open the file picker, wait before selecting a file, then return to the browser and choose an image.
+- Expected Result: The browser form remains stable and image state is handled safely.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
 ### Network Edge Cases
 
-#### `MOB-EDGE-20` - App starts offline
+#### `WEB-EDGE-20` - App starts offline
 
 - Steps: Disable network, then open the app.
 - Expected Result: App shows a clear offline/loading error state and does not show misleading stale data.
@@ -664,7 +701,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-21` - Network drops during login
+#### `WEB-EDGE-21` - Network drops during login
 
 - Steps: Start login request, then disable network.
 - Expected Result: App shows request failure and remains logged out.
@@ -672,7 +709,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-22` - Network drops during order submit
+#### `WEB-EDGE-22` - Network drops during order submit
 
 - Steps: Submit order, then disconnect network.
 - Expected Result: App prevents duplicate uncertainty where possible and shows whether order status is unknown/failed.
@@ -680,7 +717,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-23` - Backend timeout
+#### `WEB-EDGE-23` - Backend timeout
 
 - Steps: Simulate slow backend response.
 - Expected Result: Loading state appears, timeout is handled, and user can retry.
@@ -688,7 +725,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-24` - Backend returns 500
+#### `WEB-EDGE-24` - Backend returns 500
 
 - Steps: Force or simulate server error for a request.
 - Expected Result: App shows generic error, does not expose stack traces, and remains usable.
@@ -696,7 +733,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-25` - Backend URL unreachable on physical device
+#### `WEB-EDGE-25` - Backend URL unreachable on browser client
 
 - Steps: Run app on phone with `localhost` misconfiguration.
 - Expected Result: Connection failure is visible and documented; app does not crash.
@@ -706,7 +743,7 @@ actions, and backend consistency.
 
 ### Home and Restaurant List Edge Cases
 
-#### `MOB-EDGE-26` - Pull-to-refresh where supported
+#### `WEB-EDGE-26` - Pull-to-refresh where supported
 
 - Steps: Refresh restaurant list manually.
 - Expected Result: List reloads without duplicating restaurants or losing auth state.
@@ -714,7 +751,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-27` - Empty restaurant collection
+#### `WEB-EDGE-27` - Empty restaurant collection
 
 - Steps: Start with no restaurants in MongoDB.
 - Expected Result: Empty state appears and no blank/broken list is shown.
@@ -722,7 +759,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-28` - Many restaurants
+#### `WEB-EDGE-28` - Many restaurants
 
 - Steps: Load many restaurant records.
 - Expected Result: Scrolling remains smooth and list items do not overlap.
@@ -730,7 +767,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-29` - Restaurant with missing image
+#### `WEB-EDGE-29` - Restaurant with missing image
 
 - Steps: Load restaurant with no image URL.
 - Expected Result: Placeholder/fallback appears and layout remains stable.
@@ -738,7 +775,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-30` - Restaurant with very long name
+#### `WEB-EDGE-30` - Restaurant with very long name
 
 - Steps: Load a restaurant with a long name.
 - Expected Result: Text wraps/truncates cleanly and cards stay usable.
@@ -748,7 +785,7 @@ actions, and backend consistency.
 
 ### Search Edge Cases
 
-#### `MOB-EDGE-31` - Search with spaces only
+#### `WEB-EDGE-31` - Search with spaces only
 
 - Steps: Enter only spaces in search.
 - Expected Result: App treats it as empty search or shows validation; no useless backend request loop.
@@ -756,7 +793,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-32` - Search case-insensitive
+#### `WEB-EDGE-32` - Search case-insensitive
 
 - Steps: Search with different casing.
 - Expected Result: Results match expected case-insensitive behavior.
@@ -764,7 +801,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-33` - Search with Hebrew/Unicode
+#### `WEB-EDGE-33` - Search with Hebrew/Unicode
 
 - Steps: Search using Hebrew or Unicode text.
 - Expected Result: Search handles characters correctly or shows no-results state safely.
@@ -772,7 +809,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-34` - Search with special characters
+#### `WEB-EDGE-34` - Search with special characters
 
 - Steps: Search for `%`, `'`, `"`, `;`, or similar input.
 - Expected Result: App/backend handle input safely without crash or injection-like behavior.
@@ -780,7 +817,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-35` - Rapid typing
+#### `WEB-EDGE-35` - Rapid typing
 
 - Steps: Type quickly in the search box.
 - Expected Result: Results update correctly and stale responses do not override newer results.
@@ -788,7 +825,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-36` - Clear search
+#### `WEB-EDGE-36` - Clear search
 
 - Steps: Search, then clear the input.
 - Expected Result: Full restaurant list or default state returns correctly.
@@ -798,7 +835,7 @@ actions, and backend consistency.
 
 ### Menu Edge Cases
 
-#### `MOB-EDGE-37` - Restaurant with empty menu
+#### `WEB-EDGE-37` - Restaurant with empty menu
 
 - Steps: Open restaurant with no menu items.
 - Expected Result: Empty menu state appears and cart actions are unavailable.
@@ -806,7 +843,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-38` - Menu item with price 0
+#### `WEB-EDGE-38` - Menu item with price 0
 
 - Steps: Load or create item with zero price where supported.
 - Expected Result: Item is rejected by validation or displayed/ordered according to requirements.
@@ -814,7 +851,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-39` - Menu item with negative price
+#### `WEB-EDGE-39` - Menu item with negative price
 
 - Steps: Try to create/load item with negative price.
 - Expected Result: Backend rejects invalid price and app handles error.
@@ -822,7 +859,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-40` - Menu item with decimal price
+#### `WEB-EDGE-40` - Menu item with decimal price
 
 - Steps: Load item with decimal price.
 - Expected Result: Price formatting is correct and totals calculate accurately.
@@ -832,7 +869,7 @@ actions, and backend consistency.
 
 ### Cart Edge Cases
 
-#### `MOB-EDGE-41` - Add same item many times
+#### `WEB-EDGE-41` - Add same item many times
 
 - Steps: Add the same item repeatedly.
 - Expected Result: Quantity increments correctly, totals remain accurate, and UI stays responsive.
@@ -840,7 +877,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-42` - Add items from different restaurants
+#### `WEB-EDGE-42` - Add items from different restaurants
 
 - Steps: Add item from restaurant A, then from restaurant B.
 - Expected Result: App blocks mixing restaurants or clearly resets/handles cart according to design.
@@ -848,7 +885,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-43` - Quantity upper limit
+#### `WEB-EDGE-43` - Quantity upper limit
 
 - Steps: Increase quantity to a very high number.
 - Expected Result: App enforces a reasonable limit or backend rejects invalid quantity.
@@ -856,7 +893,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-44` - Cart persists after app restart
+#### `WEB-EDGE-44` - Cart persists after app restart
 
 - Steps: Add item, close app, reopen.
 - Expected Result: Cart persistence behavior matches requirements and is not corrupted.
@@ -864,7 +901,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-45` - Cart clears after logout
+#### `WEB-EDGE-45` - Cart clears after logout
 
 - Steps: Add item, log out, then log in as another user.
 - Expected Result: Previous user's cart is cleared or isolated from the new user.
@@ -874,7 +911,7 @@ actions, and backend consistency.
 
 ### Order Edge Cases
 
-#### `MOB-EDGE-46` - Double tap place order
+#### `WEB-EDGE-46` - Double tap place order
 
 - Steps: Tap Place Order twice quickly.
 - Expected Result: Only one order is created in MongoDB.
@@ -882,7 +919,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-47` - Order item deleted before submit
+#### `WEB-EDGE-47` - Order item deleted before submit
 
 - Steps: Add item to cart, delete item from backend, then submit.
 - Expected Result: Backend rejects order and app shows clear unavailable-item message.
@@ -890,7 +927,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-48` - Restaurant deleted before submit
+#### `WEB-EDGE-48` - Restaurant deleted before submit
 
 - Steps: Add item to cart, delete restaurant from backend, then submit.
 - Expected Result: Backend rejects order and app handles the deleted restaurant safely.
@@ -898,7 +935,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-49` - Price changes before submit
+#### `WEB-EDGE-49` - Price changes before submit
 
 - Steps: Add item, change price in backend, then submit.
 - Expected Result: Order uses the required source of truth and total displayed to user is handled consistently.
@@ -906,7 +943,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-50` - Previous orders after new order
+#### `WEB-EDGE-50` - Previous orders after new order
 
 - Steps: Submit order, then immediately open Previous Orders.
 - Expected Result: New order appears once with correct data.
@@ -916,7 +953,7 @@ actions, and backend consistency.
 
 ### Previous Orders Edge Cases
 
-#### `MOB-EDGE-51` - Many previous orders
+#### `WEB-EDGE-51` - Many previous orders
 
 - Steps: Load a user with many previous orders.
 - Expected Result: List scrolls/paginates correctly and remains readable.
@@ -924,7 +961,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-52` - Order details for deleted item
+#### `WEB-EDGE-52` - Order details for deleted item
 
 - Steps: View previous order after item/restaurant was deleted.
 - Expected Result: Historical order remains readable and does not crash.
@@ -934,7 +971,7 @@ actions, and backend consistency.
 
 ### CRUD Edge Cases
 
-#### `MOB-EDGE-53` - Create with missing required fields
+#### `WEB-EDGE-53` - Create with missing required fields
 
 - Steps: Try creating restaurant/menu item with missing fields.
 - Expected Result: Client/backend validation blocks invalid create.
@@ -942,7 +979,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-54` - Duplicate restaurant/menu item name
+#### `WEB-EDGE-54` - Duplicate restaurant/menu item name
 
 - Steps: Create duplicate data where uniqueness is expected.
 - Expected Result: Duplicate is rejected or allowed consistently with requirements.
@@ -950,7 +987,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-55` - Delete item used by existing order
+#### `WEB-EDGE-55` - Delete item used by existing order
 
 - Steps: Delete menu item that appears in previous orders.
 - Expected Result: Existing order history remains stable and delete behavior is documented.
@@ -958,17 +995,17 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-56` - Unauthorized CRUD access
+#### `WEB-EDGE-56` - Unauthorized CRUD access
 
 - Steps: Attempt admin CRUD as normal/logged-out user.
-- Expected Result: Request is rejected and mobile UI hides or blocks unauthorized actions.
+- Expected Result: Request is rejected and web UI hides or blocks unauthorized actions.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
 ### MongoDB and Docker Edge Cases
 
-#### `MOB-EDGE-57` - MongoDB unavailable on startup
+#### `WEB-EDGE-57` - MongoDB unavailable on startup
 
 - Steps: Start backend while MongoDB is down.
 - Expected Result: Backend reports clear connection failure and app shows service unavailable.
@@ -976,7 +1013,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-58` - MongoDB disconnect during request
+#### `WEB-EDGE-58` - MongoDB disconnect during request
 
 - Steps: Stop MongoDB during create/order request.
 - Expected Result: Backend returns controlled error and does not report success.
@@ -984,7 +1021,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-59` - Rebuild from clean state
+#### `WEB-EDGE-59` - Rebuild from clean state
 
 - Steps: Remove old containers/images if allowed, then rebuild and start.
 - Expected Result: Services build/start from documented commands without hidden local dependencies.
@@ -992,7 +1029,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-60` - Port already in use
+#### `WEB-EDGE-60` - Port already in use
 
 - Steps: Start system when backend/MongoDB port is occupied.
 - Expected Result: Startup fails clearly or documented alternate port configuration works.
@@ -1000,49 +1037,49 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-### Mobile UI Edge Cases
+### Browser UI Edge Cases
 
-#### `MOB-EDGE-61` - Small screen layout
+#### `WEB-EDGE-61` - Small screen layout
 
-- Steps: Run app on a small device/emulator.
+- Steps: Run the app in a small responsive browser viewport such as 360x640.
 - Expected Result: Text/buttons fit, no important controls are cut off, and scrolling works.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-62` - Large screen/tablet layout
+#### `WEB-EDGE-62` - Large desktop layout
 
-- Steps: Run app on a large device/tablet.
+- Steps: Run the app in a wide desktop browser viewport such as 1440x900 or 1920x1080.
 - Expected Result: Layout remains professional and does not stretch awkwardly.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-63` - Device rotation
+#### `WEB-EDGE-63` - Browser viewport orientation change
 
-- Steps: Rotate device on main screens where supported.
-- Expected Result: Screen remains usable and state is not lost unexpectedly.
+- Steps: Use browser responsive tools to switch between portrait-like and landscape-like viewport sizes on main screens.
+- Expected Result: Screen remains usable, content reflows correctly, and state is not lost unexpectedly.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-64` - Keyboard covers fields
+#### `WEB-EDGE-64` - Form focus in short viewport
 
-- Steps: Open forms with keyboard visible.
-- Expected Result: Active field and submit button remain reachable.
+- Steps: Open login/register forms in a short viewport height, focus each field, and scroll through the form.
+- Expected Result: Active field, validation messages, and submit button remain reachable without overlapping fixed UI.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-65` - App background/resume
+#### `WEB-EDGE-65` - Browser tab hide/show or refresh
 
-- Steps: Background app during cart/order/search, then resume.
-- Expected Result: App keeps valid state or refreshes safely.
+- Steps: Switch away from the browser tab during cart/order/search, return to it, then refresh the page.
+- Expected Result: App keeps valid client state where designed, refreshes safely, and reloads persisted data from MongoDB.
 - Actual Result: Not executed
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-66` - Accessibility labels
+#### `WEB-EDGE-66` - Accessibility labels
 
 - Steps: Use screen reader/basic accessibility inspection where possible.
 - Expected Result: Main buttons/inputs have meaningful accessible labels.
@@ -1052,7 +1089,7 @@ actions, and backend consistency.
 
 ### Security Edge Cases
 
-#### `MOB-EDGE-67` - Protected API without token
+#### `WEB-EDGE-67` - Protected API without token
 
 - Steps: Call protected endpoint without auth token/header.
 - Expected Result: Backend rejects the request.
@@ -1060,7 +1097,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-68` - Access another user's orders
+#### `WEB-EDGE-68` - Access another user's orders
 
 - Steps: Try loading another user's orders by changing IDs/request data.
 - Expected Result: Backend prevents unauthorized access.
@@ -1068,7 +1105,7 @@ actions, and backend consistency.
 - Status: Not Run
 - Notes / Bug Link:
 
-#### `MOB-EDGE-69` - Sensitive data in logs
+#### `WEB-EDGE-69` - Sensitive data in logs
 
 - Steps: Perform login/order and inspect app/backend logs.
 - Expected Result: Passwords/tokens are not printed in plain text.
@@ -1078,7 +1115,7 @@ actions, and backend consistency.
 
 ### Screenshot Evidence Edge Cases
 
-#### `MOB-EDGE-70` - Evidence completeness
+#### `WEB-EDGE-70` - Evidence completeness
 
 - Steps: Compare captured screenshots against required list.
 - Expected Result: Every required flow has a clear screenshot and missing evidence is documented.
@@ -1092,20 +1129,20 @@ Capture and add these screenshots to the README, wiki, or
 `docs/screenshots-EX-5/` after the tests are run:
 
 - `ex5-docker-running.png`: Docker services running, including backend and MongoDB.
-- `ex5-mobile-login.png`: Mobile login screen.
-- `ex5-mobile-register.png`: Mobile registration screen.
-- `ex5-mobile-register-validation.png`: Validation errors on registration.
-- `ex5-mobile-image-preview.png`: Selected profile image preview.
-- `ex5-mobile-home.png`: Authenticated home screen.
-- `ex5-mobile-restaurant-list.png`: Restaurant list loaded from backend.
-- `ex5-mobile-search-results.png`: Search/filter results.
-- `ex5-mobile-restaurant-details.png`: Restaurant details and menu.
-- `ex5-mobile-menu-item.png`: Menu item detail or add-to-cart state.
-- `ex5-mobile-cart.png`: Cart with selected items and totals.
-- `ex5-mobile-order-success.png`: Successful order confirmation.
-- `ex5-mobile-previous-orders.png`: Previous orders screen.
-- `ex5-mobile-crud-flow.png`: CRUD evidence where supported.
-- `ex5-mobile-edge-case-error.png`: Example important edge-case failure or validation handling.
+- `ex5-browser-login.png`: Browser login screen.
+- `ex5-browser-register.png`: Browser registration screen.
+- `ex5-browser-register-validation.png`: Validation errors on registration.
+- `ex5-browser-image-preview.png`: Selected profile image preview.
+- `ex5-browser-home.png`: Authenticated home screen.
+- `ex5-browser-restaurant-list.png`: Restaurant list loaded from backend.
+- `ex5-browser-search-results.png`: Search/filter results.
+- `ex5-browser-restaurant-details.png`: Restaurant details and menu.
+- `ex5-browser-menu-item.png`: Menu item detail or add-to-cart state.
+- `ex5-browser-cart.png`: Cart with selected items and totals.
+- `ex5-browser-order-success.png`: Successful order confirmation.
+- `ex5-browser-previous-orders.png`: Previous orders screen.
+- `ex5-browser-crud-flow.png`: CRUD evidence where supported.
+- `ex5-browser-edge-case-error.png`: Example important edge-case failure or validation handling.
 
 ## 16. Jira Bug Template
 
@@ -1116,7 +1153,7 @@ Summary: [EX5][TEST-ID] Short description
 
 Environment:
 - Branch/build:
-- Device/emulator:
+- Browser / viewport:
 - OS version:
 - Backend URL:
 - MongoDB/Docker setup:
@@ -1154,11 +1191,11 @@ Notes:
 
 Testing can start when:
 
-- The Exercise 5 mobile app can run on at least one target device/emulator.
+- The Exercise 5 browser frontend can run in at least one supported browser.
 - Backend API starts successfully.
 - MongoDB is available and connected.
 - Required seed/test data can be created.
-- The app can reach the backend from the selected device/emulator.
+- The browser frontend can reach the backend from the selected test browser.
 
 Testing is complete when:
 
@@ -1173,11 +1210,11 @@ Testing is complete when:
 
 Update this summary after execution.
 
-- Total tests: 105
+- Total tests: 108
 - Passed: 0
 - Failed: 0
 - Blocked: 0
-- Not Run: 105
+- Not Run: 108
 - Open linked bugs: 0
 
 Current decision: **Not ready for final Done because the tests have not been
