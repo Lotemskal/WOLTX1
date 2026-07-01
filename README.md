@@ -389,9 +389,9 @@ docker-compose up --build
 
 This starts the project services, including:
 
-- Exercise 2 C++ recommendation server
-- Exercise 3/4 Node.js backend API
-- Frontend support, depending on the Docker Compose configuration
+- Exercise 2 C++ recommendation server (`ex2`)
+- Exercise 3/4/5 Node.js backend API (`ex3`)
+- MongoDB database server (`db`) on port 27017, using a persistent docker volume named `mongo-data` so database records are preserved across container restarts.
 
 ### Step 3 — Verify the Backend
 
