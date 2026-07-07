@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 const User = require('../models/userModel');
 const Restaurant = require('../models/restaurantModel');
 const Product = require('../models/productModel');
-const memoryStore = require('./memoryStore');
+const Order = require('../models/orderModel');
+const memoryStore = require('./memoryStore')
 
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/wolt';
 
@@ -54,23 +55,45 @@ const seedDB = async () => {
       await Product.insertMany(seededProducts);
       console.log('Seeded products in MongoDB.');
     }
-  } catch (error) {
+
+    const orderCount = await Order.countDocuments();
+    if (orderCount === 0) {
+      const seededOrders = memoryStore.orders.map(o => ({
+        _id: o.id,
+        userId: o.userId,
+        restaurantId: o.restaurantId,
+        products: o.products,
+        createdAt: o.createdAt || new Date()
+      }));
+      await Order.insertMany(seededOrders);
+      console.log('Seeded orders in MongoDB.');
+    }
+    } catch (error) {
     console.error('Error seeding database:', error.message);
+    throw error;
   }
 };
 
 const connectDB = async () => {
+  const mongoUri = process.env.MONGO_URI || MONGO_URI;
+
   try {
-    await mongoose.connect(MONGO_URI);
-    console.log(`Successfully connected to MongoDB at ${MONGO_URI}`);
+    await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 5000
+    });
+
+    console.log(`Successfully connected to MongoDB at ${mongoUri}`);
+
     await seedDB();
   } catch (error) {
     console.error(`MongoDB connection failed: ${error.message}`);
+    throw error;
   }
 };
 
 module.exports = {
   connectDB,
+  seedDB,
   MONGO_URI
 };
 
