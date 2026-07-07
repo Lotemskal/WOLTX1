@@ -527,7 +527,7 @@ npm run preview
 
 ---
 
-# Backend API Reference
+## Backend API Reference
 
 All backend endpoints are under the `/api` prefix.
 
@@ -1033,7 +1033,7 @@ curl -i http://localhost:3000/api/search/pizza
 
 ---
 
-# Order Validation Rules
+## Order Validation Rules
 
 Order validation was improved in Exercise 4 as part of the order validation bug fix.
 
@@ -1186,7 +1186,7 @@ Invalid orders should not be saved in memory.
 
 ---
 
-# Authentication and Protected Routes
+## Authentication and Protected Routes
 
 The application uses a simplified authentication flow.
 
@@ -1228,7 +1228,7 @@ When the user clicks logout:
 
 ---
 
-# Restaurant and Menu Flow
+## Restaurant and Menu Flow
 
 The React frontend connects to the backend for restaurant and menu data.
 
@@ -1273,7 +1273,7 @@ The following flow was verified:
 
 ---
 
-# Cart and Order Flow
+## Cart and Order Flow
 
 The following order flow was verified:
 
@@ -1290,7 +1290,7 @@ The following order flow was verified:
 
 ---
 
-# Testing and Verification
+## Testing and Verification
 
 The project uses Jest and Supertest for backend tests.
 
@@ -1356,7 +1356,7 @@ Additional verification files:
 
 ---
 
-# Exercise 5 Browser QA Test Plan
+## Exercise 5 Browser QA Test Plan
 
 The Exercise 5 browser QA plan is documented in
 [`EXERCISE_5_MOBILE_QA_TEST_PLAN.md`](EXERCISE_5_MOBILE_QA_TEST_PLAN.md).
@@ -1548,3 +1548,34 @@ Before submission, verify that:
 - Screenshots are added to README.
 - Jira issues include progress comments.
 - Pull Requests were reviewed and merged.
+
+
+# WOLT - EX-5
+
+## WOLT-537 Demo Seed Data
+
+The project includes safe demo seed data for local development, QA testing, screenshots, and final demonstration.
+
+The seed data includes:
+- 3 demo restaurants: Pizza Palace, Sushi Corner, Burger Barn
+- 6 demo products/menu items
+- 1 safe demo user
+- 2 demo orders
+
+No real private information, real passwords, API keys, tokens, or sensitive data are used.
+
+### Run the full system
+
+```bash
+docker compose up --build
+```
+---
+
+### 4. Commit your work
+
+Run:
+
+```bash
+git add .
+git commit -m "WOLT-537 add demo seed data tests and documentation"
+```

@@ -103,7 +103,36 @@ const memoryStore = {
             updatedAt: new Date('2026-06-20T13:10:00.000Z').toISOString()
         }
     ],
-    orders: []
+    orders: [       
+    {
+        id: 'o1',
+        userId: '1',
+        restaurantId: '1',
+        products: [
+            {
+                id: 'p1',
+                quantity: 1
+            },
+            {
+                id: 'p2',
+                quantity: 2
+            }
+        ],
+        createdAt: new Date('2026-06-20T14:00:00.000Z').toISOString()
+    },
+    {
+        id: 'o2',
+        userId: '1',
+        restaurantId: '2',
+        products: [
+            {
+                id: 'p3',
+                quantity: 1
+            }
+        ],
+        createdAt: new Date('2026-06-20T15:00:00.000Z').toISOString()
+    }
+    ]
 };
 
 module.exports = memoryStore;
