@@ -1,93 +1,16 @@
-import React from 'react';
-import { StyleSheet, Text, View, FlatList, TouchableOpacity, SafeAreaView } from 'react-native';
-
-const MOCK_RESTAURANTS = [
-  { id: '1', name: 'Pizza Palace', description: 'Best pizza in town', address: '5 Herzl St', phone: '0521234567' },
-  { id: '2', name: 'Sushi Corner', description: 'Fresh sushi rolls', address: '12 Dizengoff St', phone: '0539876543' },
-  { id: '3', name: 'Burger Barn', description: 'Juicy American burgers', address: '8 Rothschild Blvd', phone: '0543332211' }
-];
+import React, { useMemo, useState } from 'react';
+import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import RestaurantCard from '../components/RestaurantCard';
+import { AppInput, Screen } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
+import { usePreferences } from '../context/PreferencesContext';
+import { colors, spacing, typography } from '../theme';
+import { RESTAURANTS } from '../data/catalog';
 
 export default function HomeScreen({ navigation }) {
-  const renderItem = ({ item }) => (
-    <TouchableOpacity
-      style={styles.card}
-      onPress={() => navigation.navigate('RestaurantDetails', {
-        restaurantId: item.id,
-        restaurantName: item.name
-      })}
-    >
-      <View style={styles.cardHeader}>
-        <Text style={styles.restaurantName}>{item.name}</Text>
-      </View>
-      <Text style={styles.restaurantDesc}>{item.description}</Text>
-      <Text style={styles.restaurantAddress}>📍 {item.address}</Text>
-    </TouchableOpacity>
-  );
-
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <Text style={styles.title}>Discovery</Text>
-        <FlatList
-          data={MOCK_RESTAURANTS}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-        />
-      </View>
-    </SafeAreaView>
-  );
+  const [query, setQuery] = useState(''); const { user } = useAuth(); const { accent } = usePreferences();
+  const results = useMemo(() => RESTAURANTS.filter((item) => `${item.name} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase())), [query]);
+  return <Screen contentStyle={styles.screen}><View style={styles.header}><View><Text style={styles.greeting}>Hi, {user?.fullName?.split(' ')[0] || user?.username}</Text><View style={styles.location}><Ionicons name="location" size={15} color={accent} /><Text style={[styles.locationText, { color: accent }]} numberOfLines={1}>{user?.address || 'Your delivery address'}</Text></View></View>{user?.image ? <Image source={{ uri: user.image }} style={styles.avatar} /> : <View style={[styles.avatar, styles.fallback, { backgroundColor: `${accent}20` }]}><Text style={{ color: accent, fontWeight: '900' }}>{(user?.username || 'U')[0].toUpperCase()}</Text></View>}</View><Text style={styles.title}>What are you craving?</Text><AppInput placeholder="Search restaurants or food" value={query} onChangeText={setQuery} style={styles.search} /><Text style={styles.section}>Popular near you</Text><FlatList horizontal data={results} keyExtractor={(item) => item.id} renderItem={({ item }) => <View style={styles.cardWrap}><RestaurantCard restaurant={item} onPress={() => navigation.navigate('RestaurantDetails', { restaurantId: item.id, restaurantName: item.name })} /></View>} ListEmptyComponent={<Text style={styles.empty}>No restaurants match “{query}”.</Text>} contentContainerStyle={styles.list} showsHorizontalScrollIndicator={false} /></Screen>;
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#f8f8f8',
-  },
-  container: {
-    flex: 1,
-    padding: 16,
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#333333',
-    marginBottom: 16,
-    marginTop: 8,
-  },
-  list: {
-    paddingBottom: 24,
-  },
-  card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  restaurantName: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#00c2e8',
-  },
-  restaurantDesc: {
-    fontSize: 15,
-    color: '#666666',
-    marginBottom: 10,
-  },
-  restaurantAddress: {
-    fontSize: 13,
-    color: '#999999',
-  },
-});
+const styles = StyleSheet.create({ screen: { paddingTop: spacing.lg }, header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, greeting: { fontSize: 19, fontWeight: '800', color: colors.text }, location: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xs, maxWidth: 270 }, locationText: { fontSize: 13, fontWeight: '700', flexShrink: 1 }, avatar: { width: 46, height: 46, borderRadius: 23 }, fallback: { alignItems: 'center', justifyContent: 'center' }, title: { ...typography.screenTitle, marginTop: spacing.xl, marginBottom: spacing.lg }, search: { marginBottom: spacing.md }, section: { ...typography.sectionTitle, marginBottom: spacing.md }, list: { paddingRight: spacing.lg, paddingBottom: spacing.xxl }, cardWrap: { width: 300, marginRight: spacing.lg }, empty: { ...typography.body, color: colors.textMuted, paddingVertical: spacing.xl } });

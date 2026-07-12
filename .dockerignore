@@ -17,6 +17,24 @@ npm-debug.log
 
 frontend/node_modules
 frontend/dist
+mobile/
+api/
+client/
+tests/
+docs/
+wiki/
 .git
 .gitignore
 docs/screenshots-EX-4
+
+# Local reports and development-only files are not needed by either image.
+*.md
+*.png
+*.jpg
+*.jpeg
+*.log
+coverage/
+
+# Keep images imported by the production React frontend.
+!frontend/src/assets/*.png
+!frontend/public/*.png
