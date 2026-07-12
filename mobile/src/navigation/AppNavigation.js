@@ -3,6 +3,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
+import { colors, spacing } from '../theme';
+import { useCart } from '../context/CartContext';
+import { usePreferences } from '../context/PreferencesContext';
 
 // Import Screens
 import LoginScreen from '../screens/LoginScreen';
@@ -11,6 +14,7 @@ import HomeScreen from '../screens/HomeScreen';
 import RestaurantDetailsScreen from '../screens/RestaurantDetailsScreen';
 import CartScreen from '../screens/CartScreen';
 import OrdersScreen from '../screens/OrdersScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 
 const AuthStack = createNativeStackNavigator();
 const HomeStack = createNativeStackNavigator();
@@ -40,7 +44,9 @@ function HomeNavigator() {
         component={RestaurantDetailsScreen}
         options={({ route }) => ({
           title: route.params?.restaurantName || 'Restaurant',
-          headerTintColor: '#00c2e8',
+          headerTintColor: colors.primary,
+          headerStyle: { backgroundColor: colors.surface },
+          headerShadowVisible: false,
         })}
       />
     </HomeStack.Navigator>
@@ -49,6 +55,8 @@ function HomeNavigator() {
 
 // Main App Navigation Flow (Tabs: Home, Cart, Orders)
 function MainNavigator() {
+  const { itemCount } = useCart();
+  const { accent } = usePreferences();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -60,20 +68,23 @@ function MainNavigator() {
             iconName = 'cart';
           } else if (route.name === 'OrdersTab') {
             iconName = 'receipt';
+          } else if (route.name === 'ProfileTab') {
+            iconName = 'person';
           }
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#00c2e8',
-        tabBarInactiveTintColor: '#8e8e93',
+        tabBarActiveTintColor: accent,
+        tabBarInactiveTintColor: colors.textSubtle,
         tabBarStyle: {
-          backgroundColor: '#ffffff',
+          backgroundColor: colors.surface,
           borderTopWidth: 1,
-          borderTopColor: '#e0e0e0',
-          paddingBottom: 6,
-          paddingTop: 6,
-          height: 60,
+          borderTopColor: colors.border,
+          paddingBottom: spacing.sm,
+          paddingTop: spacing.sm,
+          height: 66,
         },
         headerShown: false,
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
       })}
     >
       <Tab.Screen
@@ -84,13 +95,14 @@ function MainNavigator() {
       <Tab.Screen
         name="CartTab"
         component={CartScreen}
-        options={{ tabBarLabel: 'Cart' }}
+        options={{ tabBarLabel: 'Cart', tabBarBadge: itemCount || undefined, tabBarBadgeStyle: { backgroundColor: accent, color: colors.white, fontWeight: '700' } }}
       />
       <Tab.Screen
         name="OrdersTab"
         component={OrdersScreen}
         options={{ tabBarLabel: 'My Orders' }}
       />
+      <Tab.Screen name="ProfileTab" component={ProfileScreen} options={{ tabBarLabel: 'Profile' }} />
     </Tab.Navigator>
   );
 }

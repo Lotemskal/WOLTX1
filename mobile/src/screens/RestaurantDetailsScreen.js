@@ -1,155 +1,18 @@
-import React from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView, FlatList } from 'react-native';
-
-const MOCK_PRODUCTS = [
-  { id: 'p1', name: 'Margherita Pizza', price: '45.00 ₪', description: 'Tomato and mozzarella' },
-  { id: 'p2', name: 'Garlic Bread', price: '18.00 ₪', description: 'Crispy bread with fresh herbs' },
-  { id: 'p3', name: 'Salmon Roll', price: '52.00 ₪', description: 'Fresh salmon with avocado' }
-];
+import React, { useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import MenuItemCard from '../components/MenuItemCard';
+import { AppButton, Screen } from '../components/ui';
+import { useCart } from '../context/CartContext';
+import { colors, spacing, typography } from '../theme';
+import { PRODUCTS } from '../data/catalog';
 
 export default function RestaurantDetailsScreen({ route, navigation }) {
-  const { restaurantId, restaurantName } = route.params || { restaurantId: '1', restaurantName: 'Pizza Palace' };
-
-  const renderProduct = ({ item }) => (
-    <View style={styles.productCard}>
-      <View style={styles.productInfo}>
-        <Text style={styles.productName}>{item.name}</Text>
-        <Text style={styles.productDesc}>{item.description}</Text>
-        <Text style={styles.productPrice}>{item.price}</Text>
-      </View>
-      <TouchableOpacity
-        style={styles.addButton}
-        onPress={() => {
-          alert(`${item.name} added to cart!`);
-          // Navigate to Cart screen (which is in the Cart tab!)
-          // Note: In nested navigation, we can navigate directly to the tab named 'CartTab' or root screen 'Cart'
-          navigation.navigate('CartTab');
-        }}
-      >
-        <Text style={styles.addButtonText}>+</Text>
-      </TouchableOpacity>
-    </View>
-  );
-
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.title}>{restaurantName}</Text>
-          <Text style={styles.sub}>ID: {restaurantId} | Menu Items</Text>
-        </View>
-
-        <FlatList
-          data={MOCK_PRODUCTS}
-          keyExtractor={(item) => item.id}
-          renderItem={renderProduct}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-        />
-
-        <TouchableOpacity
-          style={styles.cartButton}
-          onPress={() => navigation.navigate('CartTab')}
-        >
-          <Text style={styles.cartButtonText}>View Cart</Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
-  );
+  const { restaurantName = 'Pizza Palace' } = route.params || {};
+  const { items, addItem, itemCount, subtotal } = useCart();
+  const [lastAdded, setLastAdded] = useState('');
+  const add = (item) => { addItem(item, restaurantName); setLastAdded(`${item.name} added to your cart`); };
+  return <Screen contentStyle={styles.screen}><FlatList data={PRODUCTS} keyExtractor={(item) => item.id} renderItem={({ item }) => <MenuItemCard item={item} quantity={items.find((cartItem) => cartItem.id === item.id)?.quantity || 0} onAdd={() => add(item)} />} ListHeaderComponent={<View style={styles.header}><Text style={styles.eyebrow}>25–35 min · ₪12 delivery</Text><Text style={styles.title}>{restaurantName}</Text><Text style={styles.subtitle}>Freshly made favorites, delivered to your door.</Text>{lastAdded ? <View style={styles.notice}><Text style={styles.noticeText}>✓ {lastAdded}</Text></View> : null}<Text style={styles.menu}>Menu</Text></View>} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false} />
+    {itemCount > 0 ? <View style={styles.footer}><AppButton title={`View cart (${itemCount}) · ₪${subtotal.toFixed(2)}`} onPress={() => navigation.navigate('CartTab')} /></View> : null}
+  </Screen>;
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#ffffff',
-  },
-  container: {
-    flex: 1,
-    padding: 16,
-  },
-  header: {
-    marginBottom: 20,
-    marginTop: 8,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#333333',
-  },
-  sub: {
-    fontSize: 14,
-    color: '#888888',
-    marginTop: 4,
-  },
-  list: {
-    paddingBottom: 80,
-  },
-  productCard: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  productInfo: {
-    flex: 1,
-    paddingRight: 16,
-  },
-  productName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333333',
-    marginBottom: 4,
-  },
-  productDesc: {
-    fontSize: 14,
-    color: '#777777',
-    marginBottom: 6,
-  },
-  productPrice: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#00c2e8',
-  },
-  addButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#00c2e8',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#00c2e8',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  addButtonText: {
-    color: '#ffffff',
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginTop: -2,
-  },
-  cartButton: {
-    position: 'absolute',
-    bottom: 16,
-    left: 16,
-    right: 16,
-    height: 56,
-    backgroundColor: '#00c2e8',
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#00c2e8',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 4,
-  },
-  cartButtonText: {
-    color: '#ffffff',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-});
+const styles = StyleSheet.create({ screen: { paddingHorizontal: 0 }, list: { paddingHorizontal: spacing.lg, paddingBottom: 110 }, header: { paddingTop: spacing.md }, eyebrow: { ...typography.caption, color: colors.primaryPressed, fontWeight: '700', marginBottom: spacing.sm }, title: { ...typography.screenTitle }, subtitle: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm }, notice: { backgroundColor: '#EAF8F1', padding: spacing.md, borderRadius: 12, marginTop: spacing.lg }, noticeText: { color: colors.success, fontWeight: '700' }, menu: { ...typography.sectionTitle, marginTop: spacing.xl, marginBottom: spacing.md }, footer: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: spacing.lg, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border } });

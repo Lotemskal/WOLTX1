@@ -1,150 +1,17 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+import { AppButton, AppInput, ErrorMessage, Screen } from '../components/ui';
+import { registerUser } from '../services/api';
+import { spacing, typography, colors, radii } from '../theme';
 
 export default function RegisterScreen({ navigation }) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
-
-  const handleRegister = () => {
-    // For now, navigate back to Login on success
-    alert('Registration simulated successfully! You can now log in.');
-    navigation.navigate('Login');
-  };
-
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.logoText}>wolt</Text>
-          <Text style={styles.subtitle}>Create your account</Text>
-        </View>
-
-        <View style={styles.form}>
-          <TextInput
-            style={styles.input}
-            placeholder="Username"
-            placeholderTextColor="#999"
-            value={username}
-            onChangeText={setUsername}
-            autoCapitalize="none"
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Password"
-            placeholderTextColor="#999"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Full Name"
-            placeholderTextColor="#999"
-            value={fullName}
-            onChangeText={setFullName}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Phone Number"
-            placeholderTextColor="#999"
-            value={phone}
-            onChangeText={setPhone}
-            keyboardType="phone-pad"
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Delivery Address"
-            placeholderTextColor="#999"
-            value={address}
-            onChangeText={setAddress}
-          />
-
-          <TouchableOpacity style={styles.registerButton} onPress={handleRegister}>
-            <Text style={styles.registerButtonText}>Sign Up</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.loginLink}
-            onPress={() => navigation.navigate('Login')}
-          >
-            <Text style={styles.loginLinkText}>Already have an account? Log In</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
+  const [form, setForm] = useState({ username: '', password: '', fullName: '', phone: '', address: '', image: '' }); const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
+  const update = (key) => (value) => setForm((current) => ({ ...current, [key]: value }));
+  const openImagePicker = async (source) => { const permission = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync(); if (!permission.granted) { setError(`${source === 'camera' ? 'Camera' : 'Photo'} permission is required.`); return; } const options = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.55, base64: true }; const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options); if (!result.canceled) { const asset = result.assets[0]; update('image')(`data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`); } };
+  const chooseImage = () => Alert.alert('Profile photo', 'Choose where to get your photo.', [{ text: 'Camera', onPress: () => openImagePicker('camera') }, { text: 'Photo library', onPress: () => openImagePicker('library') }, { text: 'Cancel', style: 'cancel' }]);
+  const register = async () => { if ([form.username, form.password, form.fullName, form.phone, form.address].some((value) => !value.trim())) { setError('Please complete every required field.'); return; } setLoading(true); setError(''); try { await registerUser(form); Alert.alert('Account created', 'You can now log in with your new account.', [{ text: 'Log in', onPress: () => navigation.navigate('Login') }]); } catch (err) { setError(err.message); } finally { setLoading(false); } };
+  return <Screen><ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}><Text style={styles.title}>Create your account</Text><Text style={styles.subtitle}>Your profile and delivery details stay together.</Text><Pressable onPress={chooseImage} style={styles.photoButton}>{form.image ? <Image source={{ uri: form.image }} style={styles.photo} /> : <View style={styles.placeholder}><Ionicons name="person" size={42} color={colors.primary} /></View>}<View style={styles.camera}><Ionicons name="camera" size={18} color={colors.white} /></View></Pressable><Text style={styles.photoHint}>Choose profile photo</Text><ErrorMessage message={error} /><AppInput label="Username" value={form.username} onChangeText={update('username')} autoCapitalize="none" /><AppInput label="Password" value={form.password} onChangeText={update('password')} secureTextEntry /><AppInput label="Full name" value={form.fullName} onChangeText={update('fullName')} /><AppInput label="Phone number" value={form.phone} onChangeText={update('phone')} keyboardType="phone-pad" /><AppInput label="Delivery address" value={form.address} onChangeText={update('address')} /><AppButton title="Create account" loading={loading} onPress={register} /><AppButton title="Back to log in" variant="secondary" onPress={() => navigation.navigate('Login')} style={styles.secondary} /></ScrollView></Screen>;
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#ffffff',
-  },
-  container: {
-    padding: 24,
-    justifyContent: 'center',
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 32,
-    marginTop: 20,
-  },
-  logoText: {
-    fontSize: 48,
-    fontWeight: '900',
-    color: '#00c2e8',
-    fontStyle: 'italic',
-    letterSpacing: -2,
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 18,
-    color: '#555555',
-    fontWeight: '600',
-  },
-  form: {
-    width: '100%',
-  },
-  input: {
-    height: 56,
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    marginBottom: 16,
-    backgroundColor: '#f8f8f8',
-    color: '#333',
-  },
-  registerButton: {
-    height: 56,
-    backgroundColor: '#00c2e8',
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-    shadowColor: '#00c2e8',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  registerButtonText: {
-    color: '#ffffff',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  loginLink: {
-    marginTop: 20,
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  loginLinkText: {
-    color: '#00c2e8',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-});
+const styles = StyleSheet.create({ content: { paddingTop: spacing.xl, paddingBottom: spacing.xxl }, title: { ...typography.screenTitle, marginBottom: spacing.sm }, subtitle: { ...typography.body, color: colors.textMuted, marginBottom: spacing.xl }, photoButton: { alignSelf: 'center', marginBottom: spacing.sm }, photo: { width: 96, height: 96, borderRadius: 48 }, placeholder: { width: 96, height: 96, borderRadius: 48, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }, camera: { position: 'absolute', right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.surface }, photoHint: { textAlign: 'center', color: colors.primary, fontWeight: '700', marginBottom: spacing.xl }, secondary: { marginTop: spacing.md } });
