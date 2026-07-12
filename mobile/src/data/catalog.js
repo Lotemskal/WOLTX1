@@ -15,9 +15,9 @@ export const PRODUCTS = [
 ];
 
 export const RESTAURANTS = [
-  { id: '1', name: 'Pizza Palace', description: 'Stone-baked pizza and Italian favorites', address: '5 Herzl St', image: require('../../assets/food/margherita.png') },
-  { id: '2', name: 'Sushi Corner', description: 'Fresh rolls, bowls and Japanese sides', address: '12 Dizengoff St', image: require('../../assets/food/salmon-roll.png') },
-  { id: '3', name: 'Burger Barn', description: 'Comfort food and crispy golden sides', address: '8 Rothschild Blvd', image: require('../../assets/food/cheeseburger.png') },
-  { id: '4', name: 'Pasta Fresca', description: 'Fresh Italian pasta, sauces and warm focaccia', address: '20 Ibn Gabirol St', image: require('../../assets/food/mushroom-pasta.png') },
-  { id: '5', name: 'Green Bowl', description: 'Colorful poke bowls and healthy Mediterranean meals', address: '14 Ben Yehuda St', image: require('../../assets/food/mediterranean-bowl.png') },
+  { id: '1', name: 'Pizza Palace', category: 'Italian', description: 'Stone-baked pizza and Italian favorites', address: '5 Herzl St', image: require('../../assets/food/margherita.png') },
+  { id: '2', name: 'Sushi Corner', category: 'Japanese', description: 'Fresh rolls, bowls and Japanese sides', address: '12 Dizengoff St', image: require('../../assets/food/salmon-roll.png') },
+  { id: '3', name: 'Burger Barn', category: 'Burgers', description: 'Comfort food and crispy golden sides', address: '8 Rothschild Blvd', image: require('../../assets/food/cheeseburger.png') },
+  { id: '4', name: 'Pasta Fresca', category: 'Italian', description: 'Fresh Italian pasta, sauces and warm focaccia', address: '20 Ibn Gabirol St', image: require('../../assets/food/mushroom-pasta.png') },
+  { id: '5', name: 'Green Bowl', category: 'Healthy', description: 'Colorful poke bowls and healthy Mediterranean meals', address: '14 Ben Yehuda St', image: require('../../assets/food/mediterranean-bowl.png') },
 ];

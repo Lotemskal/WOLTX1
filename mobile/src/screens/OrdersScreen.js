@@ -1,12 +1,13 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppButton, ErrorMessage, Screen } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
-import { getOrders } from '../services/api';
+import { deleteOrder, getOrders } from '../services/api';
 import { PRODUCTS, RESTAURANTS } from '../data/catalog';
 import { colors, radii, shadows, spacing, typography } from '../theme';
+import { usePreferences } from '../context/PreferencesContext';
 
 function getRestaurantName(id) {
   return RESTAURANTS.find((restaurant) => restaurant.id === id)?.name || 'Restaurant';
@@ -40,9 +41,56 @@ function formatDate(value) {
 
 export default function OrdersScreen() {
   const { logout, userToken } = useAuth();
+  const { accent } = usePreferences();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [hiddenOrderIds, setHiddenOrderIds] = useState([]);
+  const [deleting, setDeleting] = useState(false);
+  const [showingHidden, setShowingHidden] = useState(false);
+
+  const visibleOrders = orders.filter((order) => showingHidden === hiddenOrderIds.includes(order.id));
+
+  const hideSelectedOrder = () => {
+    if (!selectedOrder) return;
+    setHiddenOrderIds((current) => [...new Set([...current, selectedOrder.id])]);
+    setSelectedOrder(null);
+  };
+
+  const showSelectedOrderAgain = () => {
+    if (!selectedOrder) return;
+    setHiddenOrderIds((current) => current.filter((id) => id !== selectedOrder.id));
+    setSelectedOrder(null);
+  };
+
+  const confirmDeleteOrder = () => {
+    if (!selectedOrder) return;
+    Alert.alert(
+      'Delete this order?',
+      'This removes the order permanently from your history. This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            setDeleting(true);
+            try {
+              await deleteOrder(selectedOrder.id, userToken);
+              setOrders((current) => current.filter((order) => order.id !== selectedOrder.id));
+              setHiddenOrderIds((current) => current.filter((id) => id !== selectedOrder.id));
+              setSelectedOrder(null);
+            } catch (requestError) {
+              Alert.alert('Could not delete order', requestError.message);
+            } finally {
+              setDeleting(false);
+            }
+          },
+        },
+      ],
+    );
+  };
 
   const confirmLogout = () => Alert.alert(
     'Log out?',
@@ -71,9 +119,9 @@ export default function OrdersScreen() {
   return (
     <Screen contentStyle={styles.screen}>
       <FlatList
-        data={orders}
+        data={visibleOrders}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={[styles.list, !orders.length && styles.emptyList]}
+        contentContainerStyle={[styles.list, !visibleOrders.length && styles.emptyList]}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={(
           <View>
@@ -82,15 +130,19 @@ export default function OrdersScreen() {
               <AppButton title="Log out" variant="danger" onPress={confirmLogout} accessibilityLabel="Log out of the app" style={styles.logout} />
             </View>
             <ErrorMessage message={error} />
+            <View style={styles.orderTabs}>
+              <Pressable onPress={() => setShowingHidden(false)} style={[styles.orderTab, !showingHidden && { backgroundColor: accent }]}><Ionicons name="receipt-outline" size={18} color={!showingHidden ? colors.white : colors.textMuted} /><Text style={[styles.orderTabText, !showingHidden && styles.orderTabTextActive]}>Orders ({orders.length - hiddenOrderIds.length})</Text></Pressable>
+              <Pressable onPress={() => setShowingHidden(true)} style={[styles.orderTab, showingHidden && { backgroundColor: accent }]}><Ionicons name="eye-off-outline" size={18} color={showingHidden ? colors.white : colors.textMuted} /><Text style={[styles.orderTabText, showingHidden && styles.orderTabTextActive]}>Hidden ({hiddenOrderIds.length})</Text></Pressable>
+            </View>
           </View>
         )}
         ListEmptyComponent={loading
           ? <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /><Text style={styles.emptyText}>Loading your orders...</Text></View>
           : error
             ? <View style={styles.center}><AppButton title="Try again" onPress={loadOrders} /></View>
-            : <View style={styles.center}><Ionicons name="receipt-outline" size={48} color={colors.primary} /><Text style={styles.emptyTitle}>No orders yet</Text><Text style={styles.emptyText}>Your completed orders will appear here.</Text></View>}
+            : <View style={styles.center}><Ionicons name={showingHidden ? 'eye-off-outline' : 'receipt-outline'} size={48} color={colors.primary} /><Text style={styles.emptyTitle}>{showingHidden ? 'No hidden orders' : 'No orders yet'}</Text><Text style={styles.emptyText}>{showingHidden ? 'Orders you hide will appear here.' : 'Your completed orders will appear here.'}</Text></View>}
         renderItem={({ item }) => (
-          <View style={styles.card}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Open order from ${getRestaurantName(item.restaurantId)}`} onPress={() => setSelectedOrder(item)} style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
             <View style={styles.icon}><Ionicons name="restaurant-outline" size={20} color={colors.success} /></View>
             <View style={styles.content}>
               <View style={styles.top}>
@@ -100,9 +152,31 @@ export default function OrdersScreen() {
               <Text style={styles.items}>{describeProducts(item.products)}</Text>
               <Text style={styles.date}>Preparing · {formatDate(item.createdAt)}</Text>
             </View>
-          </View>
+            <Ionicons name="chevron-forward" size={21} color={colors.textSubtle} />
+          </Pressable>
         )}
       />
+      <Modal visible={Boolean(selectedOrder)} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setSelectedOrder(null)}>
+        <View style={styles.overlay}>
+          <View style={styles.detailSheet}>
+            <View style={styles.sheetHandle} />
+            <View style={styles.detailHeader}>
+              <View style={[styles.detailBrand, { backgroundColor: `${accent}18` }]}><View style={[styles.detailBrandIcon, { backgroundColor: accent }]}><Text style={styles.detailBrandLetter}>W</Text></View><View><Text style={[styles.detailEyebrow, { color: accent }]}>WOLT ORDER</Text><Text style={styles.detailTitle}>{getRestaurantName(selectedOrder?.restaurantId)}</Text></View></View>
+              <Pressable accessibilityRole="button" accessibilityLabel="Close order details" onPress={() => setSelectedOrder(null)} style={styles.closeButton}><Ionicons name="close" size={24} color={colors.text} /></Pressable>
+            </View>
+            <View style={styles.statusPill}><View style={styles.statusDot} /><Text style={styles.detailDate}>Preparing · {formatDate(selectedOrder?.createdAt)}</Text></View>
+            <ScrollView style={styles.detailItems} showsVerticalScrollIndicator={false}>
+              {(selectedOrder?.products || []).map((item) => {
+                const product = getProduct(item.id);
+                return <View key={item.id} style={styles.detailItem}>{product?.image ? <Image source={product.image} style={styles.detailImage} /> : null}<View style={styles.detailItemInfo}><Text style={styles.detailItemName}>{product?.name || 'Menu item'}</Text><Text style={styles.detailQuantity}>Quantity: {item.quantity}</Text></View><Text style={styles.detailPrice}>₪{((product?.price || 0) * item.quantity).toFixed(2)}</Text></View>;
+              })}
+              <View style={styles.detailSummary}><View style={styles.summaryRow}><Text style={styles.summaryLabel}>Items</Text><Text style={styles.summaryValue}>₪{Math.max(0, calculateTotal(selectedOrder?.products) - 12).toFixed(2)}</Text></View><View style={styles.summaryRow}><Text style={styles.summaryLabel}>Delivery</Text><Text style={styles.summaryValue}>₪12.00</Text></View><View style={styles.summaryDivider} /><View style={styles.summaryRow}><Text style={styles.summaryTotal}>Total</Text><Text style={styles.summaryTotal}>₪{calculateTotal(selectedOrder?.products).toFixed(2)}</Text></View></View>
+            </ScrollView>
+            <AppButton title={hiddenOrderIds.includes(selectedOrder?.id) ? 'Show order again' : 'Hide order'} variant="secondary" onPress={hiddenOrderIds.includes(selectedOrder?.id) ? showSelectedOrderAgain : hideSelectedOrder} />
+            <AppButton title="Delete order permanently" variant="danger" loading={deleting} onPress={confirmDeleteOrder} style={styles.deleteButton} />
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }
@@ -115,7 +189,12 @@ const styles = StyleSheet.create({
   title: { ...typography.screenTitle },
   subtitle: { ...typography.caption, marginTop: spacing.xs },
   logout: { minHeight: 42, paddingHorizontal: spacing.lg },
+  orderTabs: { flexDirection: 'row', gap: spacing.sm, padding: 4, backgroundColor: colors.surface, borderRadius: radii.md, marginBottom: spacing.lg, ...shadows.card },
+  orderTab: { flex: 1, minHeight: 44, flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center', borderRadius: radii.sm },
+  orderTabText: { color: colors.textMuted, fontWeight: '800' },
+  orderTabTextActive: { color: colors.white },
   card: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.lg, marginBottom: spacing.md, ...shadows.card },
+  cardPressed: { opacity: 0.75, transform: [{ scale: 0.99 }] },
   icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EAF8F1', alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
   content: { flex: 1 },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
@@ -126,4 +205,31 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xxxl },
   emptyTitle: { ...typography.sectionTitle, marginTop: spacing.lg },
   emptyText: { ...typography.body, color: colors.textMuted, textAlign: 'center', marginTop: spacing.sm },
+  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16,24,40,0.55)' },
+  detailSheet: { maxHeight: '88%', backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: spacing.xl, paddingBottom: spacing.xxl },
+  sheetHandle: { width: 44, height: 5, borderRadius: 3, backgroundColor: colors.border, alignSelf: 'center', marginBottom: spacing.xl },
+  detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  detailBrand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radii.lg, padding: spacing.md, marginRight: spacing.md },
+  detailBrandIcon: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  detailBrandLetter: { color: colors.white, fontSize: 25, fontWeight: '900', fontStyle: 'italic' },
+  detailEyebrow: { ...typography.caption, color: colors.primary, fontWeight: '900', letterSpacing: 1.5 },
+  detailTitle: { ...typography.screenTitle, fontSize: 26, marginTop: spacing.xs },
+  closeButton: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
+  statusPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: '#EAF8F1', borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginTop: spacing.md, marginBottom: spacing.lg },
+  statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
+  detailDate: { ...typography.caption, color: colors.success, fontWeight: '800' },
+  detailItems: { flexGrow: 0 },
+  detailItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  detailImage: { width: 64, height: 64, borderRadius: radii.md, marginRight: spacing.md },
+  detailItemInfo: { flex: 1 },
+  detailItemName: { fontSize: 16, fontWeight: '800', color: colors.text },
+  detailQuantity: { ...typography.caption, marginTop: spacing.xs },
+  detailPrice: { fontSize: 15, fontWeight: '800', color: colors.text },
+  detailSummary: { backgroundColor: colors.background, borderRadius: radii.lg, padding: spacing.lg, marginVertical: spacing.lg },
+  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: spacing.xs },
+  summaryLabel: { ...typography.body, color: colors.textMuted },
+  summaryValue: { ...typography.body },
+  summaryDivider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
+  summaryTotal: { fontSize: 18, fontWeight: '900', color: colors.text },
+  deleteButton: { marginTop: spacing.sm },
 });
