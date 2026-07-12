@@ -24,3 +24,7 @@ export const createOrder = (order, token) => request('/orders', {
 export const getOrders = (token) => request('/orders', {
   headers: { Authorization: `Bearer ${token}` },
 });
+export const deleteOrder = (orderId, token) => request(`/orders/${orderId}`, {
+  method: 'DELETE',
+  headers: { Authorization: `Bearer ${token}` },
+});
