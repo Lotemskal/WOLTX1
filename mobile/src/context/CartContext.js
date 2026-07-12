@@ -4,11 +4,11 @@ const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
-  const addItem = (product, restaurantName) => setItems((current) => {
+  const addItem = (product, restaurantId, restaurantName) => setItems((current) => {
     const existing = current.find((item) => item.id === product.id);
     return existing
       ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
-      : [...current, { ...product, restaurantName, quantity: 1 }];
+      : [...current, { ...product, restaurantId, restaurantName, quantity: 1 }];
   });
   const changeQuantity = (id, amount) => setItems((current) => current.map((item) => item.id === id ? { ...item, quantity: item.quantity + amount } : item).filter((item) => item.quantity > 0));
   const removeItem = (id) => setItems((current) => current.filter((item) => item.id !== id));
