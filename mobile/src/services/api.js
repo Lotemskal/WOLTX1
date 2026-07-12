@@ -72,6 +72,7 @@ async function apiRequest(endpoint, method = 'GET', body = null, token = null) {
   }
 }
 
+
 /**
  * Log in a user.
  * @param {string} username 
@@ -148,4 +149,13 @@ export async function getOrders(token) {
 export async function searchBackend(query, token) {
   if (!query || !query.trim()) return [];
   return apiRequest(`/api/search/${encodeURIComponent(query.trim())}`, 'GET', null, token);
+}
+/**
+ * Delete an order permanently.
+ * @param {string} orderId
+ * @param {string} token
+ * @returns {Promise<object>}
+ */
+export async function deleteOrder(orderId, token) {
+  return apiRequest(`/api/orders/${orderId}`, 'DELETE', null, token);
 }
