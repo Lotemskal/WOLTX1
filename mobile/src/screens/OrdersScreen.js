@@ -144,6 +144,9 @@ export default function OrdersScreen() {
         renderItem={({ item }) => (
           <Pressable accessibilityRole="button" accessibilityLabel={`Open order from ${getRestaurantName(item.restaurantId)}`} onPress={() => setSelectedOrder(item)} style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
             <View style={[styles.icon, { backgroundColor: `${accent}14` }]}><Ionicons name="bag-handle-outline" size={20} color={accent} /></View>
+
+            <View style={styles.icon}><Ionicons name="restaurant-outline" size={20} color={colors.success} /></View>
+
             <View style={styles.content}>
               <View style={styles.top}>
                 <Text style={styles.name}>{getRestaurantName(item.restaurantId)}</Text>
@@ -190,6 +193,7 @@ const styles = StyleSheet.create({
   title: { ...typography.screenTitle },
   subtitle: { ...typography.caption, marginTop: spacing.xs, maxWidth: 230 },
   logout: { minHeight: 42, paddingHorizontal: spacing.lg },
+
   orderTabs: { flexDirection: 'row', gap: spacing.xs, padding: 4, backgroundColor: '#EAECF0', borderRadius: radii.md, marginBottom: spacing.xl },
   orderTab: { flex: 1, minHeight: 44, flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center', borderRadius: radii.sm },
   orderTabText: { color: colors.textMuted, fontWeight: '800' },
@@ -197,6 +201,15 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.lg, marginBottom: spacing.md, borderWidth: 1, borderColor: '#EAECF0', ...shadows.card },
   cardPressed: { opacity: 0.75, transform: [{ scale: 0.99 }] },
   icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
+
+  orderTabs: { flexDirection: 'row', gap: spacing.sm, padding: 4, backgroundColor: colors.surface, borderRadius: radii.md, marginBottom: spacing.lg, ...shadows.card },
+  orderTab: { flex: 1, minHeight: 44, flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center', borderRadius: radii.sm },
+  orderTabText: { color: colors.textMuted, fontWeight: '800' },
+  orderTabTextActive: { color: colors.white },
+  card: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.lg, marginBottom: spacing.md, ...shadows.card },
+  cardPressed: { opacity: 0.75, transform: [{ scale: 0.99 }] },
+  icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EAF8F1', alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
+
   content: { flex: 1 },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   name: { fontSize: 17, fontWeight: '800', color: colors.text, flex: 1 },

@@ -112,6 +112,10 @@ When the app opens:
 3. Select a restaurant and view its products.
 4. Add products to the cart and create an order.
 
+### Search and filter restaurants
+
+On the Discovery screen, type in the search box to find restaurants by name, category, description, or address. Dish names and descriptions are also searchable. Use the category buttons to show Italian, Japanese, burger, or healthy restaurants. Clear the search and select **All** to show the full restaurant list.
+
 The Docker backend must stay running while you use the app.
 
 ## Troubleshooting
