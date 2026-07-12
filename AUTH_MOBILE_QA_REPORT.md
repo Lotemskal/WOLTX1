@@ -61,7 +61,8 @@ This issue is documented here but has not been created in Jira.
 
 - [Protected profile](docs/screenshots-auth-qa/01-protected-profile.png)
 - [Login after logout](docs/screenshots-auth-qa/02-login-after-logout.png)
-- [Required validation](docs/screenshots-auth-qa/03-required-validation.png)
+- [Required validation - upper form](docs/screenshots-auth-qa/03a-required-validation-upper.png)
+- [Required validation - lower form](docs/screenshots-auth-qa/03b-required-validation-lower.png)
 - [Image selection cancelled](docs/screenshots-auth-qa/04-image-picker-cancelled.png)
 - [Broken crop UI](docs/screenshots-auth-qa/04b-image-crop-ui-bug.png)
 - [Invalid login](docs/screenshots-auth-qa/05-invalid-login.png)
