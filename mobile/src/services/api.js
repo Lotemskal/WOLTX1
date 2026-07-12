@@ -34,11 +34,6 @@ async function apiRequest(endpoint, method = 'GET', body = null, token = null) {
   try {
     const response = await fetch(url, config);
     
-    // For 201 Created or 204 No Content with no body, return success object
-    if (response.status === 201 || response.status === 204) {
-      return { success: true };
-    }
-    
     if (!response.ok) {
       let errorMsg = `Request failed with status ${response.status}`;
       try {
@@ -50,8 +45,14 @@ async function apiRequest(endpoint, method = 'GET', body = null, token = null) {
       throw new Error(errorMsg);
     }
     
+    // Read response body as text first to handle bodyless responses (like 204 or bodyless 201)
+    const text = await response.text();
+    if (!text) {
+      return { success: true };
+    }
+    
     try {
-      return await response.json();
+      return JSON.parse(text);
     } catch (e) {
       throw new Error('Invalid response format from server');
     }
