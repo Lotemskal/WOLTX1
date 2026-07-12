@@ -261,6 +261,52 @@
   background-color: var(--bg);
 }
 
+.delivery-address-section {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.delivery-address-section h4 {
+  margin: 0 0 12px;
+}
+
+.address-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.address-choice.selected {
+  border-color: #009de0;
+  background: rgba(0, 157, 224, 0.08);
+}
+
+.address-choice span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.address-choice small {
+  color: var(--text);
+}
+
+.other-address-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--bg);
+}
+
 .checkout-btn {
   width: 100%;
   background-color: var(--accent);

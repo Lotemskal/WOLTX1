@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useCart } from "../context/CartContext";
 import { placeOrder } from "../services/orderService";
+import { getCurrentUser } from "../services/authService";
 import "./CartDrawer.css";
 
 export default function CartDrawer({ isOpen, onClose }) {
@@ -16,9 +17,17 @@ export default function CartDrawer({ isOpen, onClose }) {
   const [isPlacing, setIsPlacing] = useState(false);
   const [orderError, setOrderError] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [useOtherAddress, setUseOtherAddress] = useState(false);
+  const [otherAddress, setOtherAddress] = useState("");
+  const user = getCurrentUser();
 
   const handlePlaceOrder = async () => {
     if (!cartRestaurant || cart.length === 0) return;
+    const deliveryAddress = useOtherAddress ? otherAddress.trim() : user?.address?.trim();
+    if (!deliveryAddress) {
+      setOrderError("Please choose or enter a delivery address.");
+      return;
+    }
     setIsPlacing(true);
     setOrderError("");
     try {
@@ -152,6 +161,28 @@ export default function CartDrawer({ isOpen, onClose }) {
               <button className="cart-clear-all-btn" onClick={clearCart}>
                 Clear Cart
               </button>
+
+              <div className="delivery-address-section">
+                <h4>Delivery address</h4>
+                <label className={`address-choice ${!useOtherAddress ? "selected" : ""}`}>
+                  <input type="radio" name="delivery-address" checked={!useOtherAddress} onChange={() => { setUseOtherAddress(false); setOrderError(""); }} />
+                  <span><strong>Saved address</strong><small>{user?.address || "No saved address"}</small></span>
+                </label>
+                <label className={`address-choice ${useOtherAddress ? "selected" : ""}`}>
+                  <input type="radio" name="delivery-address" checked={useOtherAddress} onChange={() => { setUseOtherAddress(true); setOrderError(""); }} />
+                  <span><strong>Use a different address</strong></span>
+                </label>
+                {useOtherAddress && (
+                  <input
+                    className="other-address-input"
+                    type="text"
+                    value={otherAddress}
+                    onChange={(event) => { setOtherAddress(event.target.value); setOrderError(""); }}
+                    placeholder="Street, number and city"
+                    aria-label="Different delivery address"
+                  />
+                )}
+              </div>
             </>
           )}
         </div>
@@ -170,7 +201,7 @@ export default function CartDrawer({ isOpen, onClose }) {
               disabled={isPlacing}
               onClick={handlePlaceOrder}
             >
-              <span>{isPlacing ? "Placing Order..." : "Place Order"}</span>
+              <span>{isPlacing ? "Placing Order..." : "Place Order to this address"}</span>
               <span className="checkout-total-badge">₪{total.toFixed(2)}</span>
             </button>
           </div>

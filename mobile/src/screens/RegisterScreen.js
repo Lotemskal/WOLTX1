@@ -41,6 +41,7 @@ export default function RegisterScreen({ navigation }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
+  const [imageMessage, setImageMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
   const update = (key) => (value) => {
@@ -50,24 +51,41 @@ export default function RegisterScreen({ navigation }) {
   };
 
   const openImagePicker = async (source) => {
-    const permission = source === 'camera'
-      ? await ImagePicker.requestCameraPermissionsAsync()
-      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    setSubmitError('');
+    setImageMessage('');
+    try {
+      const permission = source === 'camera'
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-    if (!permission.granted) {
-      setSubmitError(`${source === 'camera' ? 'Camera' : 'Photo library'} permission is required.`);
-      return;
-    }
+      if (!permission.granted) {
+        setSubmitError(`${source === 'camera' ? 'Camera' : 'Photo library'} permission is required to choose a profile photo.`);
+        return;
+      }
 
-    const options = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.55, base64: true };
-    const result = source === 'camera'
-      ? await ImagePicker.launchCameraAsync(options)
-      : await ImagePicker.launchImageLibraryAsync(options);
+      const options = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.55, base64: true };
+      const result = source === 'camera'
+        ? await ImagePicker.launchCameraAsync(options)
+        : await ImagePicker.launchImageLibraryAsync(options);
 
-    if (!result.canceled) {
-      const asset = result.assets[0];
+      if (result.canceled) {
+        setImageMessage('Image selection was cancelled.');
+        return;
+      }
+
+      const asset = result.assets?.[0];
+      if (!asset?.base64) throw new Error('The selected image could not be read.');
+
       update('image')(`data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`);
+      setImageMessage('Profile photo selected. Tap the preview to replace it.');
+    } catch (error) {
+      setSubmitError(error.message || 'Could not select the image. Please try again.');
     }
+  };
+
+  const removeImage = () => {
+    update('image')('');
+    setImageMessage('Profile photo removed.');
   };
 
   const chooseImage = () => Alert.alert(
@@ -117,13 +135,15 @@ export default function RegisterScreen({ navigation }) {
         <Text style={styles.title}>Create your account</Text>
         <Text style={styles.subtitle}>Enter your profile and delivery details.</Text>
 
-        <Pressable accessibilityRole="button" accessibilityLabel="Choose profile photo" onPress={chooseImage} style={styles.photoButton}>
+        <Pressable accessibilityRole="button" accessibilityLabel={form.image ? 'Replace profile photo' : 'Choose profile photo'} onPress={chooseImage} style={styles.photoButton}>
           {form.image
             ? <Image source={{ uri: form.image }} style={styles.photo} />
             : <View style={styles.placeholder}><Ionicons name="person" size={42} color={colors.primary} /></View>}
           <View style={styles.camera}><Ionicons name="camera" size={18} color={colors.white} /></View>
         </Pressable>
-        <Text style={styles.photoHint}>Choose profile photo (optional)</Text>
+        <Text style={styles.photoHint}>{form.image ? 'Tap photo to replace it' : 'Choose profile photo (optional)'}</Text>
+        {form.image ? <AppButton title="Remove photo" variant="secondary" onPress={removeImage} style={styles.removePhoto} /> : null}
+        {imageMessage ? <Text accessibilityLiveRegion="polite" style={styles.imageMessage}>{imageMessage}</Text> : null}
 
         <ErrorMessage message={submitError} />
         <AppInput label="Username" value={form.username} onChangeText={update('username')} error={errors.username} autoCapitalize="none" autoComplete="username" />
@@ -148,5 +168,7 @@ const styles = StyleSheet.create({
   placeholder: { width: 96, height: 96, borderRadius: 48, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   camera: { position: 'absolute', right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.surface },
   photoHint: { textAlign: 'center', color: colors.primary, fontWeight: '700', marginBottom: spacing.xl },
+  removePhoto: { alignSelf: 'center', minHeight: 42, marginTop: -spacing.md, marginBottom: spacing.md },
+  imageMessage: { ...typography.caption, color: colors.success, textAlign: 'center', marginBottom: spacing.lg },
   secondary: { marginTop: spacing.md },
 });
