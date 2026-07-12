@@ -7,11 +7,12 @@ import { colors, spacing, typography } from '../theme';
 import { PRODUCTS } from '../data/catalog';
 
 export default function RestaurantDetailsScreen({ route, navigation }) {
-  const { restaurantName = 'Pizza Palace' } = route.params || {};
+  const { restaurantId = '1', restaurantName = 'Pizza Palace' } = route.params || {};
   const { items, addItem, itemCount, subtotal } = useCart();
   const [lastAdded, setLastAdded] = useState('');
-  const add = (item) => { addItem(item, restaurantName); setLastAdded(`${item.name} added to your cart`); };
-  return <Screen contentStyle={styles.screen}><FlatList data={PRODUCTS} keyExtractor={(item) => item.id} renderItem={({ item }) => <MenuItemCard item={item} quantity={items.find((cartItem) => cartItem.id === item.id)?.quantity || 0} onAdd={() => add(item)} />} ListHeaderComponent={<View style={styles.header}><Text style={styles.eyebrow}>25–35 min · ₪12 delivery</Text><Text style={styles.title}>{restaurantName}</Text><Text style={styles.subtitle}>Freshly made favorites, delivered to your door.</Text>{lastAdded ? <View style={styles.notice}><Text style={styles.noticeText}>✓ {lastAdded}</Text></View> : null}<Text style={styles.menu}>Menu</Text></View>} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false} />
+  const add = (item) => { addItem(item, restaurantId, restaurantName); setLastAdded(`${item.name} added to your cart`); };
+  const menu = PRODUCTS.filter((product) => product.restaurantId === restaurantId);
+  return <Screen contentStyle={styles.screen}><FlatList data={menu} keyExtractor={(item) => item.id} renderItem={({ item }) => <MenuItemCard item={item} quantity={items.find((cartItem) => cartItem.id === item.id)?.quantity || 0} onAdd={() => add(item)} />} ListHeaderComponent={<View style={styles.header}><Text style={styles.eyebrow}>25–35 min · ₪12 delivery</Text><Text style={styles.title}>{restaurantName}</Text><Text style={styles.subtitle}>Freshly made favorites, delivered to your door.</Text>{lastAdded ? <View style={styles.notice}><Text style={styles.noticeText}>✓ {lastAdded}</Text></View> : null}<Text style={styles.menu}>Menu</Text></View>} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false} />
     {itemCount > 0 ? <View style={styles.footer}><AppButton title={`View cart (${itemCount}) · ₪${subtotal.toFixed(2)}`} onPress={() => navigation.navigate('CartTab')} /></View> : null}
   </Screen>;
 }

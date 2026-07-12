@@ -5,7 +5,7 @@ export const API_BASE_URL = Platform.OS === 'android' ? 'http://10.0.2.2:3000/ap
 async function request(path, options = {}) {
   let response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, { headers: { 'Content-Type': 'application/json', ...options.headers }, ...options });
+    response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
   } catch {
     throw new Error('Cannot reach the server. Make sure Docker Compose is running.');
   }
@@ -16,3 +16,11 @@ async function request(path, options = {}) {
 
 export const loginUser = (username, password) => request('/tokens', { method: 'POST', body: JSON.stringify({ username, password }) });
 export const registerUser = (user) => request('/users', { method: 'POST', body: JSON.stringify(user) });
+export const createOrder = (order, token) => request('/orders', {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${token}` },
+  body: JSON.stringify(order),
+});
+export const getOrders = (token) => request('/orders', {
+  headers: { Authorization: `Bearer ${token}` },
+});
