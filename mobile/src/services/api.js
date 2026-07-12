@@ -1,30 +1,161 @@
 import { Platform } from 'react-native';
 
-export const API_BASE_URL = Platform.OS === 'android' ? 'http://10.0.2.2:3000/api' : 'http://localhost:3000/api';
+// Dynamically select base URL depending on the platform (Android vs iOS/Web)
+export const BASE_URL = Platform.select({
+  android: 'http://10.0.2.2:3000',
+  ios: 'http://localhost:3000',
+  default: 'http://localhost:3000',
+});
 
-async function request(path, options = {}) {
-  let response;
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
-  } catch {
-    throw new Error('Cannot reach the server. Make sure Docker Compose is running.');
+/**
+ * Reusable network request helper with consistent error handling.
+ * Handles server connection errors, non-2xx statuses, and JSON parsing.
+ */
+async function apiRequest(endpoint, method = 'GET', body = null, token = null) {
+  const url = `${BASE_URL}${endpoint}`;
+  
+  const headers = {
+    'Content-Type': 'application/json',
+  };
+  
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
   }
-  const data = response.status === 204 ? null : await response.json().catch(() => null);
-  if (!response.ok) throw new Error(data?.error || 'Something went wrong. Please try again.');
-  return data;
+  
+  const config = {
+    method,
+    headers,
+  };
+  
+  if (body) {
+    config.body = JSON.stringify(body);
+  }
+  
+  try {
+    const response = await fetch(url, config);
+    
+    if (!response.ok) {
+      let errorMsg = `Request failed with status ${response.status}`;
+      try {
+        const errorData = await response.json();
+        errorMsg = errorData.error || errorMsg;
+      } catch (e) {
+        // Fallback if parsing fails or body is empty
+      }
+      throw new Error(errorMsg);
+    }
+    
+    // Read response body as text first to handle bodyless responses (like 204 or bodyless 201)
+    const text = await response.text();
+    if (!text) {
+      return { success: true };
+    }
+    
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      throw new Error('Invalid response format from server');
+    }
+  } catch (error) {
+    // If it's already an error message we generated from status check, rethrow it
+    if (
+      error.message && 
+      !error.message.includes('Failed to fetch') && 
+      !error.message.includes('Network request failed') &&
+      !error.message.includes('fetch')
+    ) {
+      throw error;
+    }
+    
+    // Friendly error message for connection failure
+    throw new Error('Network error: Unable to connect to the backend server. Please verify the backend is running and your base URL is correct.');
+  }
 }
 
-export const loginUser = (username, password) => request('/tokens', { method: 'POST', body: JSON.stringify({ username, password }) });
-export const registerUser = (user) => request('/users', { method: 'POST', body: JSON.stringify(user) });
-export const createOrder = (order, token) => request('/orders', {
-  method: 'POST',
-  headers: { Authorization: `Bearer ${token}` },
-  body: JSON.stringify(order),
-});
-export const getOrders = (token) => request('/orders', {
-  headers: { Authorization: `Bearer ${token}` },
-});
-export const deleteOrder = (orderId, token) => request(`/orders/${orderId}`, {
-  method: 'DELETE',
-  headers: { Authorization: `Bearer ${token}` },
-});
+
+/**
+ * Log in a user.
+ * @param {string} username 
+ * @param {string} password 
+ * @returns {Promise<object>} Returns token, userId, and user data
+ */
+export async function loginUser(username, password) {
+  return apiRequest('/api/tokens', 'POST', { username, password });
+}
+
+/**
+ * Register a new user.
+ * @param {object} userData 
+ * @returns {Promise<object>}
+ */
+export async function registerUser(userData) {
+  return apiRequest('/api/users', 'POST', userData);
+}
+
+/**
+ * Fetch all restaurants.
+ * @param {string} token 
+ * @returns {Promise<array>}
+ */
+export async function getRestaurants(token) {
+  return apiRequest('/api/restaurants', 'GET', null, token);
+}
+
+/**
+ * Fetch detailed information for a single restaurant.
+ * @param {string} id 
+ * @param {string} token 
+ * @returns {Promise<object>}
+ */
+export async function getRestaurantById(id, token) {
+  return apiRequest(`/api/restaurants/${id}`, 'GET', null, token);
+}
+
+/**
+ * Fetch all menu products for a specific restaurant.
+ * @param {string} id 
+ * @param {string} token 
+ * @returns {Promise<array>}
+ */
+export async function getRestaurantProducts(id, token) {
+  return apiRequest(`/api/restaurants/${id}/products`, 'GET', null, token);
+}
+
+/**
+ * Submit a new order.
+ * @param {object} orderData - { restaurantId, products: [{ id, quantity }] }
+ * @param {string} token 
+ * @returns {Promise<object>}
+ */
+export async function createOrder(orderData, token) {
+  return apiRequest('/api/orders', 'POST', orderData, token);
+}
+
+/**
+ * Retrieve previous orders for the logged-in user.
+ * @param {string} token 
+ * @returns {Promise<array>}
+ */
+export async function getOrders(token) {
+  return apiRequest('/api/orders', 'GET', null, token);
+}
+
+/**
+ * Search restaurants and menu products.
+ * @param {string} query 
+ * @param {string} token 
+ * @returns {Promise<array>}
+ */
+export async function searchBackend(query, token) {
+  if (!query || !query.trim()) return [];
+  return apiRequest(`/api/search/${encodeURIComponent(query.trim())}`, 'GET', null, token);
+}
+/**
+ * Delete an order permanently.
+ * @param {string} orderId
+ * @param {string} token
+ * @returns {Promise<object>}
+ */
+export async function deleteOrder(orderId, token) {
+  return apiRequest(`/api/orders/${orderId}`, 'DELETE', null, token);
+}
