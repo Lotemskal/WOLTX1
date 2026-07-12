@@ -39,6 +39,22 @@ const memoryStore = {
             phone: '0501112222',
             description: 'Juicy burgers, crispy fries and cool milkshakes.',
             createdAt: new Date('2026-06-20T13:00:00.000Z').toISOString()
+        },
+        {
+            id: '4',
+            name: 'Pasta Fresca',
+            address: 'Ibn Gabirol 20',
+            phone: '0532223344',
+            description: 'Fresh Italian pasta, sauces and warm focaccia.',
+            createdAt: new Date('2026-06-20T13:30:00.000Z').toISOString()
+        },
+        {
+            id: '5',
+            name: 'Green Bowl',
+            address: 'Ben Yehuda 14',
+            phone: '0556677889',
+            description: 'Colorful poke bowls and healthy Mediterranean meals.',
+            createdAt: new Date('2026-06-20T13:45:00.000Z').toISOString()
         }
     ],
     products: [
@@ -101,6 +117,56 @@ const memoryStore = {
             isAvailable: true,
             createdAt: new Date('2026-06-20T13:10:00.000Z').toISOString(),
             updatedAt: new Date('2026-06-20T13:10:00.000Z').toISOString()
+        },
+        {
+            id: 'p7',
+            restaurantId: '4',
+            name: 'Creamy Mushroom Pasta',
+            description: 'Fresh pasta with mushrooms and parmesan.',
+            priceCents: 5800,
+            isAvailable: true,
+            createdAt: new Date('2026-06-20T13:35:00.000Z').toISOString(),
+            updatedAt: new Date('2026-06-20T13:35:00.000Z').toISOString()
+        },
+        {
+            id: 'p8',
+            restaurantId: '4',
+            name: 'Herb Focaccia',
+            description: 'Warm focaccia with olive oil and herbs.',
+            priceCents: 2400,
+            isAvailable: true,
+            createdAt: new Date('2026-06-20T13:40:00.000Z').toISOString(),
+            updatedAt: new Date('2026-06-20T13:40:00.000Z').toISOString()
+        },
+        {
+            id: 'p9',
+            restaurantId: '5',
+            name: 'Salmon Poke Bowl',
+            description: 'Salmon, rice, avocado and fresh vegetables.',
+            priceCents: 5900,
+            isAvailable: true,
+            createdAt: new Date('2026-06-20T13:50:00.000Z').toISOString(),
+            updatedAt: new Date('2026-06-20T13:50:00.000Z').toISOString()
+        },
+        {
+            id: 'p10',
+            restaurantId: '5',
+            name: 'Mediterranean Bowl',
+            description: 'Quinoa, vegetables, chickpeas and tahini.',
+            priceCents: 4600,
+            isAvailable: true,
+            createdAt: new Date('2026-06-20T13:55:00.000Z').toISOString(),
+            updatedAt: new Date('2026-06-20T13:55:00.000Z').toISOString()
+        },
+        {
+            id: 'p11',
+            restaurantId: '5',
+            name: 'Mediterranean Salad',
+            description: 'Lettuce, cucumber, tomatoes, olives and feta.',
+            priceCents: 4200,
+            isAvailable: true,
+            createdAt: new Date('2026-06-20T14:00:00.000Z').toISOString(),
+            updatedAt: new Date('2026-06-20T14:00:00.000Z').toISOString()
         }
     ],
     orders: [       

@@ -96,6 +96,12 @@ export default function RegisterPage() {
     fileInputRef.current.click();
   };
 
+  const removeProfileImage = () => {
+    setForm((prev) => ({ ...prev, image: "", imagePosition: { x: 50, y: 50 } }));
+    setErrorMsg("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
   const handleImagePointerDown = (e) => {
     if (!form.image) return;
 
@@ -226,6 +232,13 @@ export default function RegisterPage() {
                   onClick={triggerFileInput}
                 >
                   Choose another photo
+                </button>
+                <button
+                  type="button"
+                  className="image-change-btn"
+                  onClick={removeProfileImage}
+                >
+                  Remove photo
                 </button>
               </>
             )}
