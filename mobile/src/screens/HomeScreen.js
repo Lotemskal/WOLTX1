@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { FlatList, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import RestaurantCard from '../components/RestaurantCard';
 import { AppInput, Screen } from '../components/ui';
@@ -7,26 +7,52 @@ import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
 import { colors, radii, shadows, spacing, typography } from '../theme';
 import { PRODUCTS, RESTAURANTS } from '../data/catalog';
+import { getRestaurants, searchBackend } from '../services/api';
+
+const withRestaurantImage = (restaurant) => ({ ...restaurant, id: restaurant.id || restaurant._id, image: RESTAURANTS.find((item) => item.name === restaurant.name)?.image });
+const withProductImage = (product) => ({ ...product, id: product.id || product._id, restaurantId: product.restaurantId?.id || product.restaurantId?._id || product.restaurantId, price: product.priceCents / 100, image: PRODUCTS.find((item) => item.name === product.name)?.image });
 
 export default function HomeScreen({ navigation }) {
   const [query, setQuery] = useState('');
-  const { user } = useAuth();
+  const { user, userToken } = useAuth();
   const { accent } = usePreferences();
   const normalizedQuery = query.trim().toLowerCase();
 
-  const restaurantResults = useMemo(() => RESTAURANTS.filter((restaurant) => (
-    `${restaurant.name} ${restaurant.description}`.toLowerCase().includes(normalizedQuery)
-  )), [normalizedQuery]);
+  const [restaurants, setRestaurants] = useState([]);
+  const [restaurantResults, setRestaurantResults] = useState([]);
+  const [productResults, setProductResults] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  const productResults = useMemo(() => {
-    if (!normalizedQuery) return [];
-    return PRODUCTS
-      .filter((product) => `${product.name} ${product.description}`.toLowerCase().includes(normalizedQuery))
-      .map((product) => ({
-        ...product,
-        restaurant: RESTAURANTS.find((restaurant) => restaurant.id === product.restaurantId),
-      }));
-  }, [normalizedQuery]);
+  useEffect(() => {
+    let active = true;
+    getRestaurants(userToken).then((data) => {
+      if (!active) return;
+      const next = data.map(withRestaurantImage);
+      setRestaurants(next);
+      setRestaurantResults(next);
+      setLoadError('');
+    }).catch((error) => active && setLoadError(error.message)).finally(() => active && setLoading(false));
+    return () => { active = false; };
+  }, [userToken]);
+
+  useEffect(() => {
+    let active = true;
+    if (!normalizedQuery) {
+      setRestaurantResults(restaurants);
+      setProductResults([]);
+      return () => { active = false; };
+    }
+    const timer = setTimeout(() => searchBackend(query, userToken).then((data) => {
+      if (!active) return;
+      const foundRestaurants = data.filter((item) => item.priceCents === undefined && !item.restaurantId).map(withRestaurantImage);
+      const foundProducts = data.filter((item) => item.priceCents !== undefined || item.restaurantId).map(withProductImage).map((product) => ({ ...product, restaurant: restaurants.find((restaurant) => restaurant.id === product.restaurantId) }));
+      setRestaurantResults(foundRestaurants);
+      setProductResults(foundProducts);
+      setLoadError('');
+    }).catch((error) => active && setLoadError(error.message)), 300);
+    return () => { active = false; clearTimeout(timer); };
+  }, [normalizedQuery, query, restaurants, userToken]);
 
   const openRestaurant = (restaurant) => navigation.navigate('RestaurantDetails', {
     restaurantId: restaurant.id,
@@ -54,6 +80,9 @@ export default function HomeScreen({ navigation }) {
         <Text style={styles.title}>What are you craving?</Text>
         <AppInput placeholder="Search restaurants or food" value={query} onChangeText={setQuery} style={styles.search} />
 
+        {loading ? <ActivityIndicator size="large" color={accent} style={styles.loading} /> : null}
+        {loadError ? <Text style={styles.error}>{loadError}</Text> : null}
+
         {normalizedQuery && !hasResults ? <Text style={styles.empty}>No restaurants or dishes match “{query}”.</Text> : null}
 
         {productResults.length > 0 ? (
@@ -64,10 +93,10 @@ export default function HomeScreen({ navigation }) {
                 key={product.id}
                 accessibilityRole="button"
                 accessibilityLabel={`Open ${product.name} from ${product.restaurant?.name}`}
-                onPress={() => product.restaurant && openRestaurant(product.restaurant)}
+                onPress={() => openRestaurant(product.restaurant || { id: product.restaurantId, name: 'Restaurant' })}
                 style={({ pressed }) => [styles.productCard, pressed && styles.pressed]}
               >
-                <Image source={product.image} style={styles.productImage} />
+                {product.image ? <Image source={product.image} style={styles.productImage} /> : <View style={styles.productImage} />}
                 <View style={styles.productInfo}>
                   <Text style={styles.productName}>{product.name}</Text>
                   <Text style={[styles.restaurantName, { color: accent }]}>{product.restaurant?.name || 'Restaurant'}</Text>
@@ -114,6 +143,8 @@ const styles = StyleSheet.create({
   list: { paddingRight: spacing.lg, paddingBottom: spacing.xxl },
   cardWrap: { width: 300, marginRight: spacing.lg },
   empty: { ...typography.body, color: colors.textMuted, paddingVertical: spacing.xl },
+  loading: { marginVertical: spacing.xl },
+  error: { ...typography.body, color: colors.error, marginBottom: spacing.lg },
   productCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.md, marginBottom: spacing.md, ...shadows.card },
   pressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
   productImage: { width: 88, height: 88, borderRadius: radii.md },
