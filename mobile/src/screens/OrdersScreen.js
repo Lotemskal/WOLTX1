@@ -126,7 +126,7 @@ export default function OrdersScreen() {
         ListHeaderComponent={(
           <View>
             <View style={styles.header}>
-              <View><Text style={styles.title}>My orders</Text><Text style={styles.subtitle}>Your real order history</Text></View>
+              <View><Text style={styles.eyebrow}>ORDER HISTORY</Text><Text style={styles.title}>My orders</Text><Text style={styles.subtitle}>Track, review and manage your orders</Text></View>
               <AppButton title="Log out" variant="danger" onPress={confirmLogout} accessibilityLabel="Log out of the app" style={styles.logout} />
             </View>
             <ErrorMessage message={error} />
@@ -143,14 +143,14 @@ export default function OrdersScreen() {
             : <View style={styles.center}><Ionicons name={showingHidden ? 'eye-off-outline' : 'receipt-outline'} size={48} color={colors.primary} /><Text style={styles.emptyTitle}>{showingHidden ? 'No hidden orders' : 'No orders yet'}</Text><Text style={styles.emptyText}>{showingHidden ? 'Orders you hide will appear here.' : 'Your completed orders will appear here.'}</Text></View>}
         renderItem={({ item }) => (
           <Pressable accessibilityRole="button" accessibilityLabel={`Open order from ${getRestaurantName(item.restaurantId)}`} onPress={() => setSelectedOrder(item)} style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
-            <View style={styles.icon}><Ionicons name="restaurant-outline" size={20} color={colors.success} /></View>
+            <View style={[styles.icon, { backgroundColor: `${accent}14` }]}><Ionicons name="bag-handle-outline" size={20} color={accent} /></View>
             <View style={styles.content}>
               <View style={styles.top}>
                 <Text style={styles.name}>{getRestaurantName(item.restaurantId)}</Text>
                 <Text style={styles.total}>₪{calculateTotal(item.products).toFixed(2)}</Text>
               </View>
               <Text style={styles.items}>{describeProducts(item.products)}</Text>
-              <Text style={styles.date}>Preparing · {formatDate(item.createdAt)}</Text>
+              <View style={styles.statusRow}><View style={styles.cardStatusDot} /><Text style={styles.date}>Preparing</Text><Text style={styles.dateSeparator}>•</Text><Text style={styles.orderTime}>{formatDate(item.createdAt)}</Text></View>
             </View>
             <Ionicons name="chevron-forward" size={21} color={colors.textSubtle} />
           </Pressable>
@@ -183,25 +183,30 @@ export default function OrdersScreen() {
 
 const styles = StyleSheet.create({
   screen: { paddingTop: 0 },
-  list: { paddingTop: spacing.lg, paddingBottom: spacing.xxl },
+  list: { paddingTop: spacing.xl, paddingBottom: spacing.xxxl },
   emptyList: { flexGrow: 1 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.xl },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: spacing.xl },
+  eyebrow: { color: colors.primary, fontSize: 11, lineHeight: 15, fontWeight: '900', letterSpacing: 1.6, marginBottom: spacing.xs },
   title: { ...typography.screenTitle },
-  subtitle: { ...typography.caption, marginTop: spacing.xs },
+  subtitle: { ...typography.caption, marginTop: spacing.xs, maxWidth: 230 },
   logout: { minHeight: 42, paddingHorizontal: spacing.lg },
-  orderTabs: { flexDirection: 'row', gap: spacing.sm, padding: 4, backgroundColor: colors.surface, borderRadius: radii.md, marginBottom: spacing.lg, ...shadows.card },
+  orderTabs: { flexDirection: 'row', gap: spacing.xs, padding: 4, backgroundColor: '#EAECF0', borderRadius: radii.md, marginBottom: spacing.xl },
   orderTab: { flex: 1, minHeight: 44, flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center', borderRadius: radii.sm },
   orderTabText: { color: colors.textMuted, fontWeight: '800' },
   orderTabTextActive: { color: colors.white },
-  card: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.lg, marginBottom: spacing.md, ...shadows.card },
+  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.lg, marginBottom: spacing.md, borderWidth: 1, borderColor: '#EAECF0', ...shadows.card },
   cardPressed: { opacity: 0.75, transform: [{ scale: 0.99 }] },
-  icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EAF8F1', alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
+  icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
   content: { flex: 1 },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   name: { fontSize: 17, fontWeight: '800', color: colors.text, flex: 1 },
   total: { fontSize: 16, fontWeight: '800', color: colors.text },
-  items: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm },
-  date: { ...typography.caption, color: colors.success, fontWeight: '700', marginTop: spacing.md },
+  items: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs },
+  statusRow: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm },
+  cardStatusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.success, marginRight: spacing.xs },
+  date: { ...typography.caption, color: colors.success, fontWeight: '800' },
+  dateSeparator: { ...typography.caption, color: colors.textSubtle, marginHorizontal: spacing.xs },
+  orderTime: { ...typography.caption, color: colors.textMuted },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xxxl },
   emptyTitle: { ...typography.sectionTitle, marginTop: spacing.lg },
   emptyText: { ...typography.body, color: colors.textMuted, textAlign: 'center', marginTop: spacing.sm },
