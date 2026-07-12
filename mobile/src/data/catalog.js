@@ -4,10 +4,20 @@ export const PRODUCTS = [
   { id: 'p1', restaurantId: '1', name: 'Margherita Pizza', price: 62, description: 'Tomato, mozzarella and fresh basil', image: require('../../assets/food/margherita.png') },
   { id: 'p2', restaurantId: '1', name: 'Garlic Bread', price: 25, description: 'Crispy bread with garlic and herbs', image: require('../../assets/food/garlic-bread.png') },
   { id: 'p3', restaurantId: '2', name: 'Salmon Roll', price: 54, description: 'Fresh salmon, avocado and cucumber', image: require('../../assets/food/salmon-roll.png') },
+  { id: 'p4', restaurantId: '2', name: 'California Roll', price: 49, description: 'Crab, avocado, cucumber and sesame', image: require('../../assets/food/california-roll.png') },
+  { id: 'p5', restaurantId: '3', name: 'Classic Cheeseburger', price: 56, description: 'Beef, cheddar, lettuce, tomato and pickles', image: require('../../assets/food/cheeseburger.png') },
+  { id: 'p6', restaurantId: '3', name: 'Sweet Potato Fries', price: 27, description: 'Crispy fries served with a creamy dip', image: require('../../assets/food/sweet-potato-fries.png') },
+  { id: 'p7', restaurantId: '4', name: 'Creamy Mushroom Pasta', price: 58, description: 'Fresh pasta with mushrooms and parmesan', image: require('../../assets/food/mushroom-pasta.png') },
+  { id: 'p8', restaurantId: '4', name: 'Herb Focaccia', price: 24, description: 'Warm focaccia with olive oil and herbs', image: require('../../assets/food/herb-focaccia.png') },
+  { id: 'p9', restaurantId: '5', name: 'Salmon Poke Bowl', price: 59, description: 'Salmon, rice, avocado and fresh vegetables', image: require('../../assets/food/salmon-poke-bowl.png') },
+  { id: 'p10', restaurantId: '5', name: 'Mediterranean Bowl', price: 46, description: 'Quinoa, vegetables, chickpeas and tahini', image: require('../../assets/food/mediterranean-bowl.png') },
+  { id: 'p11', restaurantId: '5', name: 'Mediterranean Salad', price: 42, description: 'Lettuce, cucumber, tomatoes, olives and feta', image: require('../../assets/food/mediterranean-salad.png') },
 ];
 
 export const RESTAURANTS = [
   { id: '1', name: 'Pizza Palace', description: 'Stone-baked pizza and Italian favorites', address: '5 Herzl St', image: require('../../assets/food/margherita.png') },
   { id: '2', name: 'Sushi Corner', description: 'Fresh rolls, bowls and Japanese sides', address: '12 Dizengoff St', image: require('../../assets/food/salmon-roll.png') },
-  { id: '3', name: 'Burger Barn', description: 'Comfort food and crispy golden sides', address: '8 Rothschild Blvd', image: require('../../assets/food/garlic-bread.png') },
+  { id: '3', name: 'Burger Barn', description: 'Comfort food and crispy golden sides', address: '8 Rothschild Blvd', image: require('../../assets/food/cheeseburger.png') },
+  { id: '4', name: 'Pasta Fresca', description: 'Fresh Italian pasta, sauces and warm focaccia', address: '20 Ibn Gabirol St', image: require('../../assets/food/mushroom-pasta.png') },
+  { id: '5', name: 'Green Bowl', description: 'Colorful poke bowls and healthy Mediterranean meals', address: '14 Ben Yehuda St', image: require('../../assets/food/mediterranean-bowl.png') },
 ];

@@ -38,6 +38,12 @@ const seedDB = async () => {
       }));
       await Restaurant.insertMany(seededRestaurants);
       console.log('Seeded restaurants in MongoDB.');
+    } else {
+      await Promise.all(memoryStore.restaurants.map(r => Restaurant.updateOne(
+        { _id: r.id },
+        { $setOnInsert: { _id: r.id, name: r.name, address: r.address, phone: r.phone, description: r.description || '', createdAt: r.createdAt || new Date() } },
+        { upsert: true }
+      )));
     }
 
     const productCount = await Product.countDocuments();
@@ -54,6 +60,12 @@ const seedDB = async () => {
       }));
       await Product.insertMany(seededProducts);
       console.log('Seeded products in MongoDB.');
+    } else {
+      await Promise.all(memoryStore.products.map(p => Product.updateOne(
+        { _id: p.id },
+        { $setOnInsert: { _id: p.id, restaurantId: p.restaurantId, name: p.name, description: p.description || '', priceCents: p.priceCents, isAvailable: p.isAvailable ?? true, createdAt: p.createdAt || new Date(), updatedAt: p.updatedAt || new Date() } },
+        { upsert: true }
+      )));
     }
 
     const orderCount = await Order.countDocuments();
