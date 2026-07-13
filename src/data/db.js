@@ -75,6 +75,7 @@ const seedDB = async () => {
         userId: o.userId,
         restaurantId: o.restaurantId,
         products: o.products,
+        isHidden: o.isHidden ?? false,
         createdAt: o.createdAt || new Date()
       }));
       await Order.insertMany(seededOrders);

@@ -22,6 +22,10 @@ const orderSchema = new mongoose.Schema({
     required: true
   },
   products: [orderItemSchema],
+  isHidden: {
+    type: Boolean,
+    default: false
+  },
   createdAt: {
     type: Date,
     default: Date.now
@@ -47,4 +51,4 @@ orderSchema.set('toObject', {
   virtuals: true
 });
 
-module.exports = mongoose.model('Order', orderSchema);
+module.exports = mongoose.model('Order', orderSchema);

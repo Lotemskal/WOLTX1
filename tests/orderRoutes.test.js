@@ -153,6 +153,42 @@ describe('Order endpoints', () => {
     expect(response.body.products).toEqual(updatedProducts);
   });
 
+  test('PATCH /api/orders/:id persists hidden state across subsequent requests', async () => {
+    const created = await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-1')
+      .send(validOrder);
+
+    const hidden = await request(app)
+      .patch(`/api/orders/${created.body.id}`)
+      .set('user-id', 'user-1')
+      .send({ isHidden: true });
+
+    expect(hidden.status).toBe(200);
+    expect(hidden.body.isHidden).toBe(true);
+
+    const afterReload = await request(app)
+      .get('/api/orders')
+      .set('user-id', 'user-1');
+    expect(afterReload.body).toHaveLength(1);
+    expect(afterReload.body[0].isHidden).toBe(true);
+  });
+
+  test('PATCH /api/orders/:id rejects a non-boolean hidden state', async () => {
+    const created = await request(app)
+      .post('/api/orders')
+      .set('user-id', 'user-1')
+      .send(validOrder);
+
+    const response = await request(app)
+      .patch(`/api/orders/${created.body.id}`)
+      .set('user-id', 'user-1')
+      .send({ isHidden: 'yes' });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'isHidden must be a boolean' });
+  });
+
   test('DELETE /api/orders/:id removes an order', async () => {
     const created = await request(app)
       .post('/api/orders')
@@ -169,6 +205,11 @@ describe('Order endpoints', () => {
       .get(`/api/orders/${created.body.id}`)
       .set('user-id', 'user-1');
     expect(afterDelete.status).toBe(404);
+
+    const ordersAfterReload = await request(app)
+      .get('/api/orders')
+      .set('user-id', 'user-1');
+    expect(ordersAfterReload.body).toEqual([]);
   });
 
   test.each([

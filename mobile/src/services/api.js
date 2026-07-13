@@ -141,6 +141,21 @@ export async function getOrders(token) {
 }
 
 /**
+ * Persist whether an order is hidden from the main order history.
+ * @param {string} orderId
+ * @param {boolean} isHidden
+ * @param {string} token
+ * @returns {Promise<object>}
+ */
+export async function setOrderHidden(orderId, isHidden, token) {
+  const updatedOrder = await apiRequest(`/api/orders/${orderId}`, 'PATCH', { isHidden }, token);
+  if (updatedOrder?.isHidden !== isHidden) {
+    throw new Error('The server did not save the order visibility. Restart the backend and try again.');
+  }
+  return updatedOrder;
+}
+
+/**
  * Search restaurants and menu products.
  * @param {string} query 
  * @param {string} token 

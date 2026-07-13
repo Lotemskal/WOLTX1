@@ -4,7 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppButton, ErrorMessage, Screen } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
-import { deleteOrder, getOrders } from '../services/api';
+import { deleteOrder, getOrders, setOrderHidden } from '../services/api';
 import { PRODUCTS, RESTAURANTS } from '../data/catalog';
 import { colors, radii, shadows, spacing, typography } from '../theme';
 import { usePreferences } from '../context/PreferencesContext';
@@ -46,22 +46,27 @@ export default function OrdersScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [hiddenOrderIds, setHiddenOrderIds] = useState([]);
   const [deleting, setDeleting] = useState(false);
+  const [updatingVisibility, setUpdatingVisibility] = useState(false);
   const [showingHidden, setShowingHidden] = useState(false);
 
-  const visibleOrders = orders.filter((order) => showingHidden === hiddenOrderIds.includes(order.id));
+  const hiddenOrderIds = orders.filter((order) => order.isHidden).map((order) => order.id);
+  const visibleOrders = orders.filter((order) => showingHidden === Boolean(order.isHidden));
 
-  const hideSelectedOrder = () => {
+  const updateSelectedOrderVisibility = async (isHidden) => {
     if (!selectedOrder) return;
-    setHiddenOrderIds((current) => [...new Set([...current, selectedOrder.id])]);
-    setSelectedOrder(null);
-  };
-
-  const showSelectedOrderAgain = () => {
-    if (!selectedOrder) return;
-    setHiddenOrderIds((current) => current.filter((id) => id !== selectedOrder.id));
-    setSelectedOrder(null);
+    setUpdatingVisibility(true);
+    try {
+      const updatedOrder = await setOrderHidden(selectedOrder.id, isHidden, userToken);
+      setOrders((current) => current.map((order) => (
+        order.id === selectedOrder.id ? { ...order, ...updatedOrder } : order
+      )));
+      setSelectedOrder(null);
+    } catch (requestError) {
+      Alert.alert('Could not update order', requestError.message);
+    } finally {
+      setUpdatingVisibility(false);
+    }
   };
 
   const confirmDeleteOrder = () => {
@@ -79,7 +84,6 @@ export default function OrdersScreen() {
             try {
               await deleteOrder(selectedOrder.id, userToken);
               setOrders((current) => current.filter((order) => order.id !== selectedOrder.id));
-              setHiddenOrderIds((current) => current.filter((id) => id !== selectedOrder.id));
               setSelectedOrder(null);
             } catch (requestError) {
               Alert.alert('Could not delete order', requestError.message);
@@ -172,7 +176,7 @@ export default function OrdersScreen() {
               })}
               <View style={styles.detailSummary}><View style={styles.summaryRow}><Text style={styles.summaryLabel}>Items</Text><Text style={styles.summaryValue}>₪{Math.max(0, calculateTotal(selectedOrder?.products) - 12).toFixed(2)}</Text></View><View style={styles.summaryRow}><Text style={styles.summaryLabel}>Delivery</Text><Text style={styles.summaryValue}>₪12.00</Text></View><View style={styles.summaryDivider} /><View style={styles.summaryRow}><Text style={styles.summaryTotal}>Total</Text><Text style={styles.summaryTotal}>₪{calculateTotal(selectedOrder?.products).toFixed(2)}</Text></View></View>
             </ScrollView>
-            <AppButton title={hiddenOrderIds.includes(selectedOrder?.id) ? 'Show order again' : 'Hide order'} variant="secondary" onPress={hiddenOrderIds.includes(selectedOrder?.id) ? showSelectedOrderAgain : hideSelectedOrder} />
+            <AppButton title={selectedOrder?.isHidden ? 'Show order again' : 'Hide order'} variant="secondary" loading={updatingVisibility} onPress={() => updateSelectedOrderVisibility(!selectedOrder?.isHidden)} />
             <AppButton title="Delete order permanently" variant="danger" loading={deleting} onPress={confirmDeleteOrder} style={styles.deleteButton} />
           </View>
         </View>
