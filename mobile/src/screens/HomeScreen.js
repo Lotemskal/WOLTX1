@@ -7,26 +7,31 @@ import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
 import { colors, radii, shadows, spacing, typography } from '../theme';
 import { PRODUCTS, RESTAURANTS } from '../data/catalog';
+const { filterProducts, filterRestaurants } = require('../utils/catalogFilters');
+
+const CATEGORIES = ['All', 'Italian', 'Japanese', 'Burgers', 'Healthy'];
 
 export default function HomeScreen({ navigation }) {
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('All');
   const { user } = useAuth();
   const { accent } = usePreferences();
   const normalizedQuery = query.trim().toLowerCase();
 
-  const restaurantResults = useMemo(() => RESTAURANTS.filter((restaurant) => (
-    `${restaurant.name} ${restaurant.description}`.toLowerCase().includes(normalizedQuery)
-  )), [normalizedQuery]);
+  const restaurantResults = useMemo(
+    () => filterRestaurants(RESTAURANTS, normalizedQuery, category),
+    [normalizedQuery, category],
+  );
 
   const productResults = useMemo(() => {
     if (!normalizedQuery) return [];
-    return PRODUCTS
-      .filter((product) => `${product.name} ${product.description}`.toLowerCase().includes(normalizedQuery))
+    const allowedRestaurantIds = filterRestaurants(RESTAURANTS, '', category).map((restaurant) => restaurant.id);
+    return filterProducts(PRODUCTS, normalizedQuery, allowedRestaurantIds)
       .map((product) => ({
         ...product,
         restaurant: RESTAURANTS.find((restaurant) => restaurant.id === product.restaurantId),
       }));
-  }, [normalizedQuery]);
+  }, [normalizedQuery, category]);
 
   const openRestaurant = (restaurant) => navigation.navigate('RestaurantDetails', {
     restaurantId: restaurant.id,
@@ -46,13 +51,34 @@ export default function HomeScreen({ navigation }) {
               <Text style={[styles.locationText, { color: accent }]} numberOfLines={1}>{user?.address || 'Your delivery address'}</Text>
             </View>
           </View>
-          {user?.image
-            ? <Image source={{ uri: user.image }} style={styles.avatar} />
-            : <View style={[styles.avatar, styles.fallback, { backgroundColor: `${accent}20` }]}><Text style={{ color: accent, fontWeight: '900' }}>{(user?.username || 'U')[0].toUpperCase()}</Text></View>}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open my profile"
+            onPress={() => navigation.navigate('ProfileTab')}
+            hitSlop={10}
+            style={({ pressed }) => [styles.profileButton, pressed && styles.profilePressed]}
+          >
+            {user?.image
+              ? <Image source={{ uri: user.image }} style={styles.avatar} />
+              : <View style={[styles.avatar, styles.fallback, { backgroundColor: `${accent}20` }]}><Text style={{ color: accent, fontWeight: '900' }}>{(user?.username || 'U')[0].toUpperCase()}</Text></View>}
+          </Pressable>
         </View>
 
         <Text style={styles.title}>What are you craving?</Text>
         <AppInput placeholder="Search restaurants or food" value={query} onChangeText={setQuery} style={styles.search} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categories} keyboardShouldPersistTaps="handled">
+          {CATEGORIES.map((option) => (
+            <Pressable
+              key={option}
+              accessibilityRole="button"
+              accessibilityState={{ selected: category === option }}
+              onPress={() => setCategory(option)}
+              style={[styles.categoryChip, category === option && { backgroundColor: accent, borderColor: accent }]}
+            >
+              <Text style={[styles.categoryText, category === option && styles.categoryTextSelected]}>{option}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
 
         {normalizedQuery && !hasResults ? <Text style={styles.empty}>No restaurants or dishes match “{query}”.</Text> : null}
 
@@ -106,9 +132,15 @@ const styles = StyleSheet.create({
   location: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xs, maxWidth: 270 },
   locationText: { fontSize: 13, fontWeight: '700', flexShrink: 1 },
   avatar: { width: 46, height: 46, borderRadius: 23 },
+  profileButton: { borderRadius: 25 },
+  profilePressed: { opacity: 0.65, transform: [{ scale: 0.95 }] },
   fallback: { alignItems: 'center', justifyContent: 'center' },
   title: { ...typography.screenTitle, marginTop: spacing.xl, marginBottom: spacing.lg },
   search: { marginBottom: spacing.md },
+  categories: { gap: spacing.sm, paddingBottom: spacing.lg },
+  categoryChip: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  categoryText: { color: colors.textMuted, fontWeight: '700' },
+  categoryTextSelected: { color: colors.white },
   resultsSection: { marginBottom: spacing.lg },
   section: { ...typography.sectionTitle, marginBottom: spacing.md },
   list: { paddingRight: spacing.lg, paddingBottom: spacing.xxl },
