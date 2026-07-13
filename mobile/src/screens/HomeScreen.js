@@ -53,21 +53,27 @@ export default function HomeScreen({ navigation }) {
       return;
     }
 
+    let active = true;
     setSearchLoading(true);
     const timer = setTimeout(() => {
       searchBackend(query, userToken)
         .then((data) => {
-          setApiResults(Array.isArray(data) ? data : []);
+          if (active) {
+            setApiResults(Array.isArray(data) ? data : []);
+          }
         })
         .catch((err) => {
-          console.warn(err);
+          if (active) console.warn(err);
         })
         .finally(() => {
-          setSearchLoading(false);
+          if (active) setSearchLoading(false);
         });
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [normalizedQuery, query, userToken]);
 
   const restaurantResults = useMemo(() => {
