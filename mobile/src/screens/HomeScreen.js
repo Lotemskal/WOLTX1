@@ -21,6 +21,7 @@ export default function HomeScreen({ navigation }) {
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [apiResults, setApiResults] = useState([]);
+  const [searchError, setSearchError] = useState('');
   const { user, userToken } = useAuth();
   const { accent } = usePreferences();
   const normalizedQuery = query.trim().toLowerCase();
@@ -50,11 +51,15 @@ export default function HomeScreen({ navigation }) {
   useEffect(() => {
     if (!normalizedQuery) {
       setApiResults([]);
+      setSearchError('');
       return;
     }
 
     let active = true;
     setSearchLoading(true);
+    setSearchError('');
+    setApiResults([]); // Clear results immediately to prevent stale results flashing
+
     const timer = setTimeout(() => {
       searchBackend(query, userToken)
         .then((data) => {
@@ -63,7 +68,11 @@ export default function HomeScreen({ navigation }) {
           }
         })
         .catch((err) => {
-          if (active) console.warn(err);
+          if (active) {
+            console.warn(err);
+            setSearchError(err.message || 'Search failed. Please try again.');
+            setApiResults([]);
+          }
         })
         .finally(() => {
           if (active) setSearchLoading(false);
@@ -195,7 +204,11 @@ export default function HomeScreen({ navigation }) {
           </View>
         ) : (
           <>
-            {normalizedQuery && !hasResults ? (
+            {searchError ? (
+              <Text style={styles.errorText}>{searchError}</Text>
+            ) : null}
+
+            {normalizedQuery && !hasResults && !searchError ? (
               <Text style={styles.empty}>No restaurants or dishes match “{query}”.</Text>
             ) : null}
 
