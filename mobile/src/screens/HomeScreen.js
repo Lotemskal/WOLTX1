@@ -5,7 +5,7 @@ import RestaurantCard from '../components/RestaurantCard';
 import { AppButton, AppInput, Screen } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
-import { getRestaurants } from '../services/api';
+import { getRestaurants, searchBackend } from '../services/api';
 import { colors, radii, shadows, spacing, typography } from '../theme';
 import { PRODUCTS } from '../data/catalog';
 const { filterProducts, filterRestaurants } = require('../utils/catalogFilters');
@@ -17,8 +17,10 @@ export default function HomeScreen({ navigation }) {
   const [category, setCategory] = useState('All');
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchLoading, setSearchLoading] = useState(false);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [apiResults, setApiResults] = useState([]);
   const { user, userToken } = useAuth();
   const { accent } = usePreferences();
   const normalizedQuery = query.trim().toLowerCase();
@@ -45,20 +47,64 @@ export default function HomeScreen({ navigation }) {
     loadRestaurants();
   }, [userToken]);
 
-  const restaurantResults = useMemo(
-    () => filterRestaurants(restaurants, normalizedQuery, category),
-    [restaurants, normalizedQuery, category],
-  );
+  useEffect(() => {
+    if (!normalizedQuery) {
+      setApiResults([]);
+      return;
+    }
+
+    setSearchLoading(true);
+    const timer = setTimeout(() => {
+      searchBackend(query, userToken)
+        .then((data) => {
+          setApiResults(Array.isArray(data) ? data : []);
+        })
+        .catch((err) => {
+          console.warn(err);
+        })
+        .finally(() => {
+          setSearchLoading(false);
+        });
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [normalizedQuery, query, userToken]);
+
+  const restaurantResults = useMemo(() => {
+    if (!normalizedQuery) {
+      return filterRestaurants(restaurants, '', category);
+    }
+    const foundRestaurants = apiResults
+      .filter((item) => item.priceCents === undefined && !item.restaurantId)
+      .map((r) => ({
+        ...r,
+        image: r.image || restaurants.find((res) => res.name === r.name)?.image,
+      }));
+    return filterRestaurants(foundRestaurants, '', category);
+  }, [restaurants, apiResults, normalizedQuery, category]);
 
   const productResults = useMemo(() => {
     if (!normalizedQuery) return [];
-    const allowedRestaurantIds = filterRestaurants(restaurants, '', category).map((restaurant) => restaurant.id);
-    return filterProducts(PRODUCTS, normalizedQuery, allowedRestaurantIds)
-      .map((product) => ({
-        ...product,
-        restaurant: restaurants.find((restaurant) => String(restaurant.id) === String(product.restaurantId)),
-      }));
-  }, [restaurants, normalizedQuery, category]);
+    const foundProducts = apiResults.filter(
+      (item) => item.priceCents !== undefined || item.restaurantId
+    );
+    const allowedRestaurantIds = new Set(
+      filterRestaurants(restaurants, '', category).map((restaurant) => String(restaurant.id))
+    );
+    return foundProducts
+      .map((product) => {
+        const restaurant = restaurants.find(
+          (r) => String(r.id) === String(product.restaurantId)
+        );
+        return {
+          ...product,
+          price: product.priceCents / 100,
+          image: PRODUCTS.find((p) => p.name === product.name)?.image,
+          restaurant,
+        };
+      })
+      .filter((product) => product.restaurant && allowedRestaurantIds.has(String(product.restaurantId)));
+  }, [restaurants, apiResults, normalizedQuery, category]);
 
   const openRestaurant = (restaurant) => navigation.navigate('RestaurantDetails', {
     restaurantId: restaurant.id,
@@ -136,6 +182,11 @@ export default function HomeScreen({ navigation }) {
             <Text style={styles.errorText}>{error}</Text>
             <AppButton title="Try Again" onPress={() => loadRestaurants()} style={styles.retryBtn} />
           </View>
+        ) : searchLoading ? (
+          <View style={styles.center}>
+            <ActivityIndicator size="large" color={accent} />
+            <Text style={styles.loadingText}>Searching...</Text>
+          </View>
         ) : (
           <>
             {normalizedQuery && !hasResults ? (
@@ -153,7 +204,13 @@ export default function HomeScreen({ navigation }) {
                     onPress={() => product.restaurant && openRestaurant(product.restaurant)}
                     style={({ pressed }) => [styles.productCard, pressed && styles.pressed]}
                   >
-                    <Image source={product.image} style={styles.productImage} />
+                    {product.image ? (
+                      <Image source={product.image} style={styles.productImage} />
+                    ) : (
+                      <View style={[styles.productImage, { backgroundColor: `${accent}15`, alignItems: 'center', justifyContent: 'center' }]}>
+                        <Ionicons name="fast-food" size={28} color={accent} />
+                      </View>
+                    )}
                     <View style={styles.productInfo}>
                       <Text style={styles.productName}>{product.name}</Text>
                       <Text style={[styles.restaurantName, { color: accent }]}>
