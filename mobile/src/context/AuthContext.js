@@ -48,11 +48,13 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    setUserToken(null);
-    setUser(null);
     try {
-      await SecureStore.deleteItemAsync('userToken');
-      await SecureStore.deleteItemAsync('userData');
+      await Promise.all([
+        SecureStore.deleteItemAsync('userToken'),
+        SecureStore.deleteItemAsync('userData'),
+      ]);
+      setUserToken(null);
+      setUser(null);
     } catch (err) {
       console.warn('Failed to clear persisted auth session:', err);
     }
