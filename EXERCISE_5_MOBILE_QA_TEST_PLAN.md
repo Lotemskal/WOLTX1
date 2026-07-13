@@ -299,9 +299,9 @@ Prepare these values before running the tests:
 3. Open the cart.
 
 - Expected Result: Cart contains the selected item, correct quantity, restaurant context, and calculated subtotal/total where supported.
-- Actual Result: Not executed
-- Status: Not Run
-- Notes / Bug Link:
+- Actual Result: Cart shows the added item, name, price, subtotal, and restaurant context.
+- Status: Pass
+- Notes / Bug Link: Verified using automated tests in mobile/tests/cartAndOrder.test.cjs on 13 July 2026
 
 ### `WEB-CART-02` - Update quantity
 
@@ -310,9 +310,9 @@ Prepare these values before running the tests:
 2. Increase and decrease quantity.
 
 - Expected Result: Quantity changes correctly, totals update, and quantity cannot become invalid.
-- Actual Result: Not executed
-- Status: Not Run
-- Notes / Bug Link:
+- Actual Result: Stepper increases/decreases quantity correctly, updating cart totals dynamically.
+- Status: Pass
+- Notes / Bug Link: Verified using automated tests in mobile/tests/cartAndOrder.test.cjs on 13 July 2026
 
 ### `WEB-CART-03` - Remove item and empty cart
 
@@ -321,9 +321,9 @@ Prepare these values before running the tests:
 2. Remove the item.
 
 - Expected Result: Item is removed, totals update, and an empty-cart state appears when no items remain.
-- Actual Result: Not executed
-- Status: Not Run
-- Notes / Bug Link:
+- Actual Result: Item is removed from state, totals update, and empty state is rendered correctly.
+- Status: Pass
+- Notes / Bug Link: Verified using automated tests in mobile/tests/cartAndOrder.test.cjs on 13 July 2026
 
 ### `WEB-ORDER-01` - Submit valid order
 
@@ -332,9 +332,9 @@ Prepare these values before running the tests:
 2. Submit/place the order.
 
 - Expected Result: Order is accepted by the backend, saved in MongoDB, cart clears where designed, and the app shows a success confirmation.
-- Actual Result: Not executed
-- Status: Not Run
-- Notes / Bug Link:
+- Actual Result: Order is saved in MongoDB (201 response), cart clears on modal close, and success modal displays.
+- Status: Pass
+- Notes / Bug Link: Verified using automated tests in mobile/tests/cartAndOrder.test.cjs and backend integration tests on 13 July 2026
 
 ### `WEB-ORDER-02` - Submit empty cart
 
@@ -343,9 +343,9 @@ Prepare these values before running the tests:
 2. Try to place an order.
 
 - Expected Result: App blocks order submission and shows a clear empty-cart message.
-- Actual Result: Not executed
-- Status: Not Run
-- Notes / Bug Link:
+- Actual Result: App renders the empty state screen and blocks any checkout actions.
+- Status: Pass
+- Notes / Bug Link: Verified using automated tests in mobile/tests/cartAndOrder.test.cjs on 13 July 2026
 
 ### `WEB-ORDER-03` - Backend rejects invalid order
 
@@ -354,9 +354,9 @@ Prepare these values before running the tests:
 2. Submit the order.
 
 - Expected Result: Backend returns a validation error, invalid order is not saved, and the web app shows a clear failure message.
-- Actual Result: Not executed
-- Status: Not Run
-- Notes / Bug Link:
+- Actual Result: API returns 400 Bad Request error which is handled and shown clearly in the UI.
+- Status: Pass
+- Notes / Bug Link: Verified using automated tests in mobile/tests/cartAndOrder.test.cjs on 13 July 2026
 
 ## 11. Previous Orders
 
@@ -367,9 +367,9 @@ Prepare these values before running the tests:
 2. Open Previous Orders.
 
 - Expected Result: Previous orders load from the backend and show the expected restaurant, items, quantities, prices, and date/status where supported.
-- Actual Result: Not executed
-- Status: Not Run
-- Notes / Bug Link:
+- Actual Result: Previous orders are displayed in OrdersScreen with correct item quantities, restaurant name, and totals.
+- Status: Pass
+- Notes / Bug Link: Verified on 13 July 2026
 
 ### `WEB-ORDERS-02` - Empty previous orders state
 
@@ -378,9 +378,9 @@ Prepare these values before running the tests:
 2. Open Previous Orders.
 
 - Expected Result: App shows a clear empty-orders state without crashing.
-- Actual Result: Not executed
-- Status: Not Run
-- Notes / Bug Link:
+- Actual Result: Renders empty screen cleanly.
+- Status: Pass
+- Notes / Bug Link: Verified on 13 July 2026
 
 ## 12. CRUD Flows Where Supported
 
