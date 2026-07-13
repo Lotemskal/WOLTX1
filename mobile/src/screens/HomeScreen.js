@@ -126,8 +126,6 @@ export default function HomeScreen({ navigation }) {
     restaurantName: restaurant.name,
   });
 
-  const hasResults = restaurantResults.length > 0 || productResults.length > 0;
-
   return (
     <Screen contentStyle={styles.screen}>
       <ScrollView 
@@ -208,7 +206,7 @@ export default function HomeScreen({ navigation }) {
               <Text style={styles.errorText}>{searchError}</Text>
             ) : null}
 
-            {normalizedQuery && !hasResults && !searchError ? (
+            {normalizedQuery && restaurantResults.length === 0 && productResults.length === 0 && !searchError ? (
               <Text style={styles.empty}>No restaurants or dishes match “{query}”.</Text>
             ) : null}
 
