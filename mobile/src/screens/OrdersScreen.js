@@ -4,7 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppButton, ErrorMessage, Screen } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
-import { deleteOrder, getOrders } from '../services/api';
+import { deleteOrder, getOrders, setOrderHidden } from '../services/api';
 import { PRODUCTS, RESTAURANTS } from '../data/catalog';
 import { colors, radii, shadows, spacing, typography } from '../theme';
 import { usePreferences } from '../context/PreferencesContext';
@@ -46,22 +46,27 @@ export default function OrdersScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [hiddenOrderIds, setHiddenOrderIds] = useState([]);
   const [deleting, setDeleting] = useState(false);
+  const [updatingVisibility, setUpdatingVisibility] = useState(false);
   const [showingHidden, setShowingHidden] = useState(false);
 
-  const visibleOrders = orders.filter((order) => showingHidden === hiddenOrderIds.includes(order.id));
+  const hiddenOrderIds = orders.filter((order) => order.isHidden).map((order) => order.id);
+  const visibleOrders = orders.filter((order) => showingHidden === Boolean(order.isHidden));
 
-  const hideSelectedOrder = () => {
+  const updateSelectedOrderVisibility = async (isHidden) => {
     if (!selectedOrder) return;
-    setHiddenOrderIds((current) => [...new Set([...current, selectedOrder.id])]);
-    setSelectedOrder(null);
-  };
-
-  const showSelectedOrderAgain = () => {
-    if (!selectedOrder) return;
-    setHiddenOrderIds((current) => current.filter((id) => id !== selectedOrder.id));
-    setSelectedOrder(null);
+    setUpdatingVisibility(true);
+    try {
+      const updatedOrder = await setOrderHidden(selectedOrder.id, isHidden, userToken);
+      setOrders((current) => current.map((order) => (
+        order.id === selectedOrder.id ? { ...order, ...updatedOrder } : order
+      )));
+      setSelectedOrder(null);
+    } catch (requestError) {
+      Alert.alert('Could not update order', requestError.message);
+    } finally {
+      setUpdatingVisibility(false);
+    }
   };
 
   const confirmDeleteOrder = () => {
@@ -79,7 +84,6 @@ export default function OrdersScreen() {
             try {
               await deleteOrder(selectedOrder.id, userToken);
               setOrders((current) => current.filter((order) => order.id !== selectedOrder.id));
-              setHiddenOrderIds((current) => current.filter((id) => id !== selectedOrder.id));
               setSelectedOrder(null);
             } catch (requestError) {
               Alert.alert('Could not delete order', requestError.message);
@@ -126,7 +130,7 @@ export default function OrdersScreen() {
         ListHeaderComponent={(
           <View>
             <View style={styles.header}>
-              <View><Text style={styles.title}>My orders</Text><Text style={styles.subtitle}>Your real order history</Text></View>
+              <View><Text style={styles.eyebrow}>ORDER HISTORY</Text><Text style={styles.title}>My orders</Text><Text style={styles.subtitle}>Track, review and manage your orders</Text></View>
               <AppButton title="Log out" variant="danger" onPress={confirmLogout} accessibilityLabel="Log out of the app" style={styles.logout} />
             </View>
             <ErrorMessage message={error} />
@@ -143,14 +147,17 @@ export default function OrdersScreen() {
             : <View style={styles.center}><Ionicons name={showingHidden ? 'eye-off-outline' : 'receipt-outline'} size={48} color={colors.primary} /><Text style={styles.emptyTitle}>{showingHidden ? 'No hidden orders' : 'No orders yet'}</Text><Text style={styles.emptyText}>{showingHidden ? 'Orders you hide will appear here.' : 'Your completed orders will appear here.'}</Text></View>}
         renderItem={({ item }) => (
           <Pressable accessibilityRole="button" accessibilityLabel={`Open order from ${getRestaurantName(item.restaurantId)}`} onPress={() => setSelectedOrder(item)} style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
+            <View style={[styles.icon, { backgroundColor: `${accent}14` }]}><Ionicons name="bag-handle-outline" size={20} color={accent} /></View>
+
             <View style={styles.icon}><Ionicons name="restaurant-outline" size={20} color={colors.success} /></View>
+
             <View style={styles.content}>
               <View style={styles.top}>
                 <Text style={styles.name}>{getRestaurantName(item.restaurantId)}</Text>
                 <Text style={styles.total}>₪{calculateTotal(item.products).toFixed(2)}</Text>
               </View>
               <Text style={styles.items}>{describeProducts(item.products)}</Text>
-              <Text style={styles.date}>Preparing · {formatDate(item.createdAt)}</Text>
+              <View style={styles.statusRow}><View style={styles.cardStatusDot} /><Text style={styles.date}>Preparing</Text><Text style={styles.dateSeparator}>•</Text><Text style={styles.orderTime}>{formatDate(item.createdAt)}</Text></View>
             </View>
             <Ionicons name="chevron-forward" size={21} color={colors.textSubtle} />
           </Pressable>
@@ -172,7 +179,7 @@ export default function OrdersScreen() {
               })}
               <View style={styles.detailSummary}><View style={styles.summaryRow}><Text style={styles.summaryLabel}>Items</Text><Text style={styles.summaryValue}>₪{Math.max(0, calculateTotal(selectedOrder?.products) - 12).toFixed(2)}</Text></View><View style={styles.summaryRow}><Text style={styles.summaryLabel}>Delivery</Text><Text style={styles.summaryValue}>₪12.00</Text></View><View style={styles.summaryDivider} /><View style={styles.summaryRow}><Text style={styles.summaryTotal}>Total</Text><Text style={styles.summaryTotal}>₪{calculateTotal(selectedOrder?.products).toFixed(2)}</Text></View></View>
             </ScrollView>
-            <AppButton title={hiddenOrderIds.includes(selectedOrder?.id) ? 'Show order again' : 'Hide order'} variant="secondary" onPress={hiddenOrderIds.includes(selectedOrder?.id) ? showSelectedOrderAgain : hideSelectedOrder} />
+            <AppButton title={selectedOrder?.isHidden ? 'Show order again' : 'Hide order'} variant="secondary" loading={updatingVisibility} onPress={() => updateSelectedOrderVisibility(!selectedOrder?.isHidden)} />
             <AppButton title="Delete order permanently" variant="danger" loading={deleting} onPress={confirmDeleteOrder} style={styles.deleteButton} />
           </View>
         </View>
@@ -183,12 +190,22 @@ export default function OrdersScreen() {
 
 const styles = StyleSheet.create({
   screen: { paddingTop: 0 },
-  list: { paddingTop: spacing.lg, paddingBottom: spacing.xxl },
+  list: { paddingTop: spacing.xl, paddingBottom: spacing.xxxl },
   emptyList: { flexGrow: 1 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.xl },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: spacing.xl },
+  eyebrow: { color: colors.primary, fontSize: 11, lineHeight: 15, fontWeight: '900', letterSpacing: 1.6, marginBottom: spacing.xs },
   title: { ...typography.screenTitle },
-  subtitle: { ...typography.caption, marginTop: spacing.xs },
+  subtitle: { ...typography.caption, marginTop: spacing.xs, maxWidth: 230 },
   logout: { minHeight: 42, paddingHorizontal: spacing.lg },
+
+  orderTabs: { flexDirection: 'row', gap: spacing.xs, padding: 4, backgroundColor: '#EAECF0', borderRadius: radii.md, marginBottom: spacing.xl },
+  orderTab: { flex: 1, minHeight: 44, flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center', borderRadius: radii.sm },
+  orderTabText: { color: colors.textMuted, fontWeight: '800' },
+  orderTabTextActive: { color: colors.white },
+  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.lg, marginBottom: spacing.md, borderWidth: 1, borderColor: '#EAECF0', ...shadows.card },
+  cardPressed: { opacity: 0.75, transform: [{ scale: 0.99 }] },
+  icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
+
   orderTabs: { flexDirection: 'row', gap: spacing.sm, padding: 4, backgroundColor: colors.surface, borderRadius: radii.md, marginBottom: spacing.lg, ...shadows.card },
   orderTab: { flex: 1, minHeight: 44, flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center', borderRadius: radii.sm },
   orderTabText: { color: colors.textMuted, fontWeight: '800' },
@@ -196,12 +213,17 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.lg, marginBottom: spacing.md, ...shadows.card },
   cardPressed: { opacity: 0.75, transform: [{ scale: 0.99 }] },
   icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EAF8F1', alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
+
   content: { flex: 1 },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   name: { fontSize: 17, fontWeight: '800', color: colors.text, flex: 1 },
   total: { fontSize: 16, fontWeight: '800', color: colors.text },
-  items: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm },
-  date: { ...typography.caption, color: colors.success, fontWeight: '700', marginTop: spacing.md },
+  items: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs },
+  statusRow: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm },
+  cardStatusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.success, marginRight: spacing.xs },
+  date: { ...typography.caption, color: colors.success, fontWeight: '800' },
+  dateSeparator: { ...typography.caption, color: colors.textSubtle, marginHorizontal: spacing.xs },
+  orderTime: { ...typography.caption, color: colors.textMuted },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xxxl },
   emptyTitle: { ...typography.sectionTitle, marginTop: spacing.lg },
   emptyText: { ...typography.body, color: colors.textMuted, textAlign: 'center', marginTop: spacing.sm },

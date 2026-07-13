@@ -184,6 +184,7 @@ const memoryStore = {
                 quantity: 2
             }
         ],
+        isHidden: false,
         createdAt: new Date('2026-06-20T14:00:00.000Z').toISOString()
     },
     {
@@ -196,6 +197,7 @@ const memoryStore = {
                 quantity: 1
             }
         ],
+        isHidden: false,
         createdAt: new Date('2026-06-20T15:00:00.000Z').toISOString()
     }
     ]
