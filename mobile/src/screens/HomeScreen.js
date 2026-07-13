@@ -8,9 +8,13 @@ import { usePreferences } from '../context/PreferencesContext';
 import { getRestaurants } from '../services/api';
 import { colors, radii, shadows, spacing, typography } from '../theme';
 import { PRODUCTS } from '../data/catalog';
+const { filterProducts, filterRestaurants } = require('../utils/catalogFilters');
+
+const CATEGORIES = ['All', 'Italian', 'Japanese', 'Burgers', 'Healthy'];
 
 export default function HomeScreen({ navigation }) {
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('All');
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -41,21 +45,20 @@ export default function HomeScreen({ navigation }) {
     loadRestaurants();
   }, [userToken]);
 
-  const restaurantResults = useMemo(() => {
-    return restaurants.filter((restaurant) => 
-      `${restaurant.name} ${restaurant.description || ''}`.toLowerCase().includes(normalizedQuery)
-    );
-  }, [restaurants, normalizedQuery]);
+  const restaurantResults = useMemo(
+    () => filterRestaurants(restaurants, normalizedQuery, category),
+    [restaurants, normalizedQuery, category],
+  );
 
   const productResults = useMemo(() => {
     if (!normalizedQuery) return [];
-    return PRODUCTS
-      .filter((product) => `${product.name} ${product.description || ''}`.toLowerCase().includes(normalizedQuery))
+    const allowedRestaurantIds = filterRestaurants(restaurants, '', category).map((restaurant) => restaurant.id);
+    return filterProducts(PRODUCTS, normalizedQuery, allowedRestaurantIds)
       .map((product) => ({
         ...product,
         restaurant: restaurants.find((restaurant) => String(restaurant.id) === String(product.restaurantId)),
       }));
-  }, [restaurants, normalizedQuery]);
+  }, [restaurants, normalizedQuery, category]);
 
   const openRestaurant = (restaurant) => navigation.navigate('RestaurantDetails', {
     restaurantId: restaurant.id,
@@ -83,15 +86,23 @@ export default function HomeScreen({ navigation }) {
               </Text>
             </View>
           </View>
-          {user?.image ? (
-            <Image source={{ uri: user.image }} style={styles.avatar} />
-          ) : (
-            <View style={[styles.avatar, styles.fallback, { backgroundColor: `${accent}20` }]}>
-              <Text style={{ color: accent, fontWeight: '900' }}>
-                {(user?.username || 'U')[0].toUpperCase()}
-              </Text>
-            </View>
-          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open my profile"
+            onPress={() => navigation.navigate('ProfileTab')}
+            hitSlop={10}
+            style={({ pressed }) => [styles.profileButton, pressed && styles.profilePressed]}
+          >
+            {user?.image ? (
+              <Image source={{ uri: user.image }} style={styles.avatar} />
+            ) : (
+              <View style={[styles.avatar, styles.fallback, { backgroundColor: `${accent}20` }]}>
+                <Text style={{ color: accent, fontWeight: '900' }}>
+                  {(user?.username || 'U')[0].toUpperCase()}
+                </Text>
+              </View>
+            )}
+          </Pressable>
         </View>
 
         <Text style={styles.title}>What are you craving?</Text>
@@ -101,6 +112,19 @@ export default function HomeScreen({ navigation }) {
           onChangeText={setQuery} 
           style={styles.search} 
         />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categories} keyboardShouldPersistTaps="handled">
+          {CATEGORIES.map((option) => (
+            <Pressable
+              key={option}
+              accessibilityRole="button"
+              accessibilityState={{ selected: category === option }}
+              onPress={() => setCategory(option)}
+              style={[styles.categoryChip, category === option && { backgroundColor: accent, borderColor: accent }]}
+            >
+              <Text style={[styles.categoryText, category === option && styles.categoryTextSelected]}>{option}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
 
         {loading ? (
           <View style={styles.center}>
@@ -178,9 +202,15 @@ const styles = StyleSheet.create({
   location: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xs, maxWidth: 270 },
   locationText: { fontSize: 13, fontWeight: '700', flexShrink: 1 },
   avatar: { width: 46, height: 46, borderRadius: 23 },
+  profileButton: { borderRadius: 25 },
+  profilePressed: { opacity: 0.65, transform: [{ scale: 0.95 }] },
   fallback: { alignItems: 'center', justifyContent: 'center' },
   title: { ...typography.screenTitle, marginTop: spacing.xl, marginBottom: spacing.lg },
   search: { marginBottom: spacing.md },
+  categories: { gap: spacing.sm, paddingBottom: spacing.lg },
+  categoryChip: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  categoryText: { color: colors.textMuted, fontWeight: '700' },
+  categoryTextSelected: { color: colors.white },
   resultsSection: { marginBottom: spacing.lg },
   section: { ...typography.sectionTitle, marginBottom: spacing.md },
   list: { paddingRight: spacing.lg, paddingBottom: spacing.xxl },
