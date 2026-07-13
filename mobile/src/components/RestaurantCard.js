@@ -13,7 +13,7 @@ const DEFAULT_IMAGES = [
 ];
 
 const getRestaurantImage = (name = "", id = "0") => {
-  const lowercase = name.toLowerCase();
+  const lowercase = String(name ?? '').toLowerCase();
   if (lowercase.includes("pizza")) return DEFAULT_IMAGES[0];
   if (lowercase.includes("burger") || lowercase.includes("palace") || lowercase.includes("meat")) return DEFAULT_IMAGES[1];
   if (lowercase.includes("salad") || lowercase.includes("green") || lowercase.includes("vegan") || lowercase.includes("bowl")) return DEFAULT_IMAGES[2];
@@ -21,13 +21,13 @@ const getRestaurantImage = (name = "", id = "0") => {
   if (lowercase.includes("mex") || lowercase.includes("taco") || lowercase.includes("spicy")) return DEFAULT_IMAGES[5];
   
   // fallback using ID as seed
-  const numId = parseInt(id.replace(/\D/g, "")) || 0;
+  const numId = parseInt(String(id ?? '').replace(/\D/g, "")) || 0;
   const index = numId % DEFAULT_IMAGES.length;
   return DEFAULT_IMAGES[index];
 };
 
 export default function RestaurantCard({ restaurant, onPress }) {
-  const imageUrl = getRestaurantImage(restaurant.name, restaurant.id);
+  const imageUrl = getRestaurantImage(restaurant?.name, restaurant?.id);
   
   return (
     <Pressable 
@@ -46,11 +46,11 @@ export default function RestaurantCard({ restaurant, onPress }) {
         </View>
       </View>
       <View style={styles.content}>
-        <Text style={styles.name}>{restaurant.name}</Text>
-        <Text numberOfLines={2} style={styles.description}>{restaurant.description}</Text>
+        <Text style={styles.name}>{restaurant?.name || 'Restaurant'}</Text>
+        <Text numberOfLines={2} style={styles.description}>{restaurant?.description || ''}</Text>
         <View style={styles.meta}>
           <Ionicons name="location-outline" size={15} color={colors.textMuted} />
-          <Text style={styles.address}>{restaurant.address}</Text>
+          <Text style={styles.address}>{restaurant?.address || ''}</Text>
         </View>
       </View>
     </Pressable>
