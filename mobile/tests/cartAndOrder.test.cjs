@@ -182,10 +182,10 @@ test('WOLT-670: replaceCart replaces the entire cart', () => {
 });
 
 // ==========================================
-// 2. WOLT-682: ORDER SUBMISSION TESTS
+// 2. WOLT-682: ORDER SUBMISSION TESTS (MOCKED FETCH)
 // ==========================================
 
-test('WOLT-685 & WOLT-687: createOrder sends correct payload and headers', async () => {
+test('WOLT-685 & WOLT-687: createOrder sends correct payload and headers (Mocked)', async () => {
   const api = loadApi();
   
   // Mock global fetch
@@ -221,7 +221,7 @@ test('WOLT-685 & WOLT-687: createOrder sends correct payload and headers', async
   }
 });
 
-test('WOLT-689: createOrder handles API error response correctly', async () => {
+test('WOLT-689: createOrder handles API error response correctly (Mocked)', async () => {
   const api = loadApi();
   
   const originalFetch = global.fetch;
@@ -245,4 +245,81 @@ test('WOLT-689: createOrder handles API error response correctly', async () => {
   } finally {
     global.fetch = originalFetch;
   }
+});
+
+// ==========================================
+// 3. INTEGRATION TESTS (REAL BACKEND & DB)
+// ==========================================
+
+test('WOLT-682 E2E: Real integration order submission and DB retrieval', async () => {
+  const api = loadApi();
+  
+  // Verify if local backend server is up on port 3000
+  let serverRunning = false;
+  try {
+    const res = await fetch('http://localhost:3000/api/restaurants');
+    if (res.ok) {
+      serverRunning = true;
+    }
+  } catch (e) {
+    // Server is offline or inaccessible
+  }
+
+  if (!serverRunning) {
+    console.log('   [Skipping E2E Integration Test] Local API server at http://localhost:3000 is not running.');
+    return;
+  }
+
+  const username = `mobile_e2e_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+  const password = 'StrongPass123!';
+
+  // 1. Register a new user
+  const registerRes = await fetch('http://localhost:3000/api/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username,
+      password,
+      fullName: 'Mobile Integration Tester',
+      phone: '0501112222',
+      address: 'Mobile E2E Lane 5'
+    })
+  });
+  
+  assert.equal(registerRes.status, 201);
+
+  // 2. Log in that user to get the JWT token
+  const loginRes = await fetch('http://localhost:3000/api/tokens', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password })
+  });
+  
+  assert.equal(loginRes.status, 200);
+  const loginData = await loginRes.json();
+  assert.ok(loginData.token);
+  const token = loginData.token;
+
+  // 3. Place an order using the mobile api.js service function
+  const orderData = {
+    restaurantId: '1',
+    products: [{ id: 'p1', quantity: 3 }]
+  };
+  
+  const createdOrder = await api.createOrder(orderData, token);
+  assert.ok(createdOrder);
+  assert.equal(createdOrder.restaurantId, '1');
+  assert.equal(createdOrder.products.length, 1);
+  assert.equal(createdOrder.products[0].id, 'p1');
+  assert.equal(createdOrder.products[0].quantity, 3);
+  assert.ok(createdOrder.id); // verified ID generation
+
+  // 4. Retrieve orders via api.js to ensure the order resides in MongoDB and matches
+  const ordersList = await api.getOrders(token);
+  assert.ok(Array.isArray(ordersList));
+  assert.equal(ordersList.length, 1);
+  assert.equal(ordersList[0].id, createdOrder.id);
+  assert.equal(ordersList[0].restaurantId, '1');
+  assert.equal(ordersList[0].products[0].id, 'p1');
+  assert.equal(ordersList[0].products[0].quantity, 3);
 });
