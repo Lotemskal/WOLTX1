@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import RestaurantCard from '../components/RestaurantCard';
 import { AppButton, AppInput, Screen } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
-import { getRestaurants, searchBackend } from '../services/api';
+import { createRestaurant, deleteRestaurant, getRestaurants, searchBackend, updateRestaurant } from '../services/api';
 import { colors, radii, shadows, spacing, typography } from '../theme';
 import { PRODUCTS } from '../data/catalog';
 const { filterProducts, filterRestaurants } = require('../utils/catalogFilters');
@@ -22,8 +22,21 @@ export default function HomeScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [apiResults, setApiResults] = useState([]);
   const [searchError, setSearchError] = useState('');
+  
+  // Management States
+  const [manageModalVisible, setManageModalVisible] = useState(false);
+  const [editingRestaurant, setEditingRestaurant] = useState(null);
+  const [formName, setFormName] = useState('');
+  const [formDescription, setFormDescription] = useState('');
+  const [formAddress, setFormAddress] = useState('');
+  const [formPhone, setFormPhone] = useState('');
+  const [formCategory, setFormCategory] = useState('Italian');
+  const [formErrors, setFormErrors] = useState({});
+  const [actionError, setActionError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
   const { user, userToken } = useAuth();
-  const { accent } = usePreferences();
+  const { accent, managementMode } = usePreferences();
   const normalizedQuery = query.trim().toLowerCase();
 
   const loadRestaurants = async (isRefreshing = false) => {
@@ -126,6 +139,90 @@ export default function HomeScreen({ navigation }) {
     restaurantName: restaurant.name,
   });
 
+  const validateForm = () => {
+    const errors = {};
+    if (!formName.trim()) errors.name = 'Name is required.';
+    if (!formAddress.trim()) errors.address = 'Address is required.';
+    if (!formPhone.trim()) errors.phone = 'Phone number is required.';
+    else if (!/^\d{9,10}$/.test(formPhone.trim())) errors.phone = 'Phone must be a valid 9 or 10 digit number.';
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSaveRestaurant = async () => {
+    if (!validateForm()) return;
+    setSubmitting(true);
+    setActionError('');
+    try {
+      const restaurantData = {
+        name: formName.trim(),
+        description: formDescription.trim(),
+        address: formAddress.trim(),
+        phone: formPhone.trim(),
+        category: formCategory,
+      };
+
+      if (editingRestaurant) {
+        await updateRestaurant(editingRestaurant.id, restaurantData, userToken);
+      } else {
+        await createRestaurant(restaurantData, userToken);
+      }
+
+      setManageModalVisible(false);
+      loadRestaurants(); // Refresh list
+    } catch (err) {
+      setActionError(err.message || 'Operation failed. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDeleteRestaurant = (restaurant) => {
+    Alert.alert(
+      'Delete Restaurant?',
+      `Are you sure you want to permanently delete "${restaurant.name}"? This will also affect its menu items.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteRestaurant(restaurant.id, userToken);
+              loadRestaurants();
+            } catch (err) {
+              Alert.alert('Error deleting restaurant', err.message);
+            }
+          }
+        }
+      ]
+    );
+  };
+
+  const triggerCreate = () => {
+    setEditingRestaurant(null);
+    setFormName('');
+    setFormDescription('');
+    setFormAddress('');
+    setFormPhone('');
+    setFormCategory('Italian');
+    setFormErrors({});
+    setActionError('');
+    setManageModalVisible(true);
+  };
+
+  const triggerEdit = (restaurant) => {
+    setEditingRestaurant(restaurant);
+    setFormName(restaurant.name || '');
+    setFormDescription(restaurant.description || '');
+    setFormAddress(restaurant.address || '');
+    setFormPhone(restaurant.phone || '');
+    setFormCategory(restaurant.category || 'Italian');
+    setFormErrors({});
+    setActionError('');
+    setManageModalVisible(true);
+  };
+
   return (
     <Screen contentStyle={styles.screen}>
       <ScrollView 
@@ -165,12 +262,22 @@ export default function HomeScreen({ navigation }) {
         </View>
 
         <Text style={styles.title}>What are you craving?</Text>
+        
+        {managementMode && (
+          <AppButton 
+            title="＋ Add New Restaurant" 
+            onPress={triggerCreate} 
+            style={styles.addRestaurantBtn} 
+          />
+        )}
+
         <AppInput 
           placeholder="Search restaurants or food" 
           value={query} 
           onChangeText={setQuery} 
           style={styles.search} 
         />
+        
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categories} keyboardShouldPersistTaps="handled">
           {CATEGORIES.map((option) => (
             <Pressable
@@ -253,7 +360,12 @@ export default function HomeScreen({ navigation }) {
                   keyExtractor={(item) => item.id}
                   renderItem={({ item }) => (
                     <View style={styles.cardWrap}>
-                      <RestaurantCard restaurant={item} onPress={() => openRestaurant(item)} />
+                      <RestaurantCard 
+                        restaurant={item} 
+                        onPress={() => openRestaurant(item)} 
+                        onEdit={managementMode ? () => triggerEdit(item) : undefined}
+                        onDelete={managementMode ? () => handleDeleteRestaurant(item) : undefined}
+                      />
                     </View>
                   )}
                   contentContainerStyle={styles.list}
@@ -265,6 +377,96 @@ export default function HomeScreen({ navigation }) {
           </>
         )}
       </ScrollView>
+
+      {/* Restaurant management modal */}
+      <Modal
+        visible={manageModalVisible}
+        transparent
+        animationType="slide"
+        statusBarTranslucent
+        onRequestClose={() => setManageModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled">
+            <View style={styles.modalSheet}>
+              <View style={styles.sheetHandle} />
+              <Text style={styles.modalTitle}>
+                {editingRestaurant ? 'Edit Restaurant' : 'Add New Restaurant'}
+              </Text>
+              
+              {actionError ? (
+                <View style={styles.modalError}>
+                  <Text style={styles.modalErrorText}>{actionError}</Text>
+                </View>
+              ) : null}
+
+              <AppInput
+                label="Restaurant Name"
+                placeholder="e.g. Pizza Palace"
+                value={formName}
+                onChangeText={setFormName}
+                error={formErrors.name}
+              />
+              <AppInput
+                label="Description"
+                placeholder="e.g. Authentic wood-fired pizza and pasta"
+                value={formDescription}
+                onChangeText={setFormDescription}
+                error={formErrors.description}
+              />
+              <AppInput
+                label="Address"
+                placeholder="e.g. 123 Main St, Tel Aviv"
+                value={formAddress}
+                onChangeText={setFormAddress}
+                error={formErrors.address}
+              />
+              <AppInput
+                label="Phone Number"
+                placeholder="e.g. 0501234567"
+                value={formPhone}
+                onChangeText={setFormPhone}
+                error={formErrors.phone}
+                keyboardType="phone-pad"
+              />
+
+              <Text style={styles.label}>Category</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryPicker}>
+                {CATEGORIES.filter(c => c !== 'All').map((cat) => (
+                  <Pressable
+                    key={cat}
+                    onPress={() => setFormCategory(cat)}
+                    style={[
+                      styles.categoryPickerChip,
+                      formCategory === cat && { backgroundColor: accent, borderColor: accent }
+                    ]}
+                  >
+                    <Text style={[styles.categoryPickerText, formCategory === cat && styles.categoryPickerTextSelected]}>
+                      {cat}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <View style={styles.modalActions}>
+                <AppButton
+                  title={editingRestaurant ? 'Save Changes' : 'Create Restaurant'}
+                  loading={submitting}
+                  onPress={handleSaveRestaurant}
+                  style={styles.modalSubmitBtn}
+                />
+                <AppButton
+                  title="Cancel"
+                  variant="secondary"
+                  disabled={submitting}
+                  onPress={() => setManageModalVisible(false)}
+                  style={styles.modalCancelBtn}
+                />
+              </View>
+            </View>
+          </ScrollView>
+        </View>
+      </Modal>
     </Screen>
   );
 }
@@ -280,6 +482,7 @@ const styles = StyleSheet.create({
   profilePressed: { opacity: 0.65, transform: [{ scale: 0.95 }] },
   fallback: { alignItems: 'center', justifyContent: 'center' },
   title: { ...typography.screenTitle, marginTop: spacing.xl, marginBottom: spacing.lg },
+  addRestaurantBtn: { marginBottom: spacing.md, alignSelf: 'stretch' },
   search: { marginBottom: spacing.md },
   categories: { gap: spacing.sm, paddingBottom: spacing.lg },
   categoryChip: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
@@ -301,5 +504,22 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xxl },
   loadingText: { marginTop: spacing.md, color: colors.textMuted, fontWeight: '600' },
   errorText: { color: colors.error, fontWeight: '600', marginBottom: spacing.md, textAlign: 'center' },
-  retryBtn: { minWidth: 120 }
+  retryBtn: { minWidth: 120 },
+  
+  // Modal styles
+  modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16,24,40,0.55)' },
+  modalScroll: { flexGrow: 1, justifyContent: 'flex-end' },
+  modalSheet: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: spacing.xl, paddingBottom: spacing.xxl, elevation: 20 },
+  sheetHandle: { width: 44, height: 5, borderRadius: 3, backgroundColor: colors.border, alignSelf: 'center', marginBottom: spacing.xl },
+  modalTitle: { ...typography.sectionTitle, fontSize: 24, marginBottom: spacing.lg },
+  modalError: { padding: spacing.md, borderRadius: radii.sm, backgroundColor: colors.errorSoft, marginBottom: spacing.md },
+  modalErrorText: { color: colors.error, fontWeight: '600' },
+  label: { fontSize: 14, fontWeight: '800', color: colors.textMuted, marginBottom: spacing.sm, marginTop: spacing.sm },
+  categoryPicker: { gap: spacing.sm, paddingBottom: spacing.md, marginTop: spacing.xs },
+  categoryPickerChip: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  categoryPickerText: { color: colors.textMuted, fontWeight: '700', fontSize: 13 },
+  categoryPickerTextSelected: { color: colors.white },
+  modalActions: { marginTop: spacing.xl, gap: spacing.sm },
+  modalSubmitBtn: { alignSelf: 'stretch' },
+  modalCancelBtn: { alignSelf: 'stretch' }
 });

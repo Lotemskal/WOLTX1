@@ -159,3 +159,79 @@ export async function searchBackend(query, token) {
 export async function deleteOrder(orderId, token) {
   return apiRequest(`/api/orders/${orderId}`, 'DELETE', null, token);
 }
+
+/**
+ * Create a new restaurant.
+ * @param {object} restaurantData 
+ * @param {string} token 
+ * @returns {Promise<object>}
+ */
+export async function createRestaurant(restaurantData, token) {
+  return apiRequest('/api/restaurants', 'POST', restaurantData, token);
+}
+
+/**
+ * Update restaurant details.
+ * @param {string} id 
+ * @param {object} restaurantData 
+ * @param {string} token 
+ * @returns {Promise<object>}
+ */
+export async function updateRestaurant(id, restaurantData, token) {
+  return apiRequest(`/api/restaurants/${id}`, 'PATCH', restaurantData, token);
+}
+
+/**
+ * Delete a restaurant permanently.
+ * @param {string} id 
+ * @param {string} token 
+ * @returns {Promise<object>}
+ */
+export async function deleteRestaurant(id, token) {
+  return apiRequest(`/api/restaurants/${id}`, 'DELETE', null, token);
+}
+
+/**
+ * Create a new product for a restaurant.
+ * @param {string} restaurantId 
+ * @param {object} productData 
+ * @param {string} token 
+ * @returns {Promise<object>}
+ */
+export async function createProduct(restaurantId, productData, token) {
+  return apiRequest(`/api/restaurants/${restaurantId}/products`, 'POST', productData, token);
+}
+
+/**
+ * Update details of a menu product.
+ * @param {string} restaurantId 
+ * @param {string} productId 
+ * @param {object} productData 
+ * @param {string} token 
+ * @returns {Promise<object>}
+ */
+export async function updateProduct(restaurantId, productId, productData, token) {
+  return apiRequest(`/api/restaurants/${restaurantId}/products/${productId}`, 'PATCH', productData, token);
+}
+
+/**
+ * Delete a menu product permanently.
+ * @param {string} restaurantId 
+ * @param {string} productId 
+ * @param {string} token 
+ * @returns {Promise<object>}
+ */
+export async function deleteProduct(restaurantId, productId, token) {
+  return apiRequest(`/api/restaurants/${restaurantId}/products/${productId}`, 'DELETE', null, token);
+}
+
+/**
+ * Update details/products/quantities of an order.
+ * @param {string} orderId 
+ * @param {object} orderData 
+ * @param {string} token 
+ * @returns {Promise<object>}
+ */
+export async function updateOrder(orderId, orderData, token) {
+  return apiRequest(`/api/orders/${orderId}`, 'PATCH', orderData, token);
+}

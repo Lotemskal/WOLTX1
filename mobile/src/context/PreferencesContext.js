@@ -6,5 +6,13 @@ export const ACCENTS = [
   { name: 'Sunset orange', value: '#E76F3C' },
 ];
 const PreferencesContext = createContext(null);
-export function PreferencesProvider({ children }) { const [accent, setAccent] = useState(ACCENTS[0].value); return <PreferencesContext.Provider value={{ accent, setAccent }}>{children}</PreferencesContext.Provider>; }
+export function PreferencesProvider({ children }) {
+  const [accent, setAccent] = useState(ACCENTS[0].value);
+  const [managementMode, setManagementMode] = useState(false);
+  return (
+    <PreferencesContext.Provider value={{ accent, setAccent, managementMode, setManagementMode }}>
+      {children}
+    </PreferencesContext.Provider>
+  );
+}
 export const usePreferences = () => useContext(PreferencesContext);
