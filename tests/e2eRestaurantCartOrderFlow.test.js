@@ -1,7 +1,7 @@
 const request = require('supertest');
-
 const app = require('../src/app');
 const memoryStore = require('../src/data/memoryStore');
+const User = require('../src/models/userModel');
 
 //This test checks the full restaurant and order flow.
 //It creates a new test user, logs in, creates a restaurant, adds a product to the restaurant menu, loads the restaurant menu, calculates the expected cart total, places an order with quantity 2, and then checks that the order appears in the user's previous orders.
@@ -30,6 +30,13 @@ describe('E2E restaurant, menu, cart, and order flow', () => {
 
     expect(registration.status).toBe(201);
 
+    // Secure promotion of the E2E user to admin directly in the database
+    await User.updateOne({ username: userData.username }, { isAdmin: true });
+    const memUser = memoryStore.users.find(u => u.username === userData.username);
+    if (memUser) {
+      memUser.isAdmin = true;
+    }
+
     const login = await request(app)
       .post('/api/tokens')
       .send({
@@ -42,6 +49,7 @@ describe('E2E restaurant, menu, cart, and order flow', () => {
 
     const restaurantCreation = await request(app)
       .post('/api/restaurants')
+      .set('Authorization', `Bearer ${login.body.token}`)
       .send({
         name: 'E2E Pizza',
         address: 'Flow Avenue 10',
@@ -63,6 +71,7 @@ describe('E2E restaurant, menu, cart, and order flow', () => {
 
     const productCreation = await request(app)
       .post(`${restaurantCreation.headers.location}/products`)
+      .set('Authorization', `Bearer ${login.body.token}`)
       .send({
         name: 'Margherita Slice',
         description: 'A product used by the full order flow test',

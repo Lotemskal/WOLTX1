@@ -76,7 +76,7 @@ async function createUser(userData) {
     address,
     image,
     imagePosition: normalizeImagePosition(imagePosition),
-    isAdmin: userData.isAdmin || username.toLowerCase().includes('admin') || username.toLowerCase().includes('tester') || false
+    isAdmin: false
   });
 
   const savedUser = await userRepository.createUser(newUser);

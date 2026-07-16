@@ -1,6 +1,9 @@
 const request = require('supertest');
-
 const app = require('../src/app');
+const jwt = require('../src/utils/jwt');
+
+const adminToken = jwt.sign({ userId: 'admin1', username: 'admin', isAdmin: true });
+const userToken = jwt.sign({ userId: 'user1', username: 'user', isAdmin: false });
 
 const RESTAURANT_ID = '606802c5-246c-4b87-af76-b78d0aee3932';
 const PRODUCT_ID = 'f1db1681-6444-4e5b-b654-c62b80b0a7f8';
@@ -72,7 +75,9 @@ describe('Product endpoints', () => {
   });
 
   test('GET product by id returns product details', async () => {
-    const response = await request(app).get(`${baseUrl}/${PRODUCT_ID}`);
+    const response = await request(app)
+      .get(`${baseUrl}/${PRODUCT_ID}`)
+      .set('Authorization', 'Bearer ' + userToken);
     expect(response.status).toBe(200);
     expect(response.body).toHaveProperty('id', PRODUCT_ID);
     expect(response.body).toMatchObject({
@@ -82,9 +87,10 @@ describe('Product endpoints', () => {
     });
   });
 
-  test('POST product adds a new product', async () => {
+  test('POST product adds a new product (Admin)', async () => {
     const response = await request(app)
       .post(baseUrl)
+      .set('Authorization', 'Bearer ' + adminToken)
       .send({
         name: 'Burger',
         priceCents: 5500,
@@ -109,35 +115,42 @@ describe('Product endpoints', () => {
     );
   });
 
-  test('POST product defaults isAvailable to true', async () => {
+  test('POST product defaults isAvailable to true (Admin)', async () => {
     const response = await request(app)
       .post(baseUrl)
+      .set('Authorization', 'Bearer ' + adminToken)
       .send({
         name: 'Salad',
         priceCents: 2500
       });
 
     expect(response.status).toBe(201);
-    const createdProduct = await request(app).get(response.headers.location);
+    const createdProduct = await request(app)
+      .get(response.headers.location)
+      .set('Authorization', 'Bearer ' + userToken);
     expect(createdProduct.body).toHaveProperty('isAvailable', true);
   });
 
-  test('POST product accepts zero as a valid price', async () => {
+  test('POST product accepts zero as a valid price (Admin)', async () => {
     const response = await request(app)
       .post(baseUrl)
+      .set('Authorization', 'Bearer ' + adminToken)
       .send({
         name: 'Free Water',
         priceCents: 0
       });
 
     expect(response.status).toBe(201);
-    const createdProduct = await request(app).get(response.headers.location);
+    const createdProduct = await request(app)
+      .get(response.headers.location)
+      .set('Authorization', 'Bearer ' + userToken);
     expect(createdProduct.body).toHaveProperty('priceCents', 0);
   });
 
-  test('PATCH product updates product details', async () => {
+  test('PATCH product updates product details (Admin)', async () => {
     const response = await request(app)
       .patch(`${baseUrl}/${PRODUCT_ID}`)
+      .set('Authorization', 'Bearer ' + adminToken)
       .send({
         name: 'Pizza Margherita',
         priceCents: 4300
@@ -150,16 +163,19 @@ describe('Product endpoints', () => {
       priceCents: 4300
     });
 
-    const productResponse = await request(app).get(`${baseUrl}/${PRODUCT_ID}`);
+    const productResponse = await request(app)
+      .get(`${baseUrl}/${PRODUCT_ID}`)
+      .set('Authorization', 'Bearer ' + userToken);
     expect(productResponse.body).toMatchObject({
       name: 'Pizza Margherita',
       priceCents: 4300
     });
   });
 
-  test('PATCH product updates description and availability', async () => {
+  test('PATCH product updates description and availability (Admin)', async () => {
     const response = await request(app)
       .patch(`${baseUrl}/${PRODUCT_ID}`)
+      .set('Authorization', 'Bearer ' + adminToken)
       .send({
         description: 'Classic cheese pizza',
         isAvailable: false
@@ -172,8 +188,10 @@ describe('Product endpoints', () => {
     });
   });
 
-  test('DELETE product removes the product', async () => {
-    const response = await request(app).delete(`${baseUrl}/${PRODUCT_ID}`);
+  test('DELETE product removes the product (Admin)', async () => {
+    const response = await request(app)
+      .delete(`${baseUrl}/${PRODUCT_ID}`)
+      .set('Authorization', 'Bearer ' + adminToken);
     expect(response.status).toBe(204);
 
     const afterResponse = await request(app).get(baseUrl);
@@ -181,9 +199,10 @@ describe('Product endpoints', () => {
     expect(afterResponse.body).toHaveLength(0);
   });
 
-  test('POST invalid product returns 400', async () => {
+  test('POST invalid product returns 400 (Admin)', async () => {
     const response = await request(app)
       .post(baseUrl)
+      .set('Authorization', 'Bearer ' + adminToken)
       .send({
         name: '',
         priceCents: -100
@@ -198,36 +217,55 @@ describe('Product endpoints', () => {
     ['decimal price', { name: 'Burger', priceCents: 10.5 }],
     ['text price', { name: 'Burger', priceCents: '1000' }],
     ['non-text name', { name: 123, priceCents: 1000 }]
-  ])('POST product returns 400 for %s', async (_name, body) => {
-    const response = await request(app).post(baseUrl).send(body);
+  ])('POST product returns 400 for %s (Admin)', async (_name, body) => {
+    const response = await request(app)
+      .post(baseUrl)
+      .set('Authorization', 'Bearer ' + adminToken)
+      .send(body);
 
     expect(response.status).toBe(400);
     expect(response.body).toEqual({ error: 'Invalid product data' });
   });
 
-  test('PATCH invalid product data returns 400 without changing the product', async () => {
+  test('PATCH invalid product data returns 400 without changing the product (Admin)', async () => {
     const response = await request(app)
       .patch(`${baseUrl}/${PRODUCT_ID}`)
+      .set('Authorization', 'Bearer ' + adminToken)
       .send({ priceCents: -1 });
 
     expect(response.status).toBe(400);
     expect(response.body).toEqual({ error: 'Invalid product data' });
 
-    const productResponse = await request(app).get(`${baseUrl}/${PRODUCT_ID}`);
+    const productResponse = await request(app)
+      .get(`${baseUrl}/${PRODUCT_ID}`)
+      .set('Authorization', 'Bearer ' + userToken);
     expect(productResponse.body).toHaveProperty('priceCents', 4200);
   });
 
   test.each([
     ['GET menu', 'get', missingRestaurantUrl],
-    ['POST product', 'post', missingRestaurantUrl],
     ['GET product', 'get', `${missingRestaurantUrl}/${PRODUCT_ID}`],
-    ['PATCH product', 'patch', `${missingRestaurantUrl}/${PRODUCT_ID}`],
-    ['DELETE product', 'delete', `${missingRestaurantUrl}/${PRODUCT_ID}`]
   ])('%s returns 404 when the restaurant does not exist', async (_name, method, url) => {
-    const response = await request(app)[method](url).send({
-      name: 'Burger',
-      priceCents: 5500
-    });
+    const response = await request(app)[method](url)
+      .set('Authorization', 'Bearer ' + userToken)
+      .send({
+        name: 'Burger',
+        priceCents: 5500
+      });
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Restaurant not found' });
+  });
+
+  test.each([
+    ['POST product', 'post', missingRestaurantUrl],
+  ])('%s returns 404 when the restaurant does not exist (Admin)', async (_name, method, url) => {
+    const response = await request(app)[method](url)
+      .set('Authorization', 'Bearer ' + adminToken)
+      .send({
+        name: 'Burger',
+        priceCents: 5500
+      });
 
     expect(response.status).toBe(404);
     expect(response.body).toEqual({ error: 'Restaurant not found' });
@@ -235,14 +273,91 @@ describe('Product endpoints', () => {
 
   test.each([
     ['GET', 'get'],
-    ['PATCH', 'patch'],
-    ['DELETE', 'delete']
   ])('%s returns 404 when the product does not exist', async (_name, method) => {
-    const response = await request(app)[method](missingProductUrl).send({
-      name: 'Burger'
-    });
+    const response = await request(app)[method](missingProductUrl)
+      .set('Authorization', 'Bearer ' + userToken)
+      .send({
+        name: 'Burger'
+      });
 
     expect(response.status).toBe(404);
     expect(response.body).toEqual({ error: 'Product not found' });
+  });
+
+  test.each([
+    ['PATCH', 'patch'],
+    ['DELETE', 'delete']
+  ])('%s returns 404 when the product does not exist (Admin)', async (_name, method) => {
+    const response = await request(app)[method](missingProductUrl)
+      .set('Authorization', 'Bearer ' + adminToken)
+      .send({
+        name: 'Burger'
+      });
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Product not found' });
+  });
+
+  // Security Authorization Tests for Products
+  test('POST /api/restaurants/:id/products returns 401 for unauthenticated request', async () => {
+    const response = await request(app)
+      .post(baseUrl)
+      .send({
+        name: 'Burger',
+        priceCents: 5500,
+        isAvailable: true
+      });
+
+    expect(response.status).toBe(401);
+  });
+
+  test('POST /api/restaurants/:id/products returns 403 for non-admin request', async () => {
+    const response = await request(app)
+      .post(baseUrl)
+      .set('Authorization', 'Bearer ' + userToken)
+      .send({
+        name: 'Burger',
+        priceCents: 5500,
+        isAvailable: true
+      });
+
+    expect(response.status).toBe(403);
+    expect(response.body).toHaveProperty('error', 'Forbidden: Admin authorization required');
+  });
+
+  test('PATCH /api/restaurants/:id/products/:pId returns 401 for unauthenticated request', async () => {
+    const response = await request(app)
+      .patch(`${baseUrl}/${PRODUCT_ID}`)
+      .send({
+        name: 'Burger'
+      });
+
+    expect(response.status).toBe(401);
+  });
+
+  test('PATCH /api/restaurants/:id/products/:pId returns 403 for non-admin request', async () => {
+    const response = await request(app)
+      .patch(`${baseUrl}/${PRODUCT_ID}`)
+      .set('Authorization', 'Bearer ' + userToken)
+      .send({
+        name: 'Burger'
+      });
+
+    expect(response.status).toBe(403);
+  });
+
+  test('DELETE /api/restaurants/:id/products/:pId returns 401 for unauthenticated request', async () => {
+    const response = await request(app)
+      .delete(`${baseUrl}/${PRODUCT_ID}`);
+
+    expect(response.status).toBe(401);
+  });
+
+  test('DELETE /api/restaurants/:id/products/:pId returns 403 for non-admin request', async () => {
+    const response = await request(app)
+      .delete(`${baseUrl}/${PRODUCT_ID}`)
+      .set('Authorization', 'Bearer ' + userToken);
+
+    expect(response.status).toBe(403);
   });
 });
