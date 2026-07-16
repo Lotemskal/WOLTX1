@@ -251,7 +251,9 @@ test('WOLT-689: createOrder handles API error response correctly (Mocked)', asyn
 // 3. INTEGRATION TESTS (REAL BACKEND & DB)
 // ==========================================
 
-test('WOLT-682 E2E: Real integration order submission and DB retrieval', async () => {
+const runIntegration = process.env.RUN_INTEGRATION_TESTS === 'true';
+
+test('WOLT-682 E2E: Real integration order submission and DB retrieval', { skip: !runIntegration }, async () => {
   const api = loadApi();
   
   // Verify if local backend server is up on port 3000
@@ -262,64 +264,94 @@ test('WOLT-682 E2E: Real integration order submission and DB retrieval', async (
       serverRunning = true;
     }
   } catch (e) {
-    // Server is offline or inaccessible
+    // Server is offline
   }
 
   if (!serverRunning) {
-    console.log('   [Skipping E2E Integration Test] Local API server at http://localhost:3000 is not running.');
-    return;
+    throw new Error('E2E Integration Test failed: Local API server at http://localhost:3000 is not running, but RUN_INTEGRATION_TESTS=true was specified.');
   }
 
   const username = `mobile_e2e_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
   const password = 'StrongPass123!';
+  let userId = null;
+  let createdOrderId = null;
 
-  // 1. Register a new user
-  const registerRes = await fetch('http://localhost:3000/api/users', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      username,
-      password,
-      fullName: 'Mobile Integration Tester',
-      phone: '0501112222',
-      address: 'Mobile E2E Lane 5'
-    })
-  });
-  
-  assert.equal(registerRes.status, 201);
+  try {
+    // 1. Register a new user
+    const registerRes = await fetch('http://localhost:3000/api/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username,
+        password,
+        fullName: 'Mobile Integration Tester',
+        phone: '0501112222',
+        address: 'Mobile E2E Lane 5'
+      })
+    });
+    
+    assert.equal(registerRes.status, 201);
+    const location = registerRes.headers.get('Location') || registerRes.headers.get('location');
+    userId = location ? location.split('/').pop() : null;
+    assert.ok(userId);
 
-  // 2. Log in that user to get the JWT token
-  const loginRes = await fetch('http://localhost:3000/api/tokens', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password })
-  });
-  
-  assert.equal(loginRes.status, 200);
-  const loginData = await loginRes.json();
-  assert.ok(loginData.token);
-  const token = loginData.token;
+    // 2. Log in that user to get the JWT token
+    const loginRes = await fetch('http://localhost:3000/api/tokens', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    
+    assert.equal(loginRes.status, 200);
+    const loginData = await loginRes.json();
+    assert.ok(loginData.token);
+    const token = loginData.token;
 
-  // 3. Place an order using the mobile api.js service function
-  const orderData = {
-    restaurantId: '1',
-    products: [{ id: 'p1', quantity: 3 }]
-  };
-  
-  const createdOrder = await api.createOrder(orderData, token);
-  assert.ok(createdOrder);
-  assert.equal(createdOrder.restaurantId, '1');
-  assert.equal(createdOrder.products.length, 1);
-  assert.equal(createdOrder.products[0].id, 'p1');
-  assert.equal(createdOrder.products[0].quantity, 3);
-  assert.ok(createdOrder.id); // verified ID generation
+    // 3. Place an order using the mobile api.js service function
+    const orderData = {
+      restaurantId: '1',
+      products: [{ id: 'p1', quantity: 3 }]
+    };
+    
+    const createdOrder = await api.createOrder(orderData, token);
+    assert.ok(createdOrder);
+    assert.equal(createdOrder.restaurantId, '1');
+    assert.equal(createdOrder.products.length, 1);
+    assert.equal(createdOrder.products[0].id, 'p1');
+    assert.equal(createdOrder.products[0].quantity, 3);
+    assert.ok(createdOrder.id);
+    createdOrderId = createdOrder.id;
 
-  // 4. Retrieve orders via api.js to ensure the order resides in MongoDB and matches
-  const ordersList = await api.getOrders(token);
-  assert.ok(Array.isArray(ordersList));
-  assert.equal(ordersList.length, 1);
-  assert.equal(ordersList[0].id, createdOrder.id);
-  assert.equal(ordersList[0].restaurantId, '1');
-  assert.equal(ordersList[0].products[0].id, 'p1');
-  assert.equal(ordersList[0].products[0].quantity, 3);
+    // 4. Retrieve orders via api.js to ensure the order resides in MongoDB and matches
+    const ordersList = await api.getOrders(token);
+    assert.ok(Array.isArray(ordersList));
+    assert.equal(ordersList.length, 1);
+    assert.equal(ordersList[0].id, createdOrder.id);
+    assert.equal(ordersList[0].restaurantId, '1');
+    assert.equal(ordersList[0].products[0].id, 'p1');
+    assert.equal(ordersList[0].products[0].quantity, 3);
+  } finally {
+    // Database Cleanup
+    try {
+      const mongoose = require('mongoose');
+      if (mongoose.connection.readyState === 0) {
+        await mongoose.connect('mongodb://127.0.0.1:27017/wolt', {
+          serverSelectionTimeoutMS: 2000
+        });
+      }
+      const db = mongoose.connection.db;
+      if (userId) {
+        await db.collection('users').deleteOne({ _id: userId });
+        await db.collection('orders').deleteMany({ userId: userId });
+      }
+      if (createdOrderId) {
+        await db.collection('orders').deleteOne({ _id: createdOrderId });
+      }
+      // Cleanup backup by username check
+      await db.collection('users').deleteOne({ username });
+      await mongoose.disconnect();
+    } catch (cleanupError) {
+      console.warn('   [Cleanup Warning] Could not clean up database records directly:', cleanupError.message);
+    }
+  }
 });
