@@ -1,5 +1,3 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,55 +7,6 @@ import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
 import { createRestaurant, deleteRestaurant, getRestaurants, searchBackend, updateRestaurant } from '../services/api';
 import { colors, radii, shadows, spacing, typography } from '../theme';
-
-import { getRestaurants, searchBackend } from '../services/api';
-
-const withRestaurantImage = (restaurant) => ({ ...restaurant, id: restaurant.id || restaurant._id, image: RESTAURANTS.find((item) => item.name === restaurant.name)?.image });
-const withProductImage = (product) => ({ ...product, id: product.id || product._id, restaurantId: product.restaurantId?.id || product.restaurantId?._id || product.restaurantId, price: product.priceCents / 100, image: PRODUCTS.find((item) => item.name === product.name)?.image });
-
-export default function HomeScreen({ navigation }) {
-  const [query, setQuery] = useState('');
-  const { user, userToken } = useAuth();
-  const { accent } = usePreferences();
-  const normalizedQuery = query.trim().toLowerCase();
-
-  const [restaurants, setRestaurants] = useState([]);
-  const [restaurantResults, setRestaurantResults] = useState([]);
-  const [productResults, setProductResults] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    getRestaurants(userToken).then((data) => {
-      if (!active) return;
-      const next = data.map(withRestaurantImage);
-      setRestaurants(next);
-      setRestaurantResults(next);
-      setLoadError('');
-    }).catch((error) => active && setLoadError(error.message)).finally(() => active && setLoading(false));
-    return () => { active = false; };
-  }, [userToken]);
-
-  useEffect(() => {
-    let active = true;
-    if (!normalizedQuery) {
-      setRestaurantResults(restaurants);
-      setProductResults([]);
-      return () => { active = false; };
-    }
-    const timer = setTimeout(() => searchBackend(query, userToken).then((data) => {
-      if (!active) return;
-      const foundRestaurants = data.filter((item) => item.priceCents === undefined && !item.restaurantId).map(withRestaurantImage);
-      const foundProducts = data.filter((item) => item.priceCents !== undefined || item.restaurantId).map(withProductImage).map((product) => ({ ...product, restaurant: restaurants.find((restaurant) => restaurant.id === product.restaurantId) }));
-      setRestaurantResults(foundRestaurants);
-      setProductResults(foundProducts);
-      setLoadError('');
-    }).catch((error) => active && setLoadError(error.message)), 300);
-    return () => { active = false; clearTimeout(timer); };
-  }, [normalizedQuery, query, restaurants, userToken]);
-
-
 import { PRODUCTS } from '../data/catalog';
 const { filterProducts, filterRestaurants } = require('../utils/catalogFilters');
 
@@ -315,7 +264,7 @@ export default function HomeScreen({ navigation }) {
 
         <Text style={styles.title}>What are you craving?</Text>
         
-        {managementMode && (
+        {managementMode && user?.isAdmin === true && (
           <AppButton 
             title="＋ Add New Restaurant" 
             onPress={triggerCreate} 
@@ -442,8 +391,8 @@ export default function HomeScreen({ navigation }) {
                       <RestaurantCard 
                         restaurant={item} 
                         onPress={() => openRestaurant(item)} 
-                        onEdit={managementMode ? () => triggerEdit(item) : undefined}
-                        onDelete={managementMode ? () => handleDeleteRestaurant(item) : undefined}
+                        onEdit={managementMode && user?.isAdmin === true ? () => triggerEdit(item) : undefined}
+                        onDelete={managementMode && user?.isAdmin === true ? () => handleDeleteRestaurant(item) : undefined}
                       />
                     </View>
                   )}

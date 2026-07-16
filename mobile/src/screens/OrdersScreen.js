@@ -10,7 +10,7 @@ import { colors, radii, shadows, spacing, typography } from '../theme';
 import { usePreferences } from '../context/PreferencesContext';
 
 export default function OrdersScreen() {
-  const { logout, userToken } = useAuth();
+  const { user, logout, userToken } = useAuth();
   const { accent, managementMode } = usePreferences();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -384,7 +384,7 @@ export default function OrdersScreen() {
               </View>
             ) : (
               <View style={styles.normalActions}>
-                {managementMode && (
+                {managementMode && user?.isAdmin === true && (
                   <AppButton title="Edit Order Items" variant="secondary" onPress={triggerEditOrder} style={styles.actionBtn} />
                 )}
                 <AppButton title={selectedOrder?.isHidden ? 'Show order again' : 'Hide order'} variant="secondary" loading={updatingVisibility} onPress={() => updateSelectedOrderVisibility(!selectedOrder?.isHidden)} style={styles.actionBtn} />

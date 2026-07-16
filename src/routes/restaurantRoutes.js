@@ -2,6 +2,8 @@ const express = require('express');
 const restaurantController =
   require('../controllers/restaurantController');
 
+const { verifyToken, requireAdmin } = require('../middlewares/authMiddleware');
+
 const router = express.Router();
 
 router.get(
@@ -11,6 +13,8 @@ router.get(
 
 router.post(
   '/restaurants',
+  verifyToken,
+  requireAdmin,
   restaurantController.createRestaurant
 );
 
@@ -21,11 +25,15 @@ router.get(
 
 router.patch(
   '/restaurants/:id',
+  verifyToken,
+  requireAdmin,
   restaurantController.updateRestaurant
 );
 
 router.delete(
   '/restaurants/:id',
+  verifyToken,
+  requireAdmin,
   restaurantController.deleteRestaurant
 );
 

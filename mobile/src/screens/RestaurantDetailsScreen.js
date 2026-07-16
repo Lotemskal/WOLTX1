@@ -38,7 +38,7 @@ export default function RestaurantDetailsScreen({ route, navigation }) {
   const [actionError, setActionError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const { userToken } = useAuth();
+  const { user, userToken } = useAuth();
   const { accent, managementMode } = usePreferences();
 
   // Load restaurant details
@@ -60,7 +60,7 @@ export default function RestaurantDetailsScreen({ route, navigation }) {
       const data = await getRestaurantProducts(restaurantId, userToken);
       if (Array.isArray(data) && data.length > 0) {
         let filtered = data;
-        if (!managementMode) {
+        if (!managementMode || user?.isAdmin !== true) {
           filtered = data.filter((item) => item.isAvailable !== false);
         }
         setMenu(filtered.map(adaptProduct));
@@ -216,8 +216,8 @@ export default function RestaurantDetailsScreen({ route, navigation }) {
               item={item} 
               quantity={items.find((cartItem) => cartItem.id === item.id)?.quantity || 0} 
               onAdd={() => add(item)} 
-              onEdit={managementMode ? () => triggerEdit(item) : undefined}
-              onDelete={managementMode ? () => handleDeleteProduct(item) : undefined}
+              onEdit={managementMode && user?.isAdmin === true ? () => triggerEdit(item) : undefined}
+              onDelete={managementMode && user?.isAdmin === true ? () => handleDeleteProduct(item) : undefined}
             />
           )} 
           ListHeaderComponent={
@@ -230,7 +230,7 @@ export default function RestaurantDetailsScreen({ route, navigation }) {
                   <Text style={styles.noticeText}>✓ {lastAdded}</Text>
                 </View>
               ) : null}
-              {managementMode && (
+              {managementMode && user?.isAdmin === true && (
                 <AppButton 
                   title="＋ Add Menu Item" 
                   onPress={triggerCreate} 
@@ -245,7 +245,7 @@ export default function RestaurantDetailsScreen({ route, navigation }) {
           showsVerticalScrollIndicator={false} 
         />
       )}
-      {itemCount > 0 && !managementMode ? (
+      {itemCount > 0 && (!managementMode || user?.isAdmin !== true) ? (
         <View style={styles.footer}>
           <AppButton 
             title={`View cart (${itemCount}) · ₪${subtotal.toFixed(2)}`} 

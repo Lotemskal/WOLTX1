@@ -30,6 +30,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  isAdmin: {
+    type: Boolean,
+    default: false
+  },
   imagePosition: {
     x: { type: Number, default: 50 },
     y: { type: Number, default: 50 }

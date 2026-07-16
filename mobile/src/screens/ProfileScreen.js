@@ -33,16 +33,18 @@ export default function ProfileScreen() {
           <Ionicons name="call-outline" size={19} color={colors.textMuted} />
           <Text style={styles.detailText}>{user?.phone}</Text>
         </View>
-        <View style={[styles.detail, styles.managementRow]}>
-          <Ionicons name="settings-outline" size={19} color={colors.textMuted} />
-          <Text style={styles.detailText}>Management Mode (Admin)</Text>
-          <Switch
-            value={managementMode}
-            onValueChange={setManagementMode}
-            trackColor={{ false: colors.border, true: accent }}
-            thumbColor={colors.white}
-          />
-        </View>
+        {user?.isAdmin ? (
+          <View style={[styles.detail, styles.managementRow]}>
+            <Ionicons name="settings-outline" size={19} color={colors.textMuted} />
+            <Text style={styles.detailText}>Management Mode (Admin)</Text>
+            <Switch
+              value={managementMode}
+              onValueChange={setManagementMode}
+              trackColor={{ false: colors.border, true: accent }}
+              thumbColor={colors.white}
+            />
+          </View>
+        ) : null}
       </View>
       <Text style={styles.sectionTitle}>Choose your app color</Text>
       <Text style={styles.helper}>Pick the accent that feels most like you.</Text>

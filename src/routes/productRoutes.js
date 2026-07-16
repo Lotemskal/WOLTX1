@@ -6,14 +6,14 @@
  */
 
 const express = require('express');
-const { verifyToken } = require('../middlewares/authMiddleware');
+const { verifyToken, requireAdmin } = require('../middlewares/authMiddleware');
 const router = express.Router();
 const productController = require('../controllers/productController');
 
 router.get('/restaurants/:id/products', productController.getProductsByRestaurant);
-router.post('/restaurants/:id/products', productController.createProductForRestaurant);
+router.post('/restaurants/:id/products', verifyToken, requireAdmin, productController.createProductForRestaurant);
 router.get('/restaurants/:id/products/:pId', verifyToken, productController.getProductById);
-router.patch('/restaurants/:id/products/:pId', productController.updateProduct);
-router.delete('/restaurants/:id/products/:pId', productController.deleteProduct);
+router.patch('/restaurants/:id/products/:pId', verifyToken, requireAdmin, productController.updateProduct);
+router.delete('/restaurants/:id/products/:pId', verifyToken, requireAdmin, productController.deleteProduct);
 
 module.exports = router;
