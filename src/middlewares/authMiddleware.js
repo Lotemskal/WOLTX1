@@ -41,7 +41,18 @@ function requireAuth(req, res, next) {
   next();
 }
 
+function requireAdmin(req, res, next) {
+  if (!req.user || !req.user.userId) {
+    return res.status(401).json({ error: 'Unauthorized: Login required' });
+  }
+  if (req.user.isAdmin !== true) {
+    return res.status(403).json({ error: 'Forbidden: Admin authorization required' });
+  }
+  next();
+}
+
 module.exports = {
   verifyToken,
-  requireAuth
+  requireAuth,
+  requireAdmin
 };

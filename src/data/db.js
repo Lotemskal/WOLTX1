@@ -20,6 +20,7 @@ const seedDB = async () => {
         address: u.address,
         image: u.image || '',
         imagePosition: u.imagePosition || { x: 50, y: 50 },
+        isAdmin: u.isAdmin || false,
         createdAt: u.createdAt || new Date()
       }));
       await User.insertMany(seededUsers);

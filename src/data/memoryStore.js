@@ -12,6 +12,7 @@ const memoryStore = {
             phone: '0501234567',
             address: 'Main Street 1',
             image: '',
+            isAdmin: true,
             createdAt: new Date('2026-06-20T10:00:00.000Z').toISOString()
         }
     ],
