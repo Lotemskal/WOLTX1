@@ -78,14 +78,18 @@ function MainNavigator() {
         tabBarInactiveTintColor: colors.textSubtle,
         tabBarStyle: {
           backgroundColor: colors.surface,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
+          borderTopWidth: 0,
           paddingBottom: spacing.sm,
           paddingTop: spacing.sm,
-          height: 66,
+          height: 70,
+          elevation: 12,
+          shadowColor: '#101828',
+          shadowOffset: { width: 0, height: -3 },
+          shadowOpacity: 0.08,
+          shadowRadius: 12,
         },
         headerShown: false,
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '800', marginTop: 2 },
       })}
     >
       <Tab.Screen

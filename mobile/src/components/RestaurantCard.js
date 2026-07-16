@@ -29,6 +29,10 @@ const getRestaurantImage = (name = "", id = "0") => {
 export default function RestaurantCard({ restaurant, onPress, onEdit, onDelete }) {
   const imageUrl = getRestaurantImage(restaurant?.name, restaurant?.id);
   
+  const imageSource = restaurant?.image
+    ? (typeof restaurant.image === 'string' ? { uri: restaurant.image } : restaurant.image)
+    : { uri: imageUrl };
+
   return (
     <Pressable 
       accessibilityRole="button" 
@@ -36,11 +40,15 @@ export default function RestaurantCard({ restaurant, onPress, onEdit, onDelete }
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.art}>
-        <Image 
-          source={{ uri: imageUrl }} 
-          style={styles.image} 
-          resizeMode="cover" 
-        />
+        {imageSource ? (
+          <Image 
+            source={imageSource} 
+            style={styles.image} 
+            resizeMode="cover" 
+          />
+        ) : (
+          <Ionicons name="restaurant" size={52} color={colors.primary} />
+        )}
         <View style={styles.badge}>
           <Text style={styles.badgeText}>25–35 min</Text>
         </View>
@@ -80,4 +88,5 @@ export default function RestaurantCard({ restaurant, onPress, onEdit, onDelete }
     </Pressable>
   );
 }
-const styles = StyleSheet.create({ card: { backgroundColor: colors.surface, borderRadius: radii.lg, marginBottom: spacing.lg, overflow: 'hidden', ...shadows.card }, pressed: { opacity: 0.88, transform: [{ scale: 0.99 }] }, art: { height: 150, backgroundColor: colors.primarySoft }, image: { width: '100%', height: '100%' }, badge: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, ...shadows.card }, badgeText: { fontSize: 12, fontWeight: '700', color: colors.text }, content: { padding: spacing.lg }, name: { ...typography.sectionTitle, marginBottom: spacing.xs }, description: { ...typography.body, color: colors.textMuted, marginBottom: spacing.md }, meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs }, address: { ...typography.caption, flex: 1 }, adminOverlay: { position: 'absolute', top: spacing.md, left: spacing.md, flexDirection: 'row', gap: spacing.sm }, adminBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(0, 166, 214, 0.9)', alignItems: 'center', justifyContent: 'center', ...shadows.card }, deleteBtn: { backgroundColor: 'rgba(235, 87, 87, 0.9)' } });
+
+const styles = StyleSheet.create({ card: { backgroundColor: colors.surface, borderRadius: radii.lg, marginBottom: spacing.lg, overflow: 'hidden', ...shadows.card }, pressed: { opacity: 0.88, transform: [{ scale: 0.99 }] }, art: { height: 150, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }, image: { width: '100%', height: '100%' }, badge: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, ...shadows.card }, badgeText: { fontSize: 12, fontWeight: '700', color: colors.text }, content: { padding: spacing.lg }, name: { ...typography.sectionTitle, marginBottom: spacing.xs }, description: { ...typography.body, color: colors.textMuted, marginBottom: spacing.md }, meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs }, address: { ...typography.caption, flex: 1 }, adminOverlay: { position: 'absolute', top: spacing.md, left: spacing.md, flexDirection: 'row', gap: spacing.sm }, adminBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(0, 166, 214, 0.9)', alignItems: 'center', justifyContent: 'center', ...shadows.card }, deleteBtn: { backgroundColor: 'rgba(235, 87, 87, 0.9)' } });

@@ -5,16 +5,24 @@ import { AppButton, AppInput, Screen } from '../components/ui';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
-import { createProduct, deleteProduct, getRestaurantProducts, updateProduct } from '../services/api';
+import { createProduct, deleteProduct, getRestaurantProducts, updateProduct, getRestaurantById } from '../services/api';
 import { colors, spacing, typography, radii, shadows } from '../theme';
 import { PRODUCTS } from '../data/catalog';
 
+const adaptProduct = (product) => ({
+  ...product,
+  id: product.id || product._id,
+  price: product.priceCents ? product.priceCents / 100 : (product.price || 0),
+  image: product.image || PRODUCTS.find((item) => item.name === product.name)?.image,
+});
+
 export default function RestaurantDetailsScreen({ route, navigation }) {
-  const { restaurantId = '1', restaurantName = 'Pizza Palace' } = route.params || {};
+  const { restaurantId, restaurantName = 'Restaurant' } = route.params || {};
   const { items, addItem, replaceCart, itemCount, subtotal } = useCart();
   const [lastAdded, setLastAdded] = useState('');
   
   // States
+  const [restaurant, setRestaurant] = useState({ name: restaurantName });
   const [menu, setMenu] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -33,17 +41,29 @@ export default function RestaurantDetailsScreen({ route, navigation }) {
   const { userToken } = useAuth();
   const { accent, managementMode } = usePreferences();
 
+  // Load restaurant details
+  useEffect(() => {
+    let active = true;
+    getRestaurantById(restaurantId, userToken)
+      .then((data) => {
+        if (active) setRestaurant(data);
+      })
+      .catch((err) => console.warn("Failed fetching restaurant detail:", err));
+    return () => { active = false; };
+  }, [restaurantId, userToken]);
+
+  // Load menu items
   const loadProducts = async () => {
     setLoading(true);
     setError('');
     try {
       const data = await getRestaurantProducts(restaurantId, userToken);
       if (Array.isArray(data) && data.length > 0) {
-        setMenu(data.map(p => ({
-          ...p,
-          price: p.priceCents ? p.priceCents / 100 : (p.price || 0),
-          image: p.image || PRODUCTS.find(catP => catP.name === p.name)?.image
-        })));
+        let filtered = data;
+        if (!managementMode) {
+          filtered = data.filter((item) => item.isAvailable !== false);
+        }
+        setMenu(filtered.map(adaptProduct));
       } else {
         const mockMenu = PRODUCTS.filter((product) => String(product.restaurantId) === String(restaurantId));
         setMenu(mockMenu);
@@ -59,14 +79,14 @@ export default function RestaurantDetailsScreen({ route, navigation }) {
 
   useEffect(() => {
     loadProducts();
-  }, [restaurantId, userToken]);
+  }, [restaurantId, userToken, managementMode]);
 
   const add = (item) => {
     const currentRestaurant = items[0];
     const isDifferentRestaurant = currentRestaurant && (
       currentRestaurant.restaurantId != null
         ? String(currentRestaurant.restaurantId) !== String(restaurantId)
-        : currentRestaurant.restaurantName !== restaurantName
+        : currentRestaurant.restaurantName !== (restaurant.name || restaurantName)
     );
 
     if (isDifferentRestaurant) {
@@ -79,7 +99,7 @@ export default function RestaurantDetailsScreen({ route, navigation }) {
             text: 'Clear and add',
             style: 'destructive',
             onPress: () => {
-              replaceCart(item, restaurantId, restaurantName);
+              replaceCart(item, restaurantId, restaurant.name || restaurantName);
               setLastAdded(`${item.name} added. Your previous cart was cleared.`);
             },
           },
@@ -88,7 +108,7 @@ export default function RestaurantDetailsScreen({ route, navigation }) {
       return;
     }
 
-    if (addItem(item, restaurantId, restaurantName)) {
+    if (addItem(item, restaurantId, restaurant.name || restaurantName)) {
       setLastAdded(`${item.name} added to your cart`);
       return;
     }
@@ -203,8 +223,8 @@ export default function RestaurantDetailsScreen({ route, navigation }) {
           ListHeaderComponent={
             <View style={styles.header}>
               <Text style={styles.eyebrow}>25–35 min · ₪12 delivery</Text>
-              <Text style={styles.title}>{restaurantName}</Text>
-              <Text style={styles.subtitle}>Freshly made favorites, delivered to your door.</Text>
+              <Text style={styles.title}>{restaurant.name || restaurantName}</Text>
+              <Text style={styles.subtitle}>{restaurant.description || 'Freshly made favorites, delivered to your door.'}</Text>
               {lastAdded ? (
                 <View style={styles.notice}>
                   <Text style={styles.noticeText}>✓ {lastAdded}</Text>
@@ -218,6 +238,7 @@ export default function RestaurantDetailsScreen({ route, navigation }) {
                 />
               )}
               <Text style={styles.menuTitle}>Menu</Text>
+              {!loading && !menu.length ? <Text style={styles.empty}>No menu items available.</Text> : null}
             </View>
           } 
           contentContainerStyle={styles.list} 
@@ -319,6 +340,7 @@ const styles = StyleSheet.create({
   noticeText: { color: colors.success, fontWeight: '700' }, 
   addProductBtn: { marginTop: spacing.lg, alignSelf: 'stretch' },
   menuTitle: { ...typography.sectionTitle, marginTop: spacing.xl, marginBottom: spacing.md }, 
+  empty: { ...typography.body, color: colors.textMuted, marginBottom: spacing.lg },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: spacing.lg, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xxl },
   loadingText: { marginTop: spacing.md, color: colors.textMuted, fontWeight: '600' },

@@ -6,7 +6,6 @@ import { usePreferences } from '../context/PreferencesContext';
 
 export default function MenuItemCard({ item, quantity = 0, onAdd, onEdit, onDelete }) {
   const { accent } = usePreferences();
-  
   const imageSource = typeof item.image === 'string' && item.image
     ? { uri: item.image }
     : (item.image || null);

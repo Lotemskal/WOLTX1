@@ -108,27 +108,40 @@ async function updateOrder(id, orderData, userId) {
     };
   }
 
-  const nextOrderData = {
-    restaurantId: orderData.restaurantId ?? order.restaurantId,
-    products: orderData.products ?? order.products
-  };
-  const validationError = await validateOrderData(nextOrderData);
-
-  if (validationError) {
+  if (orderData.isHidden !== undefined && typeof orderData.isHidden !== 'boolean') {
     return {
       error: true,
       status: 400,
-      message: validationError
+      message: 'isHidden must be a boolean'
     };
+  }
+
+  const updatedFields = {};
+  if (orderData.restaurantId !== undefined || orderData.products !== undefined) {
+    const nextOrderData = {
+      restaurantId: orderData.restaurantId ?? order.restaurantId,
+      products: orderData.products ?? order.products
+    };
+    const validationError = await validateOrderData(nextOrderData);
+
+    if (validationError) {
+      return {
+        error: true,
+        status: 400,
+        message: validationError
+      };
+    }
+
+    updatedFields.restaurantId = nextOrderData.restaurantId;
+    updatedFields.products = nextOrderData.products;
+  }
+  if (orderData.isHidden !== undefined) {
+    updatedFields.isHidden = orderData.isHidden;
   }
 
   const updatedOrder = await orderRepository.updateOrder(
     id,
-    {
-      ...orderData,
-      restaurantId: nextOrderData.restaurantId,
-      products: nextOrderData.products
-    }
+    updatedFields
   );
 
   return {
