@@ -1550,46 +1550,733 @@ Before submission, verify that:
 - Pull Requests were reviewed and merged.
 
 
-# WOLT - EX-5
+# WOLT - Exercise 5
 
-## WOLT-537 Demo Seed Data
+A full-stack Wolt-inspired food-delivery system developed as part of the Advanced Systems Programming course.
 
-The project includes safe demo seed data for local development, QA testing, screenshots, and final demonstration.
+Exercise 5 extends the previous project with a React Native mobile application and MongoDB persistence. The mobile application communicates with the Node.js backend and supports registration, login, restaurant discovery, restaurant menus, cart management, order submission, previous orders, and supported administrator management operations.
 
-The seed data includes restaurants, menu products, a safe demo user, and demo orders. The current database contents can be inspected with MongoDB Compass at `mongodb://localhost:27017/wolt`.
+## Table of Contents
 
-No real private information, real passwords, API keys, tokens, or sensitive data are used.
+- [Project Overview](#project-overview)
+- [Main Features](#main-features)
+- [System Architecture](#system-architecture)
+- [Technologies](#technologies)
+- [Project Structure](#project-structure)
+- [Team Members and Roles](#team-members-and-roles)
+- [Prerequisites](#prerequisites)
+- [Run the Full System](#run-the-full-system)
+- [Seed Demo Data](#seed-demo-data)
+- [Run the React Native Application](#run-the-react-native-application)
+- [Run the Web Application](#run-the-web-application)
+- [Backend Verification](#backend-verification)
+- [Automated Tests](#automated-tests)
+- [Main Application Flows](#main-application-flows)
+- [Exercise 5 Wiki](#exercise-5-wiki)
+- [GitHub and Jira Workflow](#github-and-jira-workflow)
+- [Security and Sensitive Data](#security-and-sensitive-data)
+- [Troubleshooting](#troubleshooting)
 
-### Run the full system
+## Project Overview
+
+The system contains:
+
+- A React Native mobile application
+- A React web application from Exercise 4
+- A Node.js and Express REST API
+- MongoDB persistence using Mongoose
+- The Exercise 2 recommendation server
+- Docker Compose orchestration for the backend services
+- Automated backend, frontend, and mobile tests
+- A Jira sprint and GitHub feature-branch workflow
+
+The application uses real and dynamic information retrieved from the backend. Restaurant, product, user, and order data are stored in MongoDB instead of in-memory arrays.
+
+## Main Features
+
+### Authentication
+
+- User registration
+- Required-field validation
+- Password-strength validation
+- Password confirmation
+- Phone-number validation
+- Profile-image selection from the camera or photo library
+- Profile-image preview
+- Login with clear invalid-credential feedback
+- Persistent authenticated session
+- Logout and return to the login screen
+
+### Restaurant and Menu Discovery
+
+- Load restaurants from the backend
+- Search restaurants and menu products
+- Filter restaurant results
+- Open a selected restaurant
+- Load restaurant details and restaurant-specific menu products
+- Display loading, empty, and error states
+- Add menu items to the cart
+
+### Cart and Orders
+
+- Add products to the cart
+- Change product quantities
+- Remove products
+- Prevent mixed-restaurant orders
+- Submit orders to the backend
+- Display previous orders
+- Update or delete orders where supported
+
+### Management Operations
+
+Supported administrators can perform management operations where exposed by the application and backend:
+
+- Create, edit, and delete restaurants
+- Create, edit, and delete menu products
+- Update and delete orders where supported
+
+Management controls are restricted to administrator users. A normal registered user must not receive administrator permissions.
+
+## System Architecture
+
+```text
+React Native Mobile App
+          |
+          | HTTP REST API
+          v
+Node.js + Express Backend
+          |
+          +------ MongoDB
+          |
+          +------ Exercise 2 Recommendation Server
+```
+
+The web and mobile clients communicate with the same backend API. The backend uses repository, service, controller, and route layers and stores persistent application data in MongoDB.
+
+## Technologies
+
+### Mobile
+
+- React Native
+- Expo
+- React Navigation
+- Expo Image Picker
+- Expo Secure Store
+
+### Web
+
+- React
+- Vite
+- JavaScript
+- CSS
+
+### Backend
+
+- Node.js
+- Express
+- MongoDB
+- Mongoose
+- REST API
+
+### Testing and Development
+
+- Jest
+- Node.js test runner
+- Supertest
+- Docker
+- Docker Compose
+- Git
+- GitHub Pull Requests
+- Jira
+
+## Project Structure
+
+```text
+WOLT/
+├── mobile/                       React Native mobile application
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── navigation/
+│   │   ├── screens/
+│   │   ├── services/
+│   │   ├── theme/
+│   │   └── utils/
+│   └── tests/
+├── frontend/                     React web application
+│   ├── src/
+│   └── tests/
+├── src/                          Node.js backend and Exercise 2 source
+│   ├── controllers/
+│   ├── data/
+│   ├── middlewares/
+│   ├── models/
+│   ├── repositories/
+│   ├── routes/
+│   ├── services/
+│   └── utils/
+├── tests/                        Backend automated tests
+├── wiki/                         Exercise 5 instructions and demonstrations
+├── docs/                         Additional reports and screenshots
+├── docker-compose.yml
+├── Dockerfile
+├── Dockerfile.ex3
+├── package.json
+├── README.md
+└── details.txt
+```
+
+## Team Members and Roles
+
+- **Pillar Ghandour - Scrum Master and Documentation:** Jira sprint coordination, status-meeting documentation, Exercise 5 README/wiki documentation, restaurant/menu integration support, and final project coordination.
+- **Amit Rothschild - Backend and Integration:** MongoDB migration, backend and API implementation, management flows, and system integration.
+- **Lotem Skaletzky - QA and Validation:** Mobile QA planning, regression testing, validation checks, bug reporting, and final screenshot evidence.
+
+All team members worked through separate Git accounts and feature branches. Pull Requests were reviewed by the other team members before being merged into the main Exercise 5 branch.
+
+## Prerequisites
+
+Install the following tools:
+
+- Git
+- Docker Desktop
+- Node.js and npm
+- Expo Go for testing on a physical mobile device, or an Android/iOS simulator
+
+Verify the installations:
+
+```bash
+git --version
+docker --version
+docker compose version
+node --version
+npm --version
+```
+
+## Run the Full System
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/AmitRothschild1/WOLT.git
+cd WOLT
+git switch EX-5
+```
+
+### 2. Build and start the backend services
 
 ```bash
 docker compose up --build -d
 ```
 
-Verify the services:
+### 3. Verify the containers
 
 ```bash
 docker compose ps
 ```
 
-Install and run the React Native app in a second terminal:
+The expected services are:
+
+| Service | Purpose | Port |
+|---|---|---:|
+| `db` | MongoDB database | `27017` |
+| `ex2` | Exercise 2 recommendation server | `5555` |
+| `ex3` | Node.js and Express backend | `3000` |
+
+All three services should display a running status.
+
+### 4. View service logs
+
+```bash
+docker compose logs
+```
+
+Follow the backend logs:
+
+```bash
+docker compose logs -f ex3
+```
+
+### 5. Stop the system
+
+```bash
+docker compose down
+```
+
+To restart the existing containers:
+
+```bash
+docker compose up -d
+```
+
+## Seed Demo Data
+
+The project includes safe demo data for local development, QA testing, screenshots, and final demonstration.
+
+The seed data contains:
+
+- Demo restaurants
+- Restaurant menu products
+- Safe demo users
+- Demo orders
+
+No real private information, personal passwords, API keys, tokens, or other sensitive information should be used.
+
+With MongoDB running, run the seed process from the repository root:
+
+```bash
+npm ci
+npm run seed
+```
+
+Verify the seeded restaurants:
+
+```bash
+curl http://localhost:3000/api/restaurants
+```
+
+The response should include restaurants such as:
+
+- Pizza Palace
+- Sushi Corner
+- Burger Barn
+- Pasta Fresca
+- Green Bowl
+
+Verify the Pizza Palace menu:
+
+```bash
+curl http://localhost:3000/api/restaurants/1/products
+```
+
+The database can also be inspected locally with MongoDB Compass:
+
+```text
+mongodb://localhost:27017/wolt
+```
+
+Only safe demo information should be used in screenshots or documentation.
+
+## Run the React Native Application
+
+The Docker Compose environment must be running before testing backend-dependent mobile flows.
+
+### 1. Enter the mobile directory
 
 ```bash
 cd mobile
-npm install
+```
+
+### 2. Install dependencies
+
+```bash
+npm ci
+```
+
+### 3. Start Expo
+
+```bash
+npx expo start
+```
+
+If Expo has stale cached output:
+
+```bash
+npx expo start --clear
+```
+
+### Android emulator
+
+The Android emulator normally reaches the computer through:
+
+```text
+http://10.0.2.2:3000
+```
+
+Start the Android version with:
+
+```bash
 npm run android
 ```
 
-If Expo has stale cached output, use:
+### iOS simulator
 
-```bash
-npx expo start --android --clear
+The iOS simulator normally reaches the backend through:
+
+```text
+http://localhost:3000
 ```
 
-Run the automated regression suites:
+From the Expo terminal, press:
+
+```text
+i
+```
+
+### Physical mobile device
+
+A physical phone cannot use the computer's `localhost`. The phone must use the computer's local network IP.
+
+On macOS, find the current IP:
 
 ```bash
+ipconfig getifaddr en0
+```
+
+For example:
+
+```text
+192.168.1.116
+```
+
+Verify the backend from the phone's browser:
+
+```text
+http://192.168.1.116:3000/api/restaurants
+```
+
+The Mac and phone must:
+
+- Be connected to the same Wi-Fi network
+- Have VPN disabled during local testing
+- Allow Expo Go local-network access
+- Permit the backend connection through the macOS firewall
+
+A developer may temporarily configure the mobile API URL with the current computer IP for physical-device testing. A personal local IP should not be treated as a permanent shared project configuration.
+
+## Run the Web Application
+
+Keep the Docker Compose backend running.
+
+In a separate terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the local address printed by Vite.
+
+Create a production build with:
+
+```bash
+npm run build
+```
+
+Preview the build with:
+
+```bash
+npm run preview
+```
+
+## Backend Verification
+
+### Restaurants
+
+```bash
+curl http://localhost:3000/api/restaurants
+```
+
+### Restaurant menu
+
+```bash
+curl http://localhost:3000/api/restaurants/1/products
+```
+
+### Container status
+
+```bash
+docker compose ps
+```
+
+### MongoDB status
+
+```bash
+docker compose logs db
+```
+
+### Backend logs
+
+```bash
+docker compose logs ex3
+```
+
+## Automated Tests
+
+Run all commands from the indicated directories.
+
+### Backend tests
+
+MongoDB must be running before executing the backend tests:
+
+```bash
+docker compose up -d db
+npm ci
 npm test
-cd frontend && npm test
-cd ../mobile && node --test --test-isolation=none tests/*.test.cjs
 ```
+
+### Frontend tests
+
+```bash
+cd frontend
+npm ci
+npm test
+```
+
+Return to the repository root:
+
+```bash
+cd ..
+```
+
+### Mobile tests
+
+```bash
+cd mobile
+npm ci
+npm test
+```
+
+If the test script must be run directly:
+
+```bash
+node --test tests/*.test.cjs
+```
+
+Return to the repository root:
+
+```bash
+cd ..
+```
+
+### Frontend production build
+
+```bash
+cd frontend
+npm run build
+cd ..
+```
+
+Test results should be documented in Jira. An issue should not move to Done before its implementation is reviewed, merged, and verified.
+
+## Main Application Flows
+
+The following flows should be verified before submission:
+
+### Registration and Login
+
+1. Open the registration screen.
+2. Verify required-field validation.
+3. Verify password-strength and confirmation validation.
+4. Select an image and verify the preview.
+5. Register a safe demo account.
+6. Verify invalid login feedback.
+7. Log in with valid demo credentials.
+8. Log out and confirm the app returns to the login screen.
+
+### Restaurant, Menu, Cart, and Order
+
+1. Log in.
+2. Verify restaurants load from the backend.
+3. Search for a restaurant or menu product.
+4. Open a restaurant.
+5. Verify the restaurant-specific menu.
+6. Add products to the cart.
+7. Change quantities or remove products.
+8. Submit an order.
+9. Verify the submitted order appears in previous orders.
+
+### Management Flow
+
+1. Log in using an authorized administrator account.
+2. Enable the supported management interface.
+3. Create, edit, or delete a restaurant.
+4. Create, edit, or delete a menu product.
+5. Update or delete an order where supported.
+6. Refresh the application and verify that the changes persist in MongoDB.
+7. Verify that a normal user cannot access administrator operations.
+
+## Exercise 5 Wiki
+
+Detailed Exercise 5 instructions, application-flow demonstrations, screenshots, testing evidence, and troubleshooting information are stored in the repository's [`wiki/`](wiki/) directory.
+
+The wiki should include:
+
+- Full environment startup
+- Docker Compose verification
+- Registration and login
+- Restaurant and menu flow
+- Cart and order flow
+- Supported CRUD operations
+- Automated testing
+- Troubleshooting
+- Final screenshots
+
+## GitHub and Jira Workflow
+
+The team followed this workflow:
+
+1. Create and assign the Jira issue before implementation begins.
+2. Move the issue to In Progress.
+3. Create a feature branch containing the Jira issue key.
+4. Document progress, blockers, decisions, and next actions in Jira.
+5. Commit only work related to the Jira issue.
+6. Push the feature branch.
+7. Open a Pull Request into `EX-5`.
+8. Move the Jira issue to Review Code.
+9. Request review from all other team members.
+10. Address review comments before approval.
+11. Merge only after approval from the other team members.
+12. Test the merged result.
+13. Move the Jira issue to Done.
+
+Example branch names:
+
+```text
+feature/WOLT-650-restaurant-details-menu
+WOLT-797-exercise-5-wiki
+WOLT-822-update-exercise-5-readme
+```
+
+## Definition of Done
+
+A task is considered complete only when:
+
+- Its acceptance criteria are satisfied.
+- Relevant automated tests pass.
+- Manual verification is complete.
+- The Jira activity contains progress evidence.
+- The feature branch contains the Jira issue key.
+- A Pull Request has been opened.
+- The other team members reviewed and approved the Pull Request.
+- The Pull Request was merged into `EX-5`.
+- The merged implementation was verified.
+- The Jira issue was moved to Done.
+
+## Security and Sensitive Data
+
+Do not store or commit:
+
+- Real passwords
+- Authentication tokens
+- API keys
+- Private keys
+- Real personal information
+- Sensitive images or documents
+- `.env` files containing secrets
+- `node_modules`
+
+Use safe demo values for development and screenshots.
+
+Before submission, review tracked files:
+
+```bash
+git ls-files | grep -E '(^|/)node_modules/'
+git ls-files | grep -E '(^|/)\.env'
+git grep -nEi 'api[_-]?key|secret|private[_-]?key|access[_-]?token'
+```
+
+Investigate every result before submission.
+
+## Troubleshooting
+
+### Backend is unavailable
+
+Check the services:
+
+```bash
+docker compose ps
+```
+
+Start them if necessary:
+
+```bash
+docker compose up --build -d
+```
+
+Verify the API:
+
+```bash
+curl http://localhost:3000/api/restaurants
+```
+
+### MongoDB connection failure
+
+Start the database:
+
+```bash
+docker compose up -d db
+```
+
+Inspect its logs:
+
+```bash
+docker compose logs db
+```
+
+### Physical phone cannot reach the backend
+
+1. Verify the backend works on the Mac.
+2. Find the Mac IP:
+
+```bash
+ipconfig getifaddr en0
+```
+
+3. Open the following address in the phone browser:
+
+```text
+http://MAC_IP:3000/api/restaurants
+```
+
+4. Confirm both devices use the same Wi-Fi.
+5. Disable VPN.
+6. Enable Local Network permission for Expo Go.
+7. Check the macOS firewall.
+
+### Expo displays an old version
+
+Restart Expo with a clean cache:
+
+```bash
+cd mobile
+npx expo start --clear
+```
+
+### Backend tests cannot connect to MongoDB
+
+Start MongoDB before running tests:
+
+```bash
+docker compose up -d db
+npm test
+```
+
+### Frontend build dependency error
+
+Install from the lockfile and rebuild:
+
+```bash
+cd frontend
+npm ci
+npm run build
+```
+
+## Final Submission Check
+
+Before submission, confirm that:
+
+- The full system starts using the documented commands.
+- Backend, frontend, and mobile tests pass.
+- The frontend production build succeeds.
+- Registration and login work.
+- Restaurant, menu, cart, and order flows work.
+- MongoDB persistence works.
+- Supported management operations work.
+- Wiki links and screenshots display correctly.
+- No sensitive data is committed.
+- No `node_modules` directory is tracked.
+- Every Pull Request was reviewed by the other team members.
+- All completed Jira issues are marked Done.
+- The course checker has access to both GitHub and Jira.
