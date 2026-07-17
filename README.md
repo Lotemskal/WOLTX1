@@ -1556,26 +1556,40 @@ Before submission, verify that:
 
 The project includes safe demo seed data for local development, QA testing, screenshots, and final demonstration.
 
-The seed data includes:
-- 3 demo restaurants: Pizza Palace, Sushi Corner, Burger Barn
-- 6 demo products/menu items
-- 1 safe demo user
-- 2 demo orders
+The seed data includes restaurants, menu products, a safe demo user, and demo orders. The current database contents can be inspected with MongoDB Compass at `mongodb://localhost:27017/wolt`.
 
 No real private information, real passwords, API keys, tokens, or sensitive data are used.
 
 ### Run the full system
 
 ```bash
-docker compose up --build
+docker compose up --build -d
 ```
----
 
-### 4. Commit your work
-
-Run:
+Verify the services:
 
 ```bash
-git add .
-git commit -m "WOLT-537 add demo seed data tests and documentation"
+docker compose ps
+```
+
+Install and run the React Native app in a second terminal:
+
+```bash
+cd mobile
+npm install
+npm run android
+```
+
+If Expo has stale cached output, use:
+
+```bash
+npx expo start --android --clear
+```
+
+Run the automated regression suites:
+
+```bash
+npm test
+cd frontend && npm test
+cd ../mobile && node --test --test-isolation=none tests/*.test.cjs
 ```

@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
 import { createRestaurant, deleteRestaurant, getRestaurants, searchBackend, updateRestaurant } from '../services/api';
 import { colors, radii, shadows, spacing, typography } from '../theme';
-import { PRODUCTS } from '../data/catalog';
+import { PRODUCTS, RESTAURANTS } from '../data/catalog';
 const { filterProducts, filterRestaurants } = require('../utils/catalogFilters');
 
 const CATEGORIES = ['All', 'Italian', 'Japanese', 'Burgers', 'Healthy'];
@@ -48,7 +48,13 @@ export default function HomeScreen({ navigation }) {
     setError('');
     try {
       const data = await getRestaurants(userToken);
-      setRestaurants(Array.isArray(data) ? data : []);
+      const loadedRestaurants = Array.isArray(data) ? data : [];
+      setRestaurants(loadedRestaurants.map((restaurant) => ({
+        ...restaurant,
+        image: restaurant.image || RESTAURANTS.find(
+          (catalogRestaurant) => catalogRestaurant.id === restaurant.id || catalogRestaurant.name === restaurant.name,
+        )?.image,
+      })));
     } catch (err) {
       setError(err.message || 'Failed to load restaurants.');
     } finally {
@@ -292,33 +298,6 @@ export default function HomeScreen({ navigation }) {
             </Pressable>
           ))}
         </ScrollView>
-
-        {loading ? <ActivityIndicator size="large" color={accent} style={styles.loading} /> : null}
-        {loadError ? <Text style={styles.error}>{loadError}</Text> : null}
-
-        {normalizedQuery && !hasResults ? <Text style={styles.empty}>No restaurants or dishes match “{query}”.</Text> : null}
-
-        {productResults.length > 0 ? (
-          <View style={styles.resultsSection}>
-            <Text style={styles.section}>Dishes</Text>
-            {productResults.map((product) => (
-              <Pressable
-                key={product.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Open ${product.name} from ${product.restaurant?.name}`}
-                onPress={() => openRestaurant(product.restaurant || { id: product.restaurantId, name: 'Restaurant' })}
-                style={({ pressed }) => [styles.productCard, pressed && styles.pressed]}
-              >
-                {product.image ? <Image source={product.image} style={styles.productImage} /> : <View style={styles.productImage} />}
-                <View style={styles.productInfo}>
-                  <Text style={styles.productName}>{product.name}</Text>
-                  <Text style={[styles.restaurantName, { color: accent }]}>{product.restaurant?.name || 'Restaurant'}</Text>
-                  <Text numberOfLines={2} style={styles.productDescription}>{product.description}</Text>
-                  <Text style={styles.productPrice}>₪{product.price.toFixed(2)}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={22} color={colors.textSubtle} />
-              </Pressable>
-            ))}
 
         {loading ? (
           <View style={styles.center}>

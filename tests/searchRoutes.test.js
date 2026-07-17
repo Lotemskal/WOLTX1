@@ -2,6 +2,9 @@ const request = require('supertest');
 
 const memoryStore = require('../src/data/memoryStore');
 const app = require('../src/app');
+const jwt = require('../src/utils/jwt');
+
+const adminToken = jwt.sign({ userId: 'search-admin', username: 'search-admin', isAdmin: true });
 
 const pizzaRestaurant = {
   id: 'restaurant-1',
@@ -134,6 +137,7 @@ describe('GET /api/search/:query', () => {
   test('finds a restaurant created through the API by its description', async () => {
     const createResponse = await request(app)
       .post('/api/restaurants')
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({
         name: 'Morning Cafe',
         address: '1 Main Street',
@@ -157,6 +161,7 @@ describe('GET /api/search/:query', () => {
   test('finds a product created through the API by its description', async () => {
     const createResponse = await request(app)
       .post('/api/restaurants/restaurant-1/products')
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({
         name: 'Garlic Bread',
         description: 'Crispy bread with fresh herbs',
