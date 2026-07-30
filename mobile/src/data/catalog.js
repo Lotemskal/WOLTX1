@@ -2,7 +2,8 @@
 // so changing an image requires editing only its `require(...)` below.
 export const PRODUCTS = [
   { id: 'p1', restaurantId: '1', name: 'Margherita Pizza', price: 62, description: 'Tomato, mozzarella and fresh basil', image: require('../../assets/food/margherita.jpg') },
-  { id: 'p2', restaurantId: '1', name: 'Garlic Bread', price: 25, description: 'Crispy bread with garlic and herbs', image: require('../../assets/food/garlic-bread.jpg') },
+  { id: 'p2', restaurantId: '1', name: 'Garlic Knots', price: 25, description: 'Soft knots topped with garlic butter and herbs', image: require('../../assets/food/garlic-bread.jpg') },
+  { id: 'p2_alt', restaurantId: '1', name: 'Garlic Bread', price: 25, description: 'Crispy bread with garlic and herbs', image: require('../../assets/food/garlic-bread.jpg') },
   { id: 'p3', restaurantId: '2', name: 'Salmon Roll', price: 54, description: 'Fresh salmon, avocado and cucumber', image: require('../../assets/food/salmon-roll.jpg') },
   { id: 'p4', restaurantId: '2', name: 'California Roll', price: 49, description: 'Crab, avocado, cucumber and sesame', image: require('../../assets/food/california-roll.jpg') },
   { id: 'p5', restaurantId: '3', name: 'Classic Cheeseburger', price: 56, description: 'Beef, cheddar, lettuce, tomato and pickles', image: require('../../assets/food/cheeseburger.jpg') },

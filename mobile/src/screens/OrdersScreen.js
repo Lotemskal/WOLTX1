@@ -65,12 +65,29 @@ export default function OrdersScreen() {
     return date.toLocaleString('en-IL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   };
 
-  // Load all restaurants to resolve names dynamically
+  const getRestaurantImage = (id) => {
+    const found = restaurantsList.find((r) => String(r.id) === String(id));
+    if (found?.image) return found.image;
+    const catalogMatch = RESTAURANTS.find(
+      (restaurant) => String(restaurant.id) === String(id) || restaurant.name === found?.name
+    );
+    return catalogMatch?.image;
+  };
+
+  // Load all restaurants to resolve names and images dynamically
   const loadRestaurants = async () => {
     try {
       const data = await getRestaurants(userToken);
       if (Array.isArray(data)) {
-        setRestaurantsList(data);
+        setRestaurantsList(data.map((restaurant) => {
+          const catalogMatch = RESTAURANTS.find(
+            (cr) => String(cr.id) === String(restaurant.id) || cr.name === restaurant.name,
+          );
+          return {
+            ...restaurant,
+            image: restaurant.image || catalogMatch?.image,
+          };
+        }));
       }
     } catch (err) {
       console.warn("Failed fetching restaurants for orders history:", err);
@@ -256,25 +273,32 @@ export default function OrdersScreen() {
           : error
             ? <View style={styles.center}><AppButton title="Try again" onPress={loadOrders} /></View>
             : <View style={styles.center}><Ionicons name={showingHidden ? 'eye-off-outline' : 'receipt-outline'} size={48} color={colors.primary} /><Text style={styles.emptyTitle}>{showingHidden ? 'No hidden orders' : 'No orders yet'}</Text><Text style={styles.emptyText}>{showingHidden ? 'Orders you hide will appear here.' : 'Your completed orders will appear here.'}</Text></View>}
-        renderItem={({ item }) => (
-          <Pressable accessibilityRole="button" accessibilityLabel={`Open order from ${getRestaurantName(item.restaurantId)}`} onPress={() => setSelectedOrder(item)} style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
-            <View style={[styles.icon, { backgroundColor: `${accent}14` }]}><Ionicons name="bag-handle-outline" size={20} color={accent} /></View>
-            <View style={styles.content}>
-              <View style={styles.top}>
-                <Text style={styles.name}>{getRestaurantName(item.restaurantId)}</Text>
-                <Text style={styles.total}>₪{calculateTotal(item.products).toFixed(2)}</Text>
+        renderItem={({ item }) => {
+          const restaurantImg = getRestaurantImage(item.restaurantId);
+          return (
+            <Pressable accessibilityRole="button" accessibilityLabel={`Open order from ${getRestaurantName(item.restaurantId)}`} onPress={() => setSelectedOrder(item)} style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
+              {restaurantImg ? (
+                <Image source={typeof restaurantImg === 'string' ? { uri: restaurantImg } : restaurantImg} style={styles.cardImage} />
+              ) : (
+                <View style={[styles.icon, { backgroundColor: `${accent}14` }]}><Ionicons name="bag-handle-outline" size={20} color={accent} /></View>
+              )}
+              <View style={styles.content}>
+                <View style={styles.top}>
+                  <Text style={styles.name}>{getRestaurantName(item.restaurantId)}</Text>
+                  <Text style={styles.total}>₪{calculateTotal(item.products).toFixed(2)}</Text>
+                </View>
+                <Text style={styles.items} numberOfLines={2}>{describeProducts(item.products)}</Text>
+                <View style={styles.statusRow}>
+                  <View style={styles.cardStatusDot} />
+                  <Text style={styles.date}>Preparing</Text>
+                  <Text style={styles.dateSeparator}>•</Text>
+                  <Text style={styles.orderTime}>{formatDate(item.createdAt)}</Text>
+                </View>
               </View>
-              <Text style={styles.items} numberOfLines={2}>{describeProducts(item.products)}</Text>
-              <View style={styles.statusRow}>
-                <View style={styles.cardStatusDot} />
-                <Text style={styles.date}>Preparing</Text>
-                <Text style={styles.dateSeparator}>•</Text>
-                <Text style={styles.orderTime}>{formatDate(item.createdAt)}</Text>
-              </View>
-            </View>
-            <Ionicons name="chevron-forward" size={21} color={colors.textSubtle} />
-          </Pressable>
-        )}
+              <Ionicons name="chevron-forward" size={21} color={colors.textSubtle} />
+            </Pressable>
+          );
+        }}
       />
       
       {/* Details sheet modal */}
@@ -284,9 +308,13 @@ export default function OrdersScreen() {
             <View style={styles.sheetHandle} />
             <View style={styles.detailHeader}>
               <View style={[styles.detailBrand, { backgroundColor: `${accent}18` }]}>
-                <View style={[styles.detailBrandIcon, { backgroundColor: accent }]}>
-                  <Text style={styles.detailBrandLetter}>W</Text>
-                </View>
+                {getRestaurantImage(selectedOrder?.restaurantId) ? (
+                  <Image source={typeof getRestaurantImage(selectedOrder?.restaurantId) === 'string' ? { uri: getRestaurantImage(selectedOrder?.restaurantId) } : getRestaurantImage(selectedOrder?.restaurantId)} style={styles.detailBrandImage} />
+                ) : (
+                  <View style={[styles.detailBrandIcon, { backgroundColor: accent }]}>
+                    <Text style={styles.detailBrandLetter}>W</Text>
+                  </View>
+                )}
                 <View>
                   <Text style={[styles.detailEyebrow, { color: accent }]}>WOLT ORDER</Text>
                   <Text style={styles.detailTitle}>{getRestaurantName(selectedOrder?.restaurantId)}</Text>
@@ -415,7 +443,8 @@ const styles = StyleSheet.create({
   
   card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.lg, marginBottom: spacing.md, borderWidth: 1, borderColor: '#EAECF0', ...shadows.card },
   cardPressed: { opacity: 0.75, transform: [{ scale: 0.99 }] },
-  icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
+  icon: { width: 50, height: 50, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
+  cardImage: { width: 50, height: 50, borderRadius: radii.md, marginRight: spacing.md },
   
   content: { flex: 1 },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
@@ -437,6 +466,7 @@ const styles = StyleSheet.create({
   detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   detailBrand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radii.lg, padding: spacing.md, marginRight: spacing.md },
   detailBrandIcon: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  detailBrandImage: { width: 46, height: 46, borderRadius: 15 },
   detailBrandLetter: { color: colors.white, fontSize: 25, fontWeight: '900', fontStyle: 'italic' },
   detailEyebrow: { ...typography.caption, color: colors.primary, fontWeight: '900', letterSpacing: 1.5 },
   detailTitle: { ...typography.screenTitle, fontSize: 26, marginTop: spacing.xs },

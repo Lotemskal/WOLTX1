@@ -1,11 +1,31 @@
 import { Platform } from 'react-native';
 
-// Dynamically select base URL depending on the platform (Android vs iOS/Web)
-export const BASE_URL = Platform.select({
-  android: 'http://10.0.2.2:3000',
-  ios: 'http://localhost:3000',
-  default: 'http://localhost:3000',
-});
+const getAutoDetectedBaseUrl = () => {
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
+  try {
+    // Dynamically require expo-constants if available
+    const Constants = require('expo-constants')?.default || require('expo-constants');
+    const hostUri = Constants?.expoConfig?.hostUri || Constants?.manifest?.debuggerHost || Constants?.manifest2?.extra?.expoGo?.debuggerHost;
+    if (hostUri) {
+      const ip = hostUri.split(':')[0];
+      if (ip && ip !== 'localhost' && ip !== '127.0.0.1') {
+        return `http://${ip}:3000`;
+      }
+    }
+  } catch (e) {
+    // Fallback for Node test environment or bare React Native
+  }
+  return Platform.select({
+    android: 'http://10.0.2.2:3000',
+    ios: 'http://localhost:3000',
+    default: 'http://localhost:3000',
+  });
+};
+
+export const BASE_URL = getAutoDetectedBaseUrl();
+
 
 /**
  * Reusable network request helper with consistent error handling.
@@ -234,4 +254,15 @@ export async function deleteProduct(restaurantId, productId, token) {
  */
 export async function updateOrder(orderId, orderData, token) {
   return apiRequest(`/api/orders/${orderId}`, 'PATCH', orderData, token);
+}
+
+/**
+ * Update order visibility (hide/unhide).
+ * @param {string} orderId 
+ * @param {boolean} isHidden 
+ * @param {string} token 
+ * @returns {Promise<object>}
+ */
+export async function setOrderHidden(orderId, isHidden, token) {
+  return updateOrder(orderId, { isHidden }, token);
 }
