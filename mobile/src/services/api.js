@@ -1,8 +1,30 @@
 import { Platform } from 'react-native';
 
-// Dynamically select base URL depending on the platform (Android vs iOS/Web)
-// For local physical device testing, we use the computer's local Wi-Fi IP: 192.168.7.27
-export const BASE_URL = 'http://192.168.7.27:3000';
+const getAutoDetectedBaseUrl = () => {
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
+  try {
+    // Dynamically require expo-constants if available
+    const Constants = require('expo-constants')?.default || require('expo-constants');
+    const hostUri = Constants?.expoConfig?.hostUri || Constants?.manifest?.debuggerHost || Constants?.manifest2?.extra?.expoGo?.debuggerHost;
+    if (hostUri) {
+      const ip = hostUri.split(':')[0];
+      if (ip && ip !== 'localhost' && ip !== '127.0.0.1') {
+        return `http://${ip}:3000`;
+      }
+    }
+  } catch (e) {
+    // Fallback for Node test environment or bare React Native
+  }
+  return Platform.select({
+    android: 'http://10.0.2.2:3000',
+    ios: 'http://localhost:3000',
+    default: 'http://localhost:3000',
+  });
+};
+
+export const BASE_URL = getAutoDetectedBaseUrl();
 
 
 /**
