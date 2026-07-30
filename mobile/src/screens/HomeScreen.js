@@ -55,7 +55,7 @@ export default function HomeScreen({ navigation }) {
         );
         return {
           ...restaurant,
-          category: restaurant.category || catalogMatch?.category || 'Italian',
+          category: restaurant.category || catalogMatch?.category || 'Category unavailable',
           image: restaurant.image || catalogMatch?.image,
         };
       }));
