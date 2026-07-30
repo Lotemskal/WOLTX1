@@ -211,7 +211,7 @@ test('WOLT-685 & WOLT-687: createOrder sends correct payload and headers (Mocked
     
     assert.deepEqual(response, { id: 'order_123', status: 'created' });
     assert.ok(fetchCall);
-    assert.equal(fetchCall.url, 'http://localhost:3000/api/orders');
+    assert.equal(fetchCall.url, `${api.BASE_URL}/api/orders`);
     assert.equal(fetchCall.config.method, 'POST');
     assert.equal(fetchCall.config.headers['Authorization'], 'Bearer mock_jwt_token');
     assert.equal(fetchCall.config.headers['Content-Type'], 'application/json');

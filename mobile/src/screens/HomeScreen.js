@@ -49,12 +49,16 @@ export default function HomeScreen({ navigation }) {
     try {
       const data = await getRestaurants(userToken);
       const loadedRestaurants = Array.isArray(data) ? data : [];
-      setRestaurants(loadedRestaurants.map((restaurant) => ({
-        ...restaurant,
-        image: restaurant.image || RESTAURANTS.find(
+      setRestaurants(loadedRestaurants.map((restaurant) => {
+        const catalogMatch = RESTAURANTS.find(
           (catalogRestaurant) => catalogRestaurant.id === restaurant.id || catalogRestaurant.name === restaurant.name,
-        )?.image,
-      })));
+        );
+        return {
+          ...restaurant,
+          category: restaurant.category || catalogMatch?.category || 'Italian',
+          image: restaurant.image || catalogMatch?.image,
+        };
+      }));
     } catch (err) {
       setError(err.message || 'Failed to load restaurants.');
     } finally {

@@ -1,11 +1,9 @@
 import { Platform } from 'react-native';
 
 // Dynamically select base URL depending on the platform (Android vs iOS/Web)
-export const BASE_URL = Platform.select({
-  android: 'http://10.0.2.2:3000',
-  ios: 'http://localhost:3000',
-  default: 'http://localhost:3000',
-});
+// For local physical device testing, we use the computer's local Wi-Fi IP: 192.168.7.27
+export const BASE_URL = 'http://192.168.7.27:3000';
+
 
 /**
  * Reusable network request helper with consistent error handling.
@@ -234,4 +232,15 @@ export async function deleteProduct(restaurantId, productId, token) {
  */
 export async function updateOrder(orderId, orderData, token) {
   return apiRequest(`/api/orders/${orderId}`, 'PATCH', orderData, token);
+}
+
+/**
+ * Update order visibility (hide/unhide).
+ * @param {string} orderId 
+ * @param {boolean} isHidden 
+ * @param {string} token 
+ * @returns {Promise<object>}
+ */
+export async function setOrderHidden(orderId, isHidden, token) {
+  return updateOrder(orderId, { isHidden }, token);
 }
